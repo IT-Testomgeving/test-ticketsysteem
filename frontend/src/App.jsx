@@ -17,6 +17,12 @@ export default function App() {
   const [description, setDescription] = useState('')
   const [priority, setPriority] = useState('Normaal')
   const [error, setError] = useState('')
+  const [editingTicket, setEditingTicket] = useState(null)
+  const [editTitle, setEditTitle] = useState('')
+  const [editDescription, setEditDescription] = useState('')
+  const [editPriority, setEditPriority] = useState('Normaal')
+  const [savingEdit, setSavingEdit] = useState(false)
+
 
   async function loadTickets() {
     try {
@@ -70,7 +76,52 @@ export default function App() {
     }
   }
 
-  async function deleteTicket(id) {
+  
+  function startEditing(ticket) {
+    setEditingTicket(ticket)
+    setEditTitle(ticket.title)
+    setEditDescription(ticket.description || '')
+    setEditPriority(ticket.priority)
+    setError('')
+  }
+
+  async function saveEditedTicket(e) {
+    e.preventDefault()
+
+    if (!editingTicket || savingEdit) return
+
+    setSavingEdit(true)
+
+    try {
+      const response = await fetch(
+        `/api/tickets/${editingTicket.id}`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            title: editTitle.trim(),
+            description: editDescription,
+            priority: editPriority
+          })
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error('Opslaan mislukt')
+      }
+
+      await loadTickets()
+      setEditingTicket(null)
+    } catch {
+      setError('Ticket wijzigen mislukt.')
+    } finally {
+      setSavingEdit(false)
+    }
+  }
+
+async function deleteTicket(id) {
     if (!window.confirm('Dit ticket verwijderen?')) return
 
     try {
@@ -301,6 +352,15 @@ export default function App() {
                       ))}
                     </select>
 
+
+                    <button
+                      type="button"
+                      onClick={() => startEditing(ticket)}
+                      className="bg-[#D4DF00] text-[#101D35] rounded-lg px-4 py-2 font-semibold"
+                    >
+                      Bewerken
+                    </button>
+
                     <button
                       onClick={() => deleteTicket(ticket.id)}
                       className="bg-red-50 text-red-700 rounded-lg px-4 cursor-pointer"
@@ -320,6 +380,83 @@ export default function App() {
           )}
         </div>
       </main>
+
+      {editingTicket && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-ticket-title"
+            className="bg-white rounded-2xl shadow-2xl w-full max-w-xl p-6 max-h-[90vh] overflow-y-auto"
+          >
+            <h2
+              id="edit-ticket-title"
+              className="text-2xl font-bold text-[#101D35] mb-5"
+            >
+              Ticket #{editingTicket.id} bewerken
+            </h2>
+
+            <form onSubmit={saveEditedTicket} className="space-y-4">
+
+              <label className="block">
+                <span className="font-semibold">Titel</span>
+                <input
+                  className="w-full border rounded-lg p-3 mt-1"
+                  value={editTitle}
+                  onChange={e => setEditTitle(e.target.value)}
+                  maxLength={200}
+                  required
+                />
+              </label>
+
+              <label className="block">
+                <span className="font-semibold">Omschrijving</span>
+                <textarea
+                  className="w-full border rounded-lg p-3 mt-1"
+                  rows={5}
+                  maxLength={5000}
+                  value={editDescription}
+                  onChange={e => setEditDescription(e.target.value)}
+                />
+              </label>
+
+              <label className="block">
+                <span className="font-semibold">Prioriteit</span>
+                <select
+                  className="w-full border rounded-lg p-3 mt-1"
+                  value={editPriority}
+                  onChange={e => setEditPriority(e.target.value)}
+                >
+                  {['Laag', 'Normaal', 'Hoog', 'Kritiek'].map(p => (
+                    <option key={p}>{p}</option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="flex gap-3 pt-4">
+                <button
+                  type="button"
+                  disabled={savingEdit}
+                  onClick={() => setEditingTicket(null)}
+                  className="flex-1 border rounded-lg p-3"
+                >
+                  Annuleren
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="flex-1 bg-[#D4DF00] text-[#101D35] font-bold rounded-lg p-3 disabled:opacity-50"
+                >
+                  {savingEdit ? 'Opslaan...' : 'Wijzigingen opslaan'}
+                </button>
+              </div>
+
+            </form>
+          </section>
+        </div>
+      )}
+
     </div>
   )
 }

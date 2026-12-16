@@ -114,6 +114,54 @@ app.delete('/api/tickets/:id', (req, res) => {
   });
 });
 
+
+// Bestaand ticket bewerken
+app.patch('/api/tickets/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const { title, description, priority } = req.body || {};
+
+  const allowedPriorities = [
+    'Laag',
+    'Normaal',
+    'Hoog',
+    'Kritiek'
+  ];
+
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return res.status(400).json({ error: 'Ongeldig ticketnummer' });
+  }
+
+  if (typeof title !== 'string' || !title.trim() || title.length > 200) {
+    return res.status(400).json({ error: 'Ongeldige titel' });
+  }
+
+  if (typeof description !== 'string' || description.length > 5000) {
+    return res.status(400).json({ error: 'Ongeldige omschrijving' });
+  }
+
+  if (!allowedPriorities.includes(priority)) {
+    return res.status(400).json({ error: 'Ongeldige prioriteit' });
+  }
+
+  db.run(
+    `UPDATE tickets
+     SET title = ?, description = ?, priority = ?
+     WHERE id = ?`,
+    [title.trim(), description, priority, id],
+    function(err) {
+      if (err) {
+        return res.status(500).json({ error: 'Databasefout' });
+      }
+
+      if (this.changes === 0) {
+        return res.status(404).json({ error: 'Ticket niet gevonden' });
+      }
+
+      res.json({ message: 'Ticket bijgewerkt' });
+    }
+  );
+});
+
 app.listen(PORT, '127.0.0.1', () => {
   console.log(`ICTmyday API draait op poort ${PORT}`);
 });
