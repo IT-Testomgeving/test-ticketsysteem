@@ -1,7 +1,27 @@
 @import "tailwindcss";
 
+:root {
+  font-family: Arial, sans-serif;
+  color: #101D35;
+  background: #F4F6F9;
+}
+
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f3f6fa;
+  min-width: 320px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid #D4DF00;
+  outline-offset: 2px;
 }

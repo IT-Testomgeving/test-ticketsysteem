@@ -11,6 +11,7 @@ const statuses = [
 export default function App() {
   const [tickets, setTickets] = useState([])
   const [filter, setFilter] = useState('Alle')
+  const [page, setPage] = useState('dashboard')
   const [search, setSearch] = useState('')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -95,15 +96,92 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <header className="bg-slate-900 text-white px-6 py-5">
-        <h1 className="text-2xl font-bold">ICTmyday Tickets</h1>
-        <p className="text-slate-300 text-sm">IT Support Dashboard</p>
-      </header>
 
-      <main className="max-w-7xl mx-auto p-6">
+      {/* ICTmyday zijmenu */}
+      <aside className="bg-[#101D35] text-white
+                        md:fixed md:inset-y-0 md:left-0
+                        md:w-60 p-5 z-20">
 
-        <h2 className="text-2xl font-bold mb-5">Dashboard</h2>
+        <div className="mb-8">
+          <div className="bg-white rounded-xl p-3">
+            <img
+              src="/ictmyday-logo.png"
+              alt="ICTmyday"
+              className="w-full h-auto"
+            />
+          </div>
+          <p className="text-center text-xs text-slate-300 mt-3">
+            IT Support
+          </p>
+        </div>
 
+        <nav className="flex flex-wrap md:flex-col gap-2">
+
+  {[
+    ['dashboard', 'Dashboard'],
+    ['tickets', 'Alle tickets'],
+    ['nieuw', 'Nieuw ticket']
+  ].map(([id, label]) => (
+    <button
+      key={id}
+      type="button"
+      onClick={() => setPage(id)}
+      className={`text-left rounded-lg px-4 py-3 font-medium ${
+        page === id
+          ? 'bg-[#D4DF00] text-[#101D35]'
+          : 'text-white hover:bg-slate-700'
+      }`}
+    >
+      {label}
+    </button>
+  ))}
+
+  <span className="rounded-lg px-4 py-3 text-slate-400">
+    Instellingen (binnenkort)
+  </span>
+
+</nav>
+ 
+
+        <div className="hidden md:block absolute bottom-6
+                        text-xs text-slate-400">
+          ICTmyday Tickets | Testomgeving
+        </div>
+
+      </aside>
+
+      <header className="bg-[#101D35] px-6 py-5 shadow-lg md:ml-60">
+  <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+    <div className="flex items-center gap-5">
+      <div className="bg-white rounded-lg p-3">
+        <img
+          src="/ictmyday-logo.png"
+          alt="ICTmyday"
+          className="h-10 w-auto"
+        />
+      </div>
+
+      <div>
+        <h1 className="text-xl font-bold text-white">
+          Ticketsysteem
+        </h1>
+        <p className="text-sm text-slate-300">
+          ICTmyday | IT Support
+        </p>
+      </div>
+    </div>
+
+    <span className="hidden md:inline-block bg-[#D4DF00] text-[#101D35] px-4 py-2 rounded-lg text-sm font-bold">
+      TESTOMGEVING
+    </span>
+  </div>
+</header>
+
+      <main className="max-w-7xl mx-auto p-6 md:ml-60">
+
+        <h2 id="dashboard" className="text-2xl font-bold mb-5">Dashboard</h2>
+
+        {page === 'dashboard' && (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
           {['Alle', ...statuses].map(status => (
             <button
@@ -125,6 +203,8 @@ export default function App() {
           ))}
         </div>
 
+        )}
+
         {error && (
           <p role="alert" className="bg-red-100 text-red-800 p-3 rounded mb-5">
             {error}
@@ -133,7 +213,8 @@ export default function App() {
 
         <div className="grid lg:grid-cols-3 gap-6">
 
-          <section className="bg-white rounded-xl shadow p-6">
+          {(page === 'dashboard' || page === 'nieuw') && (
+          <section id="nieuw-ticket" className="bg-white rounded-xl shadow p-6">
             <h3 className="text-xl font-bold mb-5">Nieuw ticket</h3>
 
             <form onSubmit={createTicket} className="space-y-4">
@@ -173,7 +254,10 @@ export default function App() {
             </form>
           </section>
 
-          <section className="lg:col-span-2 bg-white rounded-xl shadow p-6">
+          )}
+
+          {(page === 'dashboard' || page === 'tickets') && (
+          <section id="tickets" className="lg:col-span-2 bg-white rounded-xl shadow p-6">
             <h3 className="text-xl font-bold mb-5">
               Tickets ({visibleTickets.length})
             </h3>
@@ -233,6 +317,7 @@ export default function App() {
             </div>
           </section>
 
+          )}
         </div>
       </main>
     </div>
