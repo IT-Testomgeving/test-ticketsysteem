@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Build bestanden
+dist/
+build/
+
+# Logs
+*.log
+logs/
+
+# Gevoelige bestanden
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Overig
+.DS_Store

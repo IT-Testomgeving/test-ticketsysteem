@@ -1,0 +1,240 @@
+import { useEffect, useState } from 'react'
+
+const statuses = [
+  'Open',
+  'In behandeling',
+  'Wacht op klant',
+  'Opgelost',
+  'Gesloten'
+]
+
+export default function App() {
+  const [tickets, setTickets] = useState([])
+  const [filter, setFilter] = useState('Alle')
+  const [search, setSearch] = useState('')
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [priority, setPriority] = useState('Normaal')
+  const [error, setError] = useState('')
+
+  async function loadTickets() {
+    try {
+      const response = await fetch('/api/tickets')
+      if (!response.ok) throw new Error()
+      setTickets(await response.json())
+      setError('')
+    } catch {
+      setError('Kan tickets niet ophalen.')
+    }
+  }
+
+  useEffect(() => {
+    loadTickets()
+  }, [])
+
+  async function createTicket(e) {
+    e.preventDefault()
+    if (!title.trim()) return
+
+    try {
+      const response = await fetch('/api/tickets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, description, priority })
+      })
+
+      if (!response.ok) throw new Error()
+
+      setTitle('')
+      setDescription('')
+      setPriority('Normaal')
+      await loadTickets()
+    } catch {
+      setError('Ticket aanmaken mislukt.')
+    }
+  }
+
+  async function changeStatus(id, status) {
+    try {
+      const response = await fetch(`/api/tickets/${id}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      })
+
+      if (!response.ok) throw new Error()
+      await loadTickets()
+    } catch {
+      setError('Status wijzigen mislukt.')
+    }
+  }
+
+  async function deleteTicket(id) {
+    if (!window.confirm('Dit ticket verwijderen?')) return
+
+    try {
+      const response = await fetch(`/api/tickets/${id}`, {
+        method: 'DELETE'
+      })
+
+      if (!response.ok) throw new Error()
+      await loadTickets()
+    } catch {
+      setError('Ticket verwijderen mislukt.')
+    }
+  }
+
+  const visibleTickets = tickets.filter(ticket => {
+    const matchesStatus = filter === 'Alle' || ticket.status === filter
+    const matchesSearch = `${ticket.title} ${ticket.description || ''}`
+      .toLowerCase()
+      .includes(search.toLowerCase())
+
+    return matchesStatus && matchesSearch
+  })
+
+  return (
+    <div className="min-h-screen">
+      <header className="bg-slate-900 text-white px-6 py-5">
+        <h1 className="text-2xl font-bold">ICTmyday Tickets</h1>
+        <p className="text-slate-300 text-sm">IT Support Dashboard</p>
+      </header>
+
+      <main className="max-w-7xl mx-auto p-6">
+
+        <h2 className="text-2xl font-bold mb-5">Dashboard</h2>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+          {['Alle', ...statuses].map(status => (
+            <button
+              key={status}
+              onClick={() => setFilter(status)}
+              className={`rounded-xl p-4 shadow text-left cursor-pointer ${
+                filter === status
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-white text-slate-800'
+              }`}
+            >
+              <div className="text-3xl font-bold">
+                {status === 'Alle'
+                  ? tickets.length
+                  : tickets.filter(t => t.status === status).length}
+              </div>
+              <div className="text-sm mt-2">{status}</div>
+            </button>
+          ))}
+        </div>
+
+        {error && (
+          <p role="alert" className="bg-red-100 text-red-800 p-3 rounded mb-5">
+            {error}
+          </p>
+        )}
+
+        <div className="grid lg:grid-cols-3 gap-6">
+
+          <section className="bg-white rounded-xl shadow p-6">
+            <h3 className="text-xl font-bold mb-5">Nieuw ticket</h3>
+
+            <form onSubmit={createTicket} className="space-y-4">
+              <input
+                className="w-full border rounded-lg p-3"
+                placeholder="Titel"
+                aria-label="Titel"
+                value={title}
+                onChange={e => setTitle(e.target.value)}
+                required
+              />
+
+              <textarea
+                className="w-full border rounded-lg p-3"
+                placeholder="Omschrijving"
+                aria-label="Omschrijving"
+                rows="4"
+                value={description}
+                onChange={e => setDescription(e.target.value)}
+              />
+
+              <select
+                className="w-full border rounded-lg p-3"
+                aria-label="Prioriteit"
+                value={priority}
+                onChange={e => setPriority(e.target.value)}
+              >
+                <option>Laag</option>
+                <option>Normaal</option>
+                <option>Hoog</option>
+                <option>Kritiek</option>
+              </select>
+
+              <button className="w-full bg-blue-600 text-white rounded-lg p-3 font-bold cursor-pointer">
+                Ticket aanmaken
+              </button>
+            </form>
+          </section>
+
+          <section className="lg:col-span-2 bg-white rounded-xl shadow p-6">
+            <h3 className="text-xl font-bold mb-5">
+              Tickets ({visibleTickets.length})
+            </h3>
+
+            <input
+              className="w-full border rounded-lg p-3 mb-5"
+              placeholder="Zoek tickets..."
+              aria-label="Zoek tickets"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+
+            <div className="space-y-4">
+              {visibleTickets.map(ticket => (
+                <article key={ticket.id} className="border rounded-xl p-4">
+                  <div className="flex justify-between gap-3">
+                    <div>
+                      <span className="text-sm text-slate-500">
+                        #{ticket.id}
+                      </span>
+                      <h4 className="font-bold">{ticket.title}</h4>
+                      <p className="text-slate-600 text-sm mt-2 whitespace-pre-wrap">
+                        {ticket.description}
+                      </p>
+                    </div>
+
+                    <span className="text-sm font-semibold">
+                      {ticket.priority}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-3 mt-4">
+                    <select
+                      className="border rounded-lg p-2"
+                      aria-label={`Status ticket ${ticket.id}`}
+                      value={ticket.status}
+                      onChange={e => changeStatus(ticket.id, e.target.value)}
+                    >
+                      {statuses.map(status => (
+                        <option key={status}>{status}</option>
+                      ))}
+                    </select>
+
+                    <button
+                      onClick={() => deleteTicket(ticket.id)}
+                      className="bg-red-50 text-red-700 rounded-lg px-4 cursor-pointer"
+                    >
+                      Verwijderen
+                    </button>
+                  </div>
+                </article>
+              ))}
+
+              {visibleTickets.length === 0 && (
+                <p className="text-slate-500">Geen tickets gevonden.</p>
+              )}
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  )
+}
