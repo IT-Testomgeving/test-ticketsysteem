@@ -1,33 +1,29 @@
 # ICTmyday Ticketsysteem
 
-React + Tailwind (Vite) als frontend en een Express-API op Supabase, samen gepubliceerd
-als één Vercel-project met [Services](https://vercel.com/docs/services) (bèta).
+React + Tailwind (Vite) als frontend en een Express-API op Postgres (Supabase), samen
+gepubliceerd als één Vercel-project met [Services](https://vercel.com/docs/services) (bèta).
 
 ```
 vercel.json          services + publieke routes
 frontend/            service "frontend" (Vite, React) → /
 backend/             service "backend" (Express)      → /api/*
   src/app.js         Express-app (entrypoint voor Vercel)
+  src/db.js          Postgres-verbinding; maakt de tabel zelf aan
   src/server.js      alleen lokaal: npm start
-supabase/schema.sql  tabel voor Supabase
 ```
 
 De browser roept `/api/...` aan op hetzelfde domein; Vercel stuurt dat naar de backend.
-Er zijn geen bindings nodig: de frontend is een statische site en praat niet server-side met de backend.
 
 ## Publiceren op Vercel
 
-1. **Supabase-tabel aanmaken** – Supabase → *SQL Editor* → inhoud van `supabase/schema.sql` → *Run*.
-2. **Project** – importeer de repo in Vercel en laat **Root Directory leeg** (de hoofdmap),
-   zodat `vercel.json` met de services gevonden wordt.
-3. **Omgevingsvariabelen** (Settings → Environment Variables), gebruikt door de backend:
-   - `SUPABASE_URL` – Supabase → Project Settings → API → Project URL
-   - `SUPABASE_SERVICE_ROLE_KEY` – Supabase → Project Settings → API → `service_role`-sleutel
-4. **Deploy** – via Git of `vercel deploy` vanuit de hoofdmap.
+1. **Database koppelen** – in het Vercel-project: *Storage* → *Supabase* (Marketplace) →
+   aanmaken of bestaande kiezen → verbinden met dit project. Vercel zet dan `POSTGRES_URL` klaar.
+   Eigen database? Zet zelf `POSTGRES_URL` (of `DATABASE_URL`) met de Postgres-verbindings-URL.
+2. **Deploy** – opnieuw deployen. De tabel `tickets` wordt bij de eerste aanvraag
+   automatisch aangemaakt (met RLS aan); handmatige SQL is niet nodig.
+3. Root Directory van het project blijft **leeg** (hoofdmap), zodat `vercel.json` gebruikt wordt.
 
-Lokaal alles samen draaien: `vercel dev` in de hoofdmap.
-
-De `service_role`-sleutel staat alleen in de backend, nooit in de browser.
+Lokaal alles samen draaien: `POSTGRES_URL=... vercel dev` in de hoofdmap.
 
 > Let op: er is nog geen inlog. Laat Vercel *Deployment Protection* aan of voeg inloggen toe
 > voordat het echt openbaar gaat.
