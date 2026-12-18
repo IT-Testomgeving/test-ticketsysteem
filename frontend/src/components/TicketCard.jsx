@@ -3,8 +3,7 @@ import { Button, PriorityBadge, StatusBadge, inputClass } from './ui'
 
 function formatDate(value) {
   if (!value) return ''
-  // SQLite CURRENT_TIMESTAMP is UTC zonder tijdzone-aanduiding
-  const date = new Date(`${value.replace(' ', 'T')}Z`)
+  const date = new Date(value)
   return Number.isNaN(date.getTime())
     ? value
     : date.toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' })
