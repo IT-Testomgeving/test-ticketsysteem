@@ -1,27 +1,20 @@
 @import "tailwindcss";
 
-:root {
-  font-family: Arial, sans-serif;
-  color: #101D35;
-  background: #F4F6F9;
+@theme {
+  --color-navy: #101d35;
+  --color-navy-light: #1c2d4d;
+  --color-lime: #d4df00;
+  --color-surface: #f4f6f9;
+  --font-sans: Arial, Helvetica, sans-serif;
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-}
+@layer base {
+  body {
+    @apply min-w-80 bg-surface font-sans text-navy antialiased;
+  }
 
-button {
-  cursor: pointer;
-}
-
-button:hover {
-  opacity: 0.9;
-}
-
-input:focus,
-textarea:focus,
-select:focus {
-  outline: 2px solid #D4DF00;
-  outline-offset: 2px;
+  button:not(:disabled),
+  select {
+    @apply cursor-pointer;
+  }
 }
