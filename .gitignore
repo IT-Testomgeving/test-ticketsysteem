@@ -35,3 +35,5 @@ id_ed25519
 # Lokale ontwikkelback-ups
 *.backup
 *.voor-*
+.vercel
+.env*
