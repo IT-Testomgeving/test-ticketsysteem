@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
 import { slaBadge } from './sla.js'
+import Attachments from './Attachments.jsx'
 
 function eventText(event, nameOf) {
   const from = event.old_value
@@ -194,6 +195,16 @@ export default function TicketDetail({ ticketId, version, user, users, onClose, 
                 </p>
               </div>
             </section>
+          )}
+
+          {data && (
+            <Attachments
+              ticketId={ticketId}
+              attachments={data.attachments || []}
+              user={user}
+              nameOf={nameOf}
+              onChanged={() => { load(); onChanged?.() }}
+            />
           )}
 
           {data && (
