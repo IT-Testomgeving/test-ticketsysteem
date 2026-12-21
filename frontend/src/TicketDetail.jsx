@@ -201,6 +201,11 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                   <dt className="text-slate-500">Deadline</dt>
                   <dd className="font-semibold">
                     {ticket.due_at ? formatDate(ticket.due_at) : 'Geen'}
+                    {ticket.sla_paused_minutes > 0 && (
+                      <span className="block text-xs font-normal text-slate-500">
+                        incl. {Math.round(ticket.sla_paused_minutes / 6) / 10} werkuur wachten op klant
+                      </span>
+                    )}
                     {(() => {
                       const badge = slaBadge(ticket)
                       return badge && !badge.text.startsWith('Deadline') && (

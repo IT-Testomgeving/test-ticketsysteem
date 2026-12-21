@@ -6,6 +6,7 @@ import {
   START_PAGES
 } from './settings.js'
 import CategoriesAdmin from './CategoriesAdmin.jsx'
+import SlaSettings from './SlaSettings.jsx'
 import { NotificationPrefs, NotificationLog } from './NotificationSettings.jsx'
 import { SORTS } from './ticketFilters.js'
 
@@ -245,18 +246,7 @@ export default function SettingsPage({
         </div>
       )}
 
-      <section className="bg-white rounded-xl shadow p-6 h-fit">
-        <h3 className="text-xl font-bold mb-1">Deadlines (SLA)</h3>
-        <p className="text-sm text-slate-500 mb-4">
-          In werktijd: ma-vr 8:30-17:00. Feestdagen tellen (nog) mee als werkdag.
-        </p>
-        <dl className="text-sm space-y-2">
-          <div className="flex justify-between"><dt>Kritiek</dt><dd className="font-semibold">4 werkuren</dd></div>
-          <div className="flex justify-between"><dt>Hoog</dt><dd className="font-semibold">1 werkdag</dd></div>
-          <div className="flex justify-between"><dt>Normaal</dt><dd className="font-semibold">3 werkdagen</dd></div>
-          <div className="flex justify-between"><dt>Laag</dt><dd className="font-semibold">5 werkdagen</dd></div>
-        </dl>
-      </section>
+      {user && <SlaSettings user={user} />}
 
       {user?.role === 'beheerder' && (
         <div className="lg:col-span-2">

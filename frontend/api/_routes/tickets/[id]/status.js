@@ -1,7 +1,8 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError, STATUSES } from '../../../_lib/supabase.js'
 import { requireUser } from '../../../_lib/auth.js'
 import { diffEvents, logEvents, getTicket } from '../../../_lib/events.js'
-import { CLOSED_STATUSES } from '../../../_lib/sla.js'
+import { CLOSED_STATUSES, PAUSE_STATUS, businessMinutesBetween, dueDateFor } from '../../../_lib/sla.js'
+import { loadIsOffDay } from '../../../_lib/daysoff.js'
 import { notifyTicket } from '../../../_lib/notify.js'
 
 // PATCH /api/tickets/:id/status  -> status van een ticket aanpassen
@@ -30,6 +31,20 @@ export default async function handler(req, res) {
     const isClosed = CLOSED_STATUSES.includes(status)
     if (isClosed && !wasClosed) update.resolved_at = now
     if (!isClosed && wasClosed) update.resolved_at = null
+
+    // SLA-klok stilzetten tijdens "Wacht op klant" en daarna de deadline verlengen.
+    if (status === PAUSE_STATUS && before.status !== PAUSE_STATUS) {
+      update.sla_paused_at = now
+    }
+    if (before.status === PAUSE_STATUS && status !== PAUSE_STATUS && before.sla_paused_at) {
+      const isOffDay = await loadIsOffDay()
+      const paused = (before.sla_paused_minutes || 0) + businessMinutesBetween(before.sla_paused_at, now, isOffDay)
+      update.sla_paused_minutes = paused
+      update.sla_paused_at = null
+      if (before.due_at) {
+        update.due_at = dueDateFor(before.priority, before.created_at, { pausedMinutes: paused, isOffDay })
+      }
+    }
 
     const { error } = await getSupabase()
       .from('tickets')

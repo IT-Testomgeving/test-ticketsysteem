@@ -3,6 +3,7 @@ import { requireUser } from '../../_lib/auth.js'
 import { logEvents } from '../../_lib/events.js'
 import { checkCategory } from '../../_lib/categories.js'
 import { dueDateFor } from '../../_lib/sla.js'
+import { loadIsOffDay } from '../../_lib/daysoff.js'
 import { notifyTicket } from '../../_lib/notify.js'
 import { checkTicketClient } from '../../_lib/clients.js'
 
@@ -56,7 +57,7 @@ export default async function handler(req, res) {
         category: category.value ?? null,
         client_id: clientCheck.value.client_id ?? null,
         contact_id: clientCheck.value.contact_id ?? null,
-        due_at: dueDateFor(finalPriority, now),
+        due_at: dueDateFor(finalPriority, now, { isOffDay: await loadIsOffDay() }),
         created_at: now,
         created_by: user.id,
         updated_by: user.id,
