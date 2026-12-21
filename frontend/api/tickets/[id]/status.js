@@ -1,6 +1,7 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError, STATUSES } from '../../_lib/supabase.js'
 import { requireUser } from '../../_lib/auth.js'
 import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
+import { CLOSED_STATUSES } from '../../_lib/sla.js'
 
 // PATCH /api/tickets/:id/status  -> status van een ticket aanpassen
 export default async function handler(req, res) {
@@ -20,9 +21,18 @@ export default async function handler(req, res) {
     const before = await getTicket(id)
     if (!before) return res.status(404).json({ error: 'Ticket niet gevonden' })
 
+    const now = new Date().toISOString()
+    const update = { status, updated_by: user.id, updated_at: now }
+
+    // Oplosmoment bijhouden voor de statistieken; weer open = opnieuw meten.
+    const wasClosed = CLOSED_STATUSES.includes(before.status)
+    const isClosed = CLOSED_STATUSES.includes(status)
+    if (isClosed && !wasClosed) update.resolved_at = now
+    if (!isClosed && wasClosed) update.resolved_at = null
+
     const { error } = await getSupabase()
       .from('tickets')
-      .update({ status, updated_by: user.id, updated_at: new Date().toISOString() })
+      .update(update)
       .eq('id', id)
 
     if (error) return dbError(res, error)

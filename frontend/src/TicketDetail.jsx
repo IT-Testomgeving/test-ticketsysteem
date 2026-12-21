@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
+import { slaBadge } from './sla.js'
 
 function eventText(event, nameOf) {
   const from = event.old_value
@@ -157,6 +158,22 @@ export default function TicketDetail({ ticketId, version, user, users, onClose, 
                   <dt className="text-slate-500">Toegewezen aan</dt>
                   <dd className="font-semibold">
                     {ticket.assigned_to ? nameOf(ticket.assigned_to) : 'Niemand'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Categorie</dt>
+                  <dd className="font-semibold">{ticket.category || 'Geen'}</dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Deadline</dt>
+                  <dd className="font-semibold">
+                    {ticket.due_at ? formatDate(ticket.due_at) : 'Geen'}
+                    {(() => {
+                      const badge = slaBadge(ticket)
+                      return badge && !badge.text.startsWith('Deadline') && (
+                        <span className={`ml-2 text-xs rounded-full px-2 py-0.5 ${badge.tone}`}>{badge.text}</span>
+                      )
+                    })()}
                   </dd>
                 </div>
                 <div>
