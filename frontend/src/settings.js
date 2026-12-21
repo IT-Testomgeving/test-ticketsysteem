@@ -3,6 +3,9 @@
 
 const STORAGE_KEY = 'ictmyday-tickets-instellingen'
 
+// Moet overeenkomen met SORTS in ticketFilters.js
+const SORT_IDS = ['nieuwste', 'oudste', 'prioriteit', 'deadline', 'gewijzigd']
+
 export const PRIORITIES = ['Laag', 'Normaal', 'Hoog', 'Kritiek']
 
 export const START_PAGES = [
@@ -23,7 +26,8 @@ export const DEFAULT_SETTINGS = {
   defaultFilter: 'Alle',
   defaultPriority: 'Normaal',
   confirmDelete: true,
-  refreshSeconds: 30
+  refreshSeconds: 30,
+  defaultSort: 'nieuwste'
 }
 
 function isValid(key, value, statuses) {
@@ -36,6 +40,8 @@ function isValid(key, value, statuses) {
       return PRIORITIES.includes(value)
     case 'confirmDelete':
       return typeof value === 'boolean'
+    case 'defaultSort':
+      return SORT_IDS.includes(value)
     case 'refreshSeconds':
       return REFRESH_OPTIONS.some(([seconds]) => seconds === value)
     default:

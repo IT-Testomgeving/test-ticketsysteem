@@ -1,0 +1,93 @@
+import { useId } from 'react'
+import { SORTS, VIEWS, EMPTY_FILTERS, activeFilterCount } from './ticketFilters.js'
+
+const PRIORITIES = ['Kritiek', 'Hoog', 'Normaal', 'Laag']
+
+function Select({ label, value, onChange, children }) {
+  const id = useId()
+  return (
+    <div className="flex flex-col gap-1">
+      <label htmlFor={id} className="text-xs text-slate-500">{label}</label>
+      <select
+        id={id}
+        className="border rounded-lg p-2 text-sm text-slate-800 bg-white min-w-36"
+        value={value}
+        onChange={e => onChange(e.target.value)}
+      >
+        {children}
+      </select>
+    </div>
+  )
+}
+
+export default function TicketToolbar({
+  user,
+  lockView,
+  filters,
+  onFilters,
+  sort,
+  onSort,
+  categories,
+  users,
+  onExport,
+  exportCount
+}) {
+  const set = (key, value) => onFilters({ ...filters, [key]: value })
+  const count = activeFilterCount(lockView ? { ...filters, view: 'alle' } : filters)
+
+  return (
+    <div className="flex flex-wrap items-end gap-3 mb-5">
+      {user && !lockView && (
+        <Select label="Weergave" value={filters.view} onChange={v => set('view', v)}>
+          {VIEWS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </Select>
+      )}
+
+      <Select label="Prioriteit" value={filters.priority} onChange={v => set('priority', v)}>
+        <option value="">Alle prioriteiten</option>
+        {PRIORITIES.map(p => <option key={p}>{p}</option>)}
+      </Select>
+
+      {user && (
+        <Select label="Categorie" value={filters.category} onChange={v => set('category', v)}>
+          <option value="">Alle categorieën</option>
+          <option value="__geen__">Zonder categorie</option>
+          {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+        </Select>
+      )}
+
+      {user && !lockView && (
+        <Select label="Toegewezen aan" value={filters.assignee} onChange={v => set('assignee', v)}>
+          <option value="">Iedereen</option>
+          {users.filter(u => u.role !== 'medewerker').map(u => (
+            <option key={u.id} value={u.id}>{u.full_name || u.email}</option>
+          ))}
+        </Select>
+      )}
+
+      <Select label="Sorteren" value={sort} onChange={onSort}>
+        {SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+      </Select>
+
+      {count > 0 && (
+        <button
+          type="button"
+          onClick={() => onFilters({ ...EMPTY_FILTERS, view: lockView ? filters.view : 'alle' })}
+          className="text-sm text-blue-700 underline pb-2 cursor-pointer"
+        >
+          Filters wissen ({count})
+        </button>
+      )}
+
+      <button
+        type="button"
+        onClick={onExport}
+        disabled={!exportCount}
+        className="ml-auto border rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50 cursor-pointer"
+        title="Exporteert de tickets die je nu ziet, met filters"
+      >
+        Exporteren ({exportCount})
+      </button>
+    </div>
+  )
+}
