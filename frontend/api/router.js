@@ -33,8 +33,13 @@ import asset from './_routes/assets/[id].js'
 import ticketAssets from './_routes/tickets/[id]/assets.js'
 import kb from './_routes/kb/index.js'
 import kbArticle from './_routes/kb/[id].js'
+import recurring from './_routes/recurring/index.js'
+import recurringTask from './_routes/recurring/[id].js'
+import recurringRun from './_routes/recurring/run.js'
+import cronDaily from './_routes/cron/daily.js'
+import cronLog from './_routes/cron/log.js'
 
-// Volgorde maakt niet uit: elk patroon past op precies één soort pad.
+// De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
   ['health', health],
   ['config', config],
@@ -68,7 +73,12 @@ export const ROUTES = [
   ['assets/:id', asset],
   ['tickets/:id/assets', ticketAssets],
   ['kb', kb],
-  ['kb/:id', kbArticle]
+  ['kb/:id', kbArticle],
+  ['recurring', recurring],
+  ['recurring/run', recurringRun],
+  ['recurring/:id', recurringTask],
+  ['cron/daily', cronDaily],
+  ['cron/log', cronLog]
 ].map(([pattern, handler]) => [pattern.split('/'), handler])
 
 export function match(path) {

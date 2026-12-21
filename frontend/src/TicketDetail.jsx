@@ -54,6 +54,8 @@ function eventText(event, nameOf, clientName, contactName) {
       return <>markeerde dit ticket als dubbel van <b>#{to}</b></>
     case 'has_duplicate':
       return <>markeerde <b>#{to}</b> als dubbel van dit ticket</>
+    case 'recurring':
+      return <>maakte dit ticket aan als terugkerende taak (<b>{to}</b>)</>
     case 'asset_added':
       return <>koppelde apparaat <b>{to}</b></>
     case 'asset_removed':

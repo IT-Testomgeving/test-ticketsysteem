@@ -7,6 +7,7 @@ import {
 } from './settings.js'
 import CategoriesAdmin from './CategoriesAdmin.jsx'
 import SlaSettings from './SlaSettings.jsx'
+import JobsPanel from './JobsPanel.jsx'
 import { NotificationPrefs, NotificationLog } from './NotificationSettings.jsx'
 import { SORTS } from './ticketFilters.js'
 
@@ -257,6 +258,12 @@ export default function SettingsPage({
       {user?.role === 'beheerder' && (
         <div className="lg:col-span-3">
           <NotificationLog />
+        </div>
+      )}
+
+      {user?.role === 'beheerder' && (
+        <div className="lg:col-span-3">
+          <JobsPanel />
         </div>
       )}
 
