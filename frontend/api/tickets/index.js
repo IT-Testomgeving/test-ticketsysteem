@@ -3,6 +3,7 @@ import { requireUser } from '../_lib/auth.js'
 import { logEvents } from '../_lib/events.js'
 import { checkCategory } from '../_lib/categories.js'
 import { dueDateFor } from '../_lib/sla.js'
+import { notifyTicket } from '../_lib/notify.js'
 
 // GET  /api/tickets  -> alle tickets ophalen
 // POST /api/tickets  -> ticket aanmaken
@@ -60,7 +61,14 @@ export default async function handler(req, res) {
 
     if (error) return dbError(res, error)
 
-    await logEvents(data.id, user.id, [{ type: 'created', old_value: null, new_value: null }])
+    await Promise.all([
+      logEvents(data.id, user.id, [{ type: 'created', old_value: null, new_value: null }]),
+      notifyTicket('created', {
+        req,
+        actor: user,
+        ticket: { id: data.id, title: title.trim(), description: typeof description === 'string' ? description : '', priority: finalPriority, created_by: user.id }
+      })
+    ])
     return res.status(201).json({ id: data.id, message: 'Ticket aangemaakt' })
   } catch (err) {
     return dbError(res, err)

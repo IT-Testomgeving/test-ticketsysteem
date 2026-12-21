@@ -28,7 +28,7 @@ export async function requireUser(req, res, { role, staff } = {}) {
 
   const { data: profile, error } = await supabase
     .from('profiles')
-    .select('id, email, full_name, role, active')
+    .select('id, email, full_name, role, active, notify')
     .eq('id', authData.user.id)
     .maybeSingle()
 

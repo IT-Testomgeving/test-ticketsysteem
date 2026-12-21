@@ -1,2 +1,44 @@
 # test-ticketsysteem
 testomgeving voor ticketsysteem
+
+## Vercel + Supabase
+
+De map `frontend` draait op Vercel; de API staat in `frontend/api` (Vercel-functies)
+en gebruikt Supabase (database, inloggen, opslag van bijlagen, realtime).
+Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder login
+(daar regelt Nginx de toegang).
+
+### Functies
+
+- Inloggen met e-mail/wachtwoord; rollen beheerder, ICT-medewerker en medewerker (meldportaal)
+- Opmerkingen, interne notities en activiteitenlog per ticket
+- Categorieën en deadlines (SLA) in werktijd ma-vr 8:30-17:00
+- Mijn tickets, filters, sorteren, bulkacties en CSV-export
+- Statistieken met grafieken
+- Bijlagen (privé-opslag, max. 10 MB)
+- Live verversen via Supabase Realtime
+- E-mailmeldingen (aan zodra een verzendmethode is ingesteld)
+
+### Database (in deze volgorde uitvoeren in de Supabase SQL Editor)
+
+1. `supabase/tickets.sql`
+2. `supabase/accounts.sql`
+3. `supabase/02-opmerkingen-activiteit.sql`
+4. `supabase/03-categorieen-sla.sql`
+5. `supabase/04-bijlagen.sql`
+6. `supabase/05-realtime.sql`
+7. `supabase/06-medewerkers.sql`
+8. `supabase/07-meldingen.sql`
+
+### Omgevingsvariabelen in Vercel
+
+De Supabase-koppeling zet `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL`, de sleutels en
+`SUPABASE_SECRET_KEY` zelf. Voor e-mailmeldingen:
+
+| Variabele | Waarde |
+|---|---|
+| `MAIL_PROVIDER` | `resend` of `smtp` (leeg = uit) |
+| `MAIL_FROM` | bijv. `ICTmyday Tickets <tickets@ictmyday.nl>` |
+| `RESEND_API_KEY` | bij `resend` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | bij `smtp` (poort 587 standaard) |
+| `SITE_URL` | optioneel: adres voor links in e-mails |
