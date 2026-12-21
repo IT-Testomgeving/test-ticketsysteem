@@ -1,14 +1,32 @@
 const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const fs = require('fs');
 const sqlite3 = require('sqlite3').verbose();
 
 const app = express();
-const PORT = 3000;
 
+// Instellingen via omgevingsvariabelen (met de oude waarden als standaard)
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
+const DB_PATH = process.env.DB_PATH || '/var/lib/ictmyday-tickets/tickets.db';
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ||
+  'https://test-ticketsysteem-frontend.vercel.app,http://127.0.0.1:5173,http://localhost:5173')
+  .split(',')
+  .map(o => o.trim())
+  .filter(Boolean);
+
+app.use(cors({ origin: ALLOWED_ORIGINS }));
 app.use(express.json());
 
-const db = new sqlite3.Database(
-  '/var/lib/ictmyday-tickets/tickets.db'
-);
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+
+const db = new sqlite3.Database(DB_PATH, err => {
+  if (err) {
+    console.error(`Kan database niet openen op ${DB_PATH}:`, err.message);
+    process.exit(1);
+  }
+});
 
 // Database aanmaken
 db.serialize(() => {
@@ -162,6 +180,6 @@ app.patch('/api/tickets/:id', (req, res) => {
   );
 });
 
-app.listen(PORT, '127.0.0.1', () => {
-  console.log(`ICTmyday API draait op poort ${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`ICTmyday API draait op ${HOST}:${PORT} (database: ${DB_PATH})`);
 });
