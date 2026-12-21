@@ -41,7 +41,7 @@ with server() as base:
     page.get_by_role("button", name="Details & reacties").click()
     d = page.get_by_role("dialog")
     d.get_by_label("Apparaat koppelen").select_option(label="Laptop – Dell Latitude 5440 (BK-001) – SN 8HX2K93")
-    d.get_by_role("button", name="Koppelen").first.click()
+    d.locator("section", has_text="Apparaten (").get_by_role("button", name="Koppelen").click()
     d.get_by_text("Apparaten (1)").wait_for()
     d.get_by_text("koppelde apparaat").wait_for()
     page.keyboard.press("Escape")
