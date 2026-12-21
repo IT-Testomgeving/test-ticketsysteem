@@ -1,6 +1,8 @@
 import { getSupabase, readBody, methodNotAllowed, dbError, PRIORITIES } from '../_lib/supabase.js'
 import { requireUser } from '../_lib/auth.js'
 import { logEvents } from '../_lib/events.js'
+import { checkCategory } from '../_lib/categories.js'
+import { dueDateFor } from '../_lib/sla.js'
 
 // GET  /api/tickets  -> alle tickets ophalen
 // POST /api/tickets  -> ticket aanmaken
@@ -27,20 +29,28 @@ export default async function handler(req, res) {
     if (!body) return res.status(400).json({ error: 'Ongeldige JSON' })
 
     const { title, description, priority } = body
+    const category = await checkCategory(body.category)
+    if (!category.ok) return res.status(400).json({ error: 'Onbekende categorie' })
 
     if (typeof title !== 'string' || !title.trim() || title.length > 200) {
       return res.status(400).json({ error: 'Titel is verplicht' })
     }
+
+    const now = new Date().toISOString()
+    const finalPriority = PRIORITIES.includes(priority) ? priority : 'Normaal'
 
     const { data, error } = await supabase
       .from('tickets')
       .insert({
         title: title.trim(),
         description: typeof description === 'string' ? description.slice(0, 5000) : '',
-        priority: PRIORITIES.includes(priority) ? priority : 'Normaal',
+        priority: finalPriority,
+        category: category.value ?? null,
+        due_at: dueDateFor(finalPriority, now),
+        created_at: now,
         created_by: user.id,
         updated_by: user.id,
-        updated_at: new Date().toISOString()
+        updated_at: now
       })
       .select('id')
       .single()

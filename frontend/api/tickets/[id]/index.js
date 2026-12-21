@@ -1,6 +1,8 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError, PRIORITIES } from '../../_lib/supabase.js'
 import { requireUser } from '../../_lib/auth.js'
 import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
+import { checkCategory } from '../../_lib/categories.js'
+import { dueDateFor } from '../../_lib/sla.js'
 
 // GET    /api/tickets/:id  -> ticket met opmerkingen en activiteit
 // PATCH  /api/tickets/:id  -> ticket bewerken
@@ -50,14 +52,23 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Ongeldige prioriteit' })
       }
 
+      const category = await checkCategory(body.category)
+      if (!category.ok) return res.status(400).json({ error: 'Onbekende categorie' })
+
       const before = await getTicket(id)
       if (!before) return res.status(404).json({ error: 'Ticket niet gevonden' })
 
       const changes = { title: title.trim(), description, priority }
+      if (category.value !== undefined) changes.category = category.value
+
+      const extra = {}
+      if (priority !== before.priority || !before.due_at) {
+        extra.due_at = dueDateFor(priority, before.created_at)
+      }
 
       const { error } = await supabase
         .from('tickets')
-        .update({ ...changes, updated_by: user.id, updated_at: new Date().toISOString() })
+        .update({ ...changes, ...extra, updated_by: user.id, updated_at: new Date().toISOString() })
         .eq('id', id)
 
       if (error) return dbError(res, error)

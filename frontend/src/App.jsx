@@ -5,6 +5,7 @@ import { ROLE_LABELS } from './roles.js'
 import { apiFetch } from './auth.js'
 import TicketDetail from './TicketDetail.jsx'
 import { formatDate } from './format.js'
+import { isOverdue, slaBadge } from './sla.js'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.js'
 
 const statuses = [
@@ -28,6 +29,10 @@ export default function App({ user = null, onSignOut }) {
   const isAdmin = user?.role === 'beheerder'
   const [users, setUsers] = useState([])
   const [openTicketId, setOpenTicketId] = useState(null)
+  const [categories, setCategories] = useState([])
+  const [category, setCategory] = useState('')
+  const [editCategory, setEditCategory] = useState('')
+  const [now, setNow] = useState(() => Date.now())
   const [settings, setSettings] = useState(() => loadSettings(statuses))
   const [settingsSaveFailed, setSettingsSaveFailed] = useState(false)
   const [tickets, setTickets] = useState([])
@@ -67,6 +72,23 @@ export default function App({ user = null, onSignOut }) {
     }
   }
 
+  async function loadCategories() {
+    if (!user) return
+    try {
+      const response = await apiFetch('/api/categories')
+      if (!response.ok) throw new Error()
+      setCategories(await response.json())
+    } catch {
+      setError('Kan categorieën niet ophalen.')
+    }
+  }
+
+  // Klok voor de deadline-labels (elke minuut bijwerken).
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60000)
+    return () => clearInterval(timer)
+  }, [])
+
   function nameOf(id) {
     if (!id) return null
     const found = users.find(u => u.id === id)
@@ -91,6 +113,7 @@ export default function App({ user = null, onSignOut }) {
   useEffect(() => {
     loadTickets()
     loadUsers()
+    loadCategories()
   }, [])
 
   // Automatisch verversen (instelbaar op de pagina Instellingen)
@@ -130,7 +153,7 @@ export default function App({ user = null, onSignOut }) {
       const response = await apiFetch('/api/tickets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, description, priority })
+        body: JSON.stringify(user ? { title, description, priority, category: category || null } : { title, description, priority })
       })
 
       if (!response.ok) throw new Error()
@@ -138,6 +161,7 @@ export default function App({ user = null, onSignOut }) {
       setTitle('')
       setDescription('')
       setPriority(settings.defaultPriority)
+      setCategory('')
       await loadTickets()
     } catch {
       setError('Ticket aanmaken mislukt.')
@@ -165,6 +189,7 @@ export default function App({ user = null, onSignOut }) {
     setEditTitle(ticket.title)
     setEditDescription(ticket.description || '')
     setEditPriority(ticket.priority)
+    setEditCategory(ticket.category || '')
     setError('')
   }
 
@@ -186,7 +211,8 @@ export default function App({ user = null, onSignOut }) {
           body: JSON.stringify({
             title: editTitle.trim(),
             description: editDescription,
-            priority: editPriority
+            priority: editPriority,
+            ...(user ? { category: editCategory || null } : {})
           })
         }
       )
@@ -220,7 +246,8 @@ async function deleteTicket(id) {
   }
 
   const visibleTickets = tickets.filter(ticket => {
-    const matchesStatus = filter === 'Alle' || ticket.status === filter
+    const matchesStatus = filter === 'Alle' ||
+      (filter === 'Te laat' ? isOverdue(ticket, now) : ticket.status === filter)
     const matchesSearch = `${ticket.title} ${ticket.description || ''}`
       .toLowerCase()
       .includes(search.toLowerCase())
@@ -333,21 +360,25 @@ async function deleteTicket(id) {
         <h2 id="dashboard" className="text-2xl font-bold mb-5">{pageTitles[page]}</h2>
 
         {page === 'dashboard' && (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
-          {['Alle', ...statuses].map(status => (
+        <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 ${user ? 'lg:grid-cols-7' : 'lg:grid-cols-6'}`}>
+          {['Alle', ...statuses, ...(user ? ['Te laat'] : [])].map(status => (
             <button
               key={status}
               onClick={() => setFilter(status)}
               className={`rounded-xl p-4 shadow text-left cursor-pointer ${
                 filter === status
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-slate-800'
+                  ? (status === 'Te laat' ? 'bg-red-600 text-white' : 'bg-blue-600 text-white')
+                  : status === 'Te laat' && tickets.some(t => isOverdue(t, now))
+                    ? 'bg-red-50 text-red-800 ring-1 ring-red-300'
+                    : 'bg-white text-slate-800'
               }`}
             >
               <div className="text-3xl font-bold">
                 {status === 'Alle'
                   ? tickets.length
-                  : tickets.filter(t => t.status === status).length}
+                  : status === 'Te laat'
+                    ? tickets.filter(t => isOverdue(t, now)).length
+                    : tickets.filter(t => t.status === status).length}
               </div>
               <div className="text-sm mt-2">{status}</div>
             </button>
@@ -371,6 +402,8 @@ async function deleteTicket(id) {
             ticketCount={tickets.length}
             saveFailed={settingsSaveFailed}
             user={user}
+            categories={categories}
+            onReloadCategories={loadCategories}
           />
         )}
 
@@ -414,6 +447,20 @@ async function deleteTicket(id) {
                 <option>Hoog</option>
                 <option>Kritiek</option>
               </select>
+
+              {user && categories.length > 0 && (
+                <select
+                  className="w-full border rounded-lg p-3"
+                  aria-label="Categorie"
+                  value={category}
+                  onChange={e => setCategory(e.target.value)}
+                >
+                  <option value="">Categorie kiezen (optioneel)</option>
+                  {categories.filter(c => c.active).map(c => (
+                    <option key={c.id} value={c.name}>{c.name}</option>
+                  ))}
+                </select>
+              )}
 
               <button className="w-full bg-blue-600 text-white rounded-lg p-3 font-bold cursor-pointer">
                 Ticket aanmaken
@@ -470,9 +517,22 @@ async function deleteTicket(id) {
                       </p>
                     </div>
 
-                    <span className="text-sm font-semibold">
-                      {ticket.priority}
-                    </span>
+                    <div className="flex flex-col items-end gap-2 shrink-0 text-right">
+                      <span className="text-sm font-semibold">{ticket.priority}</span>
+                      {ticket.category && (
+                        <span className="text-xs rounded-full bg-[#101D35]/10 text-[#101D35] px-2 py-1">
+                          {ticket.category}
+                        </span>
+                      )}
+                      {(() => {
+                        const badge = slaBadge(ticket, now)
+                        return badge && (
+                          <span title={badge.title} className={`text-xs font-semibold rounded-full px-2 py-1 ${badge.tone}`}>
+                            {badge.text}
+                          </span>
+                        )
+                      })()}
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap gap-3 mt-4">
@@ -605,7 +665,30 @@ async function deleteTicket(id) {
                     <option key={p}>{p}</option>
                   ))}
                 </select>
+                {user && editPriority !== editingTicket.priority && (
+                  <span className="block text-xs text-slate-500 mt-1">
+                    De deadline wordt opnieuw berekend vanaf het moment van aanmaken.
+                  </span>
+                )}
               </label>
+
+              {user && (
+                <label className="block">
+                  <span className="font-semibold">Categorie</span>
+                  <select
+                    className="w-full border rounded-lg p-3 mt-1"
+                    value={editCategory}
+                    onChange={e => setEditCategory(e.target.value)}
+                  >
+                    <option value="">Geen categorie</option>
+                    {categories
+                      .filter(c => c.active || c.name === editingTicket.category)
+                      .map(c => (
+                        <option key={c.id} value={c.name}>{c.name}</option>
+                      ))}
+                  </select>
+                </label>
+              )}
 
               <div className="flex gap-3 pt-4">
                 <button
