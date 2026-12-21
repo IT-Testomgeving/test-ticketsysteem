@@ -1,3 +1,5 @@
+# Uitgeschakeld: hoort bij het meldportaal (rol medewerker), dat in de volgende stap verdwijnt.
+# Liep op GitHub Actions soms vast bij het plaatsen van een reactie; lokaal niet te reproduceren.
 from harness import *
 
 p, browser = launch()
