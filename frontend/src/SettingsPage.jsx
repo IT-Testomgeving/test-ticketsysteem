@@ -1,0 +1,214 @@
+import { useEffect, useState } from 'react'
+import {
+  DEFAULT_SETTINGS,
+  PRIORITIES,
+  REFRESH_OPTIONS,
+  START_PAGES
+} from './settings.js'
+
+export default function SettingsPage({
+  settings,
+  onChange,
+  onReset,
+  statuses,
+  ticketCount,
+  saveFailed
+}) {
+  const [health, setHealth] = useState({ state: 'bezig', checkedAt: null })
+
+  async function checkHealth() {
+    setHealth({ state: 'bezig', checkedAt: null })
+
+    try {
+      const response = await fetch('/api/health')
+      if (!response.ok) throw new Error()
+      const data = await response.json()
+      setHealth({
+        state: data.status === 'online' ? 'online' : 'fout',
+        checkedAt: new Date()
+      })
+    } catch {
+      setHealth({ state: 'fout', checkedAt: new Date() })
+    }
+  }
+
+  useEffect(() => {
+    checkHealth()
+  }, [])
+
+  const isDefault = Object.keys(DEFAULT_SETTINGS).every(
+    key => settings[key] === DEFAULT_SETTINGS[key]
+  )
+
+  const healthLabel = {
+    bezig: 'Controleren...',
+    online: 'Online',
+    fout: 'Niet bereikbaar'
+  }[health.state]
+
+  const healthColor = {
+    bezig: 'bg-slate-100 text-slate-700',
+    online: 'bg-green-100 text-green-800',
+    fout: 'bg-red-100 text-red-800'
+  }[health.state]
+
+  return (
+    <div className="grid lg:grid-cols-3 gap-6">
+
+      <section className="lg:col-span-2 bg-white rounded-xl shadow p-6">
+        <h3 className="text-xl font-bold mb-1">Weergave en gedrag</h3>
+        <p className="text-sm text-slate-500 mb-6">
+          Wijzigingen worden direct opgeslagen in deze browser.
+        </p>
+
+        {saveFailed && (
+          <p role="alert" className="bg-amber-100 text-amber-900 p-3 rounded mb-5 text-sm">
+            Deze browser staat opslaan niet toe. De instellingen gelden alleen
+            tot je de pagina sluit.
+          </p>
+        )}
+
+        <div className="space-y-5">
+
+          <label className="block">
+            <span className="font-semibold">Startpagina</span>
+            <span className="block text-sm text-slate-500">
+              Welke pagina je ziet als je het ticketsysteem opent.
+            </span>
+            <select
+              className="w-full border rounded-lg p-3 mt-2"
+              value={settings.startPage}
+              onChange={e => onChange({ startPage: e.target.value })}
+            >
+              {START_PAGES.map(([id, label]) => (
+                <option key={id} value={id}>{label}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="font-semibold">Standaard statusfilter</span>
+            <span className="block text-sm text-slate-500">
+              Welke tickets je standaard te zien krijgt.
+            </span>
+            <select
+              className="w-full border rounded-lg p-3 mt-2"
+              value={settings.defaultFilter}
+              onChange={e => onChange({ defaultFilter: e.target.value })}
+            >
+              {['Alle', ...statuses].map(status => (
+                <option key={status}>{status}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="font-semibold">Standaardprioriteit nieuw ticket</span>
+            <span className="block text-sm text-slate-500">
+              Vooraf gekozen prioriteit bij het aanmaken van een ticket.
+            </span>
+            <select
+              className="w-full border rounded-lg p-3 mt-2"
+              value={settings.defaultPriority}
+              onChange={e => onChange({ defaultPriority: e.target.value })}
+            >
+              {PRIORITIES.map(p => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="font-semibold">Tickets automatisch verversen</span>
+            <span className="block text-sm text-slate-500">
+              Haalt de ticketlijst opnieuw op, zodat je wijzigingen van collega's ziet.
+            </span>
+            <select
+              className="w-full border rounded-lg p-3 mt-2"
+              value={settings.refreshSeconds}
+              onChange={e => onChange({ refreshSeconds: Number(e.target.value) })}
+            >
+              {REFRESH_OPTIONS.map(([seconds, label]) => (
+                <option key={seconds} value={seconds}>{label}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1 h-5 w-5"
+              checked={settings.confirmDelete}
+              onChange={e => onChange({ confirmDelete: e.target.checked })}
+            />
+            <span>
+              <span className="font-semibold block">Bevestiging vragen bij verwijderen</span>
+              <span className="block text-sm text-slate-500">
+                Aanbevolen: verwijderde tickets kun je niet terughalen.
+              </span>
+            </span>
+          </label>
+
+        </div>
+
+        <div className="border-t mt-6 pt-5">
+          <button
+            type="button"
+            disabled={isDefault}
+            onClick={onReset}
+            className="border rounded-lg px-4 py-2 font-semibold disabled:opacity-50 cursor-pointer disabled:cursor-default"
+          >
+            Standaardinstellingen herstellen
+          </button>
+        </div>
+      </section>
+
+      <section className="bg-white rounded-xl shadow p-6 h-fit">
+        <h3 className="text-xl font-bold mb-5">Systeem</h3>
+
+        <dl className="space-y-4 text-sm">
+          <div>
+            <dt className="text-slate-500">API-status</dt>
+            <dd className="mt-1 flex items-center gap-3">
+              <span className={`rounded-full px-3 py-1 font-semibold ${healthColor}`}>
+                {healthLabel}
+              </span>
+              <button
+                type="button"
+                onClick={checkHealth}
+                disabled={health.state === 'bezig'}
+                className="text-blue-700 underline disabled:opacity-50"
+              >
+                Opnieuw controleren
+              </button>
+            </dd>
+            {health.checkedAt && (
+              <dd className="text-xs text-slate-500 mt-1">
+                Gecontroleerd om {health.checkedAt.toLocaleTimeString('nl-NL')}
+              </dd>
+            )}
+          </div>
+
+          <div>
+            <dt className="text-slate-500">Aantal tickets</dt>
+            <dd className="mt-1 font-semibold">{ticketCount}</dd>
+          </div>
+
+          <div>
+            <dt className="text-slate-500">Omgeving</dt>
+            <dd className="mt-1 font-semibold">Testomgeving</dd>
+          </div>
+
+          <div>
+            <dt className="text-slate-500">Opslag van instellingen</dt>
+            <dd className="mt-1">
+              Per browser. Er is nog geen accountsysteem, dus instellingen
+              gelden niet per gebruiker.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+    </div>
+  )
+}

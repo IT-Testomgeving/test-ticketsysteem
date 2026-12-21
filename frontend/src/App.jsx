@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import SettingsPage from './SettingsPage.jsx'
+import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.js'
 
 const statuses = [
   'Open',
@@ -8,14 +10,23 @@ const statuses = [
   'Gesloten'
 ]
 
+const pageTitles = {
+  dashboard: 'Dashboard',
+  tickets: 'Alle tickets',
+  nieuw: 'Nieuw ticket',
+  instellingen: 'Instellingen'
+}
+
 export default function App() {
+  const [settings, setSettings] = useState(() => loadSettings(statuses))
+  const [settingsSaveFailed, setSettingsSaveFailed] = useState(false)
   const [tickets, setTickets] = useState([])
-  const [filter, setFilter] = useState('Alle')
-  const [page, setPage] = useState('dashboard')
+  const [filter, setFilter] = useState(settings.defaultFilter)
+  const [page, setPage] = useState(settings.startPage)
   const [search, setSearch] = useState('')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [priority, setPriority] = useState('Normaal')
+  const [priority, setPriority] = useState(settings.defaultPriority)
   const [error, setError] = useState('')
   const [editingTicket, setEditingTicket] = useState(null)
   const [editTitle, setEditTitle] = useState('')
@@ -39,6 +50,32 @@ export default function App() {
     loadTickets()
   }, [])
 
+  // Automatisch verversen (instelbaar op de pagina Instellingen)
+  useEffect(() => {
+    if (!settings.refreshSeconds) return
+
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') loadTickets()
+    }, settings.refreshSeconds * 1000)
+
+    return () => clearInterval(timer)
+  }, [settings.refreshSeconds])
+
+  function updateSettings(changes) {
+    const next = { ...settings, ...changes }
+    setSettings(next)
+    setSettingsSaveFailed(!saveSettings(next))
+
+    if ('defaultFilter' in changes) setFilter(changes.defaultFilter)
+    if ('defaultPriority' in changes && !title && !description) {
+      setPriority(changes.defaultPriority)
+    }
+  }
+
+  function resetSettings() {
+    updateSettings({ ...DEFAULT_SETTINGS })
+  }
+
   async function createTicket(e) {
     e.preventDefault()
     if (!title.trim()) return
@@ -54,7 +91,7 @@ export default function App() {
 
       setTitle('')
       setDescription('')
-      setPriority('Normaal')
+      setPriority(settings.defaultPriority)
       await loadTickets()
     } catch {
       setError('Ticket aanmaken mislukt.')
@@ -122,7 +159,7 @@ export default function App() {
   }
 
 async function deleteTicket(id) {
-    if (!window.confirm('Dit ticket verwijderen?')) return
+    if (settings.confirmDelete && !window.confirm('Dit ticket verwijderen?')) return
 
     try {
       const response = await fetch(`/api/tickets/${id}`, {
@@ -171,7 +208,8 @@ async function deleteTicket(id) {
   {[
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
-    ['nieuw', 'Nieuw ticket']
+    ['nieuw', 'Nieuw ticket'],
+    ['instellingen', 'Instellingen']
   ].map(([id, label]) => (
     <button
       key={id}
@@ -186,10 +224,6 @@ async function deleteTicket(id) {
       {label}
     </button>
   ))}
-
-  <span className="rounded-lg px-4 py-3 text-slate-400">
-    Instellingen (binnenkort)
-  </span>
 
 </nav>
  
@@ -230,7 +264,7 @@ async function deleteTicket(id) {
 
       <main className="max-w-7xl mx-auto p-6 md:ml-60">
 
-        <h2 id="dashboard" className="text-2xl font-bold mb-5">Dashboard</h2>
+        <h2 id="dashboard" className="text-2xl font-bold mb-5">{pageTitles[page]}</h2>
 
         {page === 'dashboard' && (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
@@ -260,6 +294,17 @@ async function deleteTicket(id) {
           <p role="alert" className="bg-red-100 text-red-800 p-3 rounded mb-5">
             {error}
           </p>
+        )}
+
+        {page === 'instellingen' && (
+          <SettingsPage
+            settings={settings}
+            onChange={updateSettings}
+            onReset={resetSettings}
+            statuses={statuses}
+            ticketCount={tickets.length}
+            saveFailed={settingsSaveFailed}
+          />
         )}
 
         <div className="grid lg:grid-cols-3 gap-6">
