@@ -8,7 +8,8 @@ const app = express();
 
 // Instellingen via omgevingsvariabelen (met de oude waarden als standaard)
 const PORT = Number(process.env.PORT) || 3000;
-const HOST = process.env.HOST || '0.0.0.0';
+// Standaard alleen lokaal bereikbaar (achter Nginx met Basic Auth op CT 101).
+const HOST = process.env.HOST || '127.0.0.1';
 const DB_PATH = process.env.DB_PATH || '/var/lib/ictmyday-tickets/tickets.db';
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ||
   'https://test-ticketsysteem-frontend.vercel.app,http://127.0.0.1:5173,http://localhost:5173')
