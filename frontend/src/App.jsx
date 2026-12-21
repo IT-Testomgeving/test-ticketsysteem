@@ -859,7 +859,14 @@ async function deleteTicket(id) {
                     </div>
 
                     <div className="flex flex-col items-end gap-2 shrink-0 text-right">
-                      <span className="text-sm font-semibold">{ticket.priority}</span>
+                      <span className="text-sm font-semibold">
+                        {ticket.satisfaction && (
+                          <span title={ticket.satisfaction === 'positief' ? 'Klant tevreden' : 'Klant niet tevreden'} className="mr-1">
+                            {ticket.satisfaction === 'positief' ? '👍' : '👎'}
+                          </span>
+                        )}
+                        {ticket.priority}
+                      </span>
                       {ticket.category && (
                         <span className="text-xs rounded-full bg-[#101D35]/10 text-[#101D35] px-2 py-1">
                           {ticket.category}
