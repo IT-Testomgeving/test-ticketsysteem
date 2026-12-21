@@ -1,5 +1,6 @@
 import { getSupabase, readBody, methodNotAllowed, dbError, PRIORITIES } from '../_lib/supabase.js'
 import { requireUser } from '../_lib/auth.js'
+import { logEvents } from '../_lib/events.js'
 
 // GET  /api/tickets  -> alle tickets ophalen
 // POST /api/tickets  -> ticket aanmaken
@@ -45,6 +46,8 @@ export default async function handler(req, res) {
       .single()
 
     if (error) return dbError(res, error)
+
+    await logEvents(data.id, user.id, [{ type: 'created', old_value: null, new_value: null }])
     return res.status(201).json({ id: data.id, message: 'Ticket aangemaakt' })
   } catch (err) {
     return dbError(res, err)
