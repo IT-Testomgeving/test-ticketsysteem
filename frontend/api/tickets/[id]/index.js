@@ -4,6 +4,7 @@ import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
 import { checkCategory } from '../../_lib/categories.js'
 import { dueDateFor } from '../../_lib/sla.js'
 import { removeStoredObjects } from '../../_lib/attachments.js'
+import { notifyChange } from '../../_lib/realtime.js'
 
 // GET    /api/tickets/:id  -> ticket met opmerkingen en activiteit
 // PATCH  /api/tickets/:id  -> ticket bewerken
@@ -103,7 +104,10 @@ export default async function handler(req, res) {
     if (error) return dbError(res, error)
     if (!data.length) return res.status(404).json({ error: 'Ticket niet gevonden' })
 
-    await removeStoredObjects((files || []).map(f => f.storage_path))
+    await Promise.all([
+      removeStoredObjects((files || []).map(f => f.storage_path)),
+      notifyChange(id, 'deleted')
+    ])
     return res.status(200).json({ message: 'Ticket verwijderd' })
   } catch (err) {
     return dbError(res, err)

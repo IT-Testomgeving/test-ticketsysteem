@@ -1,4 +1,5 @@
 import { getSupabase } from './supabase.js'
+import { notifyChange } from './realtime.js'
 
 // Velden die in het activiteitenlog komen als ze veranderen.
 export const TRACKED_FIELDS = ['title', 'description', 'priority', 'status', 'assigned_to', 'category']
@@ -22,9 +23,12 @@ export function diffEvents(before, changes) {
 export async function logEvents(ticketId, actorId, events) {
   if (!events.length) return
 
-  const { error } = await getSupabase()
-    .from('ticket_events')
-    .insert(events.map(e => ({ ...e, ticket_id: ticketId, actor_id: actorId })))
+  const [{ error }] = await Promise.all([
+    getSupabase()
+      .from('ticket_events')
+      .insert(events.map(e => ({ ...e, ticket_id: ticketId, actor_id: actorId }))),
+    notifyChange(ticketId, events[0].type)
+  ])
 
   if (error) console.error('Activiteit vastleggen mislukt:', error.message)
 }

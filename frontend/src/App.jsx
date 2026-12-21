@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import SettingsPage from './SettingsPage.jsx'
 import UsersPage from './UsersPage.jsx'
 import { ROLE_LABELS } from './roles.js'
-import { apiFetch } from './auth.js'
+import { apiFetch, getAuthClient } from './auth.js'
 import TicketDetail from './TicketDetail.jsx'
 import { formatDate } from './format.js'
 import { isOverdue, slaBadge } from './sla.js'
@@ -43,6 +43,8 @@ export default function App({ user = null, onSignOut }) {
   const [selected, setSelected] = useState(() => new Set())
   const [bulkBusy, setBulkBusy] = useState(false)
   const [notice, setNotice] = useState('')
+  const [live, setLive] = useState(false)
+  const reloadTimer = useRef(null)
   const [settings, setSettings] = useState(() => loadSettings(statuses))
   const [sort, setSort] = useState(settings.defaultSort)
   const [settingsSaveFailed, setSettingsSaveFailed] = useState(false)
@@ -101,6 +103,41 @@ export default function App({ user = null, onSignOut }) {
       setError('Kan categorieën niet ophalen.')
     }
   }
+
+  // Live verversen: luistert op het privé-kanaal 'tickets' naar seintjes van de API.
+  useEffect(() => {
+    const client = getAuthClient()
+    if (!user || !client) return
+    let channel = null
+    let cancelled = false
+
+    async function connect() {
+      const { data } = await client.auth.getSession()
+      if (cancelled || !data?.session) return
+      await client.realtime.setAuth(data.session.access_token)
+
+      channel = client
+        .channel('tickets', { config: { private: true } })
+        .on('broadcast', { event: 'changed' }, () => {
+          // Meerdere seintjes kort na elkaar (bijv. bulkacties) bundelen.
+          clearTimeout(reloadTimer.current)
+          reloadTimer.current = setTimeout(() => {
+            loadTickets()
+            loadUsers()
+          }, 400)
+        })
+        .subscribe(status => setLive(status === 'SUBSCRIBED'))
+    }
+
+    connect().catch(() => setLive(false))
+
+    return () => {
+      cancelled = true
+      clearTimeout(reloadTimer.current)
+      setLive(false)
+      if (channel) client.removeChannel(channel)
+    }
+  }, [user?.id])
 
   // Klok voor de deadline-labels (elke minuut bijwerken).
   useEffect(() => {
@@ -445,6 +482,16 @@ async function deleteTicket(id) {
     </div>
 
     <div className="flex items-center gap-4">
+      {user && (
+        <span
+          className={`hidden sm:flex items-center gap-1.5 text-xs ${live ? 'text-green-300' : 'text-slate-400'}`}
+          title={live ? 'Wijzigingen van collega\'s verschijnen direct' : 'Niet live verbonden; de lijst ververst automatisch volgens je instellingen'}
+        >
+          <span className={`h-2 w-2 rounded-full ${live ? 'bg-green-400' : 'bg-slate-500'}`} aria-hidden="true" />
+          {live ? 'Live' : 'Niet live'}
+        </span>
+      )}
+
       {user && (
         <div className="text-right">
           <p className="text-sm font-semibold text-white">{user.full_name || user.email}</p>
