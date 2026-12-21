@@ -3,6 +3,14 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.3.0 – 21 december 2026
+
+- Klanttevredenheid vastleggen op afgehandelde tickets: duim omhoog/omlaag + opmerking van de klant
+- Bij "niet tevreden" kan het ticket direct heropend worden
+- Duim zichtbaar op de ticketkaart; vastleggen en wijzigen staat in het activiteitenlog
+- Statistieken: percentage tevreden en tevredenheid per klant (laagste eerst)
+- supabase/10-tevredenheid.sql
+
 ## 1.2.0 – 21 december 2026
 
 - Deadlines slaan Nederlandse feestdagen over (Pasen, Hemelvaart en Pinksteren automatisch; Bevrijdingsdag in lustrumjaren)

@@ -205,9 +205,9 @@ function WeekChart({ weeks }) {
   )
 }
 
-function BarList({ rows, emptyText = 'Geen gegevens.', unit = 'tickets' }) {
+function BarList({ rows, emptyText = 'Geen gegevens.', unit = 'tickets', suffix = '', max: fixedMax }) {
   const [hover, setHover] = useState(null)
-  const max = Math.max(1, ...rows.map(r => r.value))
+  const max = fixedMax || Math.max(1, ...rows.map(r => r.value))
 
   if (!rows.length || rows.every(r => r.value === 0)) {
     return <p className="text-sm text-slate-500">{emptyText}</p>
@@ -218,7 +218,7 @@ function BarList({ rows, emptyText = 'Geen gegevens.', unit = 'tickets' }) {
       {rows.map((row, i) => (
         <li
           key={row.label}
-          className="grid grid-cols-[minmax(7rem,10rem)_1fr_2.5rem] items-center gap-3 text-sm rounded"
+          className="grid grid-cols-[minmax(7rem,10rem)_1fr_3rem] items-center gap-3 text-sm rounded"
           tabIndex={0}
           onPointerEnter={() => setHover(i)}
           onPointerLeave={() => setHover(null)}
@@ -238,7 +238,7 @@ function BarList({ rows, emptyText = 'Geen gegevens.', unit = 'tickets' }) {
               }}
             />
           </span>
-          <span className="text-right tabular-nums font-semibold text-slate-800">{row.value}</span>
+          <span className="text-right tabular-nums font-semibold text-slate-800">{row.value}{suffix}</span>
         </li>
       ))}
     </ul>
@@ -271,7 +271,7 @@ export default function StatsPage({ tickets, categories, nameOf, clientName }) {
         </span>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
         <StatTile label="Openstaand" value={t.open} hint="nu" />
         <StatTile
           label="Te laat"
@@ -285,6 +285,11 @@ export default function StatsPage({ tickets, categories, nameOf, clientName }) {
           label="Op tijd opgelost"
           value={t.slaScore === null ? '–' : `${t.slaScore}%`}
           hint={t.slaCount ? `van ${t.slaCount} met deadline` : 'nog geen opgeloste tickets met deadline'}
+        />
+        <StatTile
+          label="Klant tevreden"
+          value={stats.satisfaction.score === null ? '–' : `${stats.satisfaction.score}%`}
+          hint={stats.satisfaction.rated ? `${stats.satisfaction.positive} van ${stats.satisfaction.rated} beoordeeld` : 'nog niets vastgelegd'}
         />
       </div>
 
@@ -305,6 +310,17 @@ export default function StatsPage({ tickets, categories, nameOf, clientName }) {
           table={{ columns: ['Klant', 'Open tickets'], rows: stats.byClient.map(r => [r.label, r.value]) }}
         >
           <BarList rows={stats.byClient} emptyText="Geen openstaande tickets." />
+        </ChartCard>
+
+        <ChartCard
+          title="Klanttevredenheid per klant"
+          subtitle={`% tevreden, ${periodLabel}; laagste eerst`}
+          table={{
+            columns: ['Klant', '% tevreden', '👍', '👎'],
+            rows: stats.satisfactionByClient.map(r => [r.label, `${r.value}%`, r.positive, r.negative])
+          }}
+        >
+          <BarList rows={stats.satisfactionByClient} unit="% tevreden" suffix="%" max={100} emptyText="Nog geen tevredenheid vastgelegd." />
         </ChartCard>
 
         <ChartCard

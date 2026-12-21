@@ -71,12 +71,28 @@ export function computeStats(tickets, { days = 90, now = Date.now(), nameOf = id
   const byAssignee = countBy(open, t => (t.assigned_to ? nameOf(t.assigned_to) : 'Niet toegewezen'))
     .sort((a, b) => b.value - a.value)
 
+  // Klanttevredenheid over tickets die in de periode zijn opgelost.
+  const rated = resolved.filter(t => t.satisfaction)
+  const positive = rated.filter(t => t.satisfaction === 'positief').length
+  const perClient = new Map()
+  for (const t of rated) {
+    const key = t.client_id ? clientName(t.client_id) || 'Onbekende klant' : 'Geen klant'
+    const entry = perClient.get(key) || { label: key, positive: 0, negative: 0 }
+    t.satisfaction === 'positief' ? entry.positive++ : entry.negative++
+    perClient.set(key, entry)
+  }
+  const satisfactionByClient = [...perClient.values()]
+    .map(e => ({ ...e, value: Math.round((e.positive / (e.positive + e.negative)) * 100) }))
+    .sort((a, b) => a.value - b.value || (b.positive + b.negative) - (a.positive + a.negative))
+
   const byClient = countBy(open, t => (t.client_id ? clientName(t.client_id) || 'Onbekende klant' : 'Geen klant'))
     .sort((a, b) => b.value - a.value)
     .slice(0, 10)
 
   return {
     byClient,
+    satisfactionByClient,
+    satisfaction: { rated: rated.length, positive, score: rated.length ? Math.round((positive / rated.length) * 100) : null },
     totals: {
       open: open.length,
       overdue: open.filter(t => isOverdue(t, now)).length,

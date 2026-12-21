@@ -3,6 +3,8 @@ import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
 import { slaBadge } from './sla.js'
 import Attachments from './Attachments.jsx'
+import Satisfaction from './Satisfaction.jsx'
+import { CLOSED_STATUSES } from './sla.js'
 
 export const COMMENT_KINDS = {
   notitie: { label: 'Notitie', icon: '📝', button: 'Notitie plaatsen' },
@@ -37,6 +39,9 @@ function eventText(event, nameOf, clientName, contactName) {
     case 'contact_id':
       if (!to) return 'haalde de contactpersoon weg'
       return <>zette contactpersoon op <b>{contactName(Number(to)) || 'onbekend'}</b></>
+    case 'satisfaction':
+      if (!to) return 'wiste de klanttevredenheid'
+      return <>legde klanttevredenheid vast: <b>{to === 'positief' ? '👍 tevreden' : '👎 niet tevreden'}</b></>
     case 'attachment_added':
       return <>voegde bijlage <b>{to}</b> toe</>
     case 'attachment_removed':
@@ -232,6 +237,10 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                 </p>
               </div>
             </section>
+          )}
+
+          {ticket && CLOSED_STATUSES.includes(ticket.status) && (
+            <Satisfaction ticket={ticket} nameOf={nameOf} onChanged={() => { load(); onChanged?.() }} />
           )}
 
           {data && (
