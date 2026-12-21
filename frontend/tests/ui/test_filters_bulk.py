@@ -45,7 +45,7 @@ with server() as base:
         page.get_by_role("button", name="Exporteren (5)").click()
     content = open(dl.value.path(), encoding="utf-8-sig").read()
     data = list(csv.reader(io.StringIO(content), delimiter=";"))
-    assert data[0][:3] == ["Nummer", "Titel", "Omschrijving"] and len(data) == 6, data[:2]
+    assert data[0][:4] == ["Nummer", "Titel", "Klant", "Contactpersoon"] and len(data) == 6, data[:2]
     assert any(r[1] == "'=1+1 formule" for r in data[1:]), "formule onschadelijk"
     assert dl.value.suggested_filename.startswith("tickets-")
 

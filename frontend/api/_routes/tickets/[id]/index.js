@@ -5,6 +5,7 @@ import { checkCategory } from '../../../_lib/categories.js'
 import { dueDateFor } from '../../../_lib/sla.js'
 import { removeStoredObjects } from '../../../_lib/attachments.js'
 import { notifyChange } from '../../../_lib/realtime.js'
+import { checkTicketClient } from '../../../_lib/clients.js'
 
 // GET    /api/tickets/:id  -> ticket met opmerkingen en activiteit
 // PATCH  /api/tickets/:id  -> ticket bewerken
@@ -78,6 +79,10 @@ export default async function handler(req, res) {
 
       const changes = { title: title.trim(), description, priority }
       if (category.value !== undefined) changes.category = category.value
+
+      const clientCheck = await checkTicketClient(body.client_id, body.contact_id, before)
+      if (clientCheck.error) return res.status(400).json({ error: clientCheck.error })
+      Object.assign(changes, clientCheck.value)
 
       const extra = {}
       if (priority !== before.priority || !before.due_at) {

@@ -16,19 +16,19 @@ with server() as base:
     dlg.get_by_text("heeft het ticket aangemaakt").wait_for()
     assert dlg.get_by_text("zette de status van").is_visible()
     dlg.get_by_label("Reageren").fill("Kabel vervangen, kijk of het helpt.")
-    dlg.get_by_role("button", name="Plaatsen").click()
-    dlg.get_by_text("Kabel vervangen, kijk of het helpt.").wait_for()
-    dlg.get_by_label("Interne notitie (alleen ICT en beheerders)").check()
-    dlg.get_by_label("Reageren").fill("Monitor is 6 jaar oud, vervangen?")
     dlg.get_by_role("button", name="Notitie plaatsen").click()
+    dlg.get_by_text("Kabel vervangen, kijk of het helpt.").wait_for()
+    dlg.get_by_role("radio", name="Gebeld met klant").click()
+    dlg.get_by_label("Reageren").fill("Monitor is 6 jaar oud, vervangen?")
+    dlg.get_by_role("button", name="Telefoongesprek vastleggen").click()
     dlg.get_by_text("Monitor is 6 jaar oud, vervangen?").wait_for()
-    dlg.get_by_text("Interne notitie", exact=True).wait_for()
+    dlg.locator("li", has_text="Monitor is 6 jaar oud").get_by_text("Gebeld met klant").wait_for()
     page.screenshot(path=SHOTS + "f1_detail.png")
     page.keyboard.press("Escape"); page.wait_for_timeout(300)
     assert page.get_by_role("dialog").count() == 0
 
     d = db(base)
-    assert [c["internal"] for c in d["ticket_comments"]] == [False, True]
+    assert [c["kind"] for c in d["ticket_comments"]] == ["notitie", "gebeld"]
     assert [e["type"] for e in d["ticket_events"]] == ["created", "status"]
     print("f1 ok, paginafouten:", errors)
 browser.close(); p.stop()

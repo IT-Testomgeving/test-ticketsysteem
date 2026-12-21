@@ -4,6 +4,7 @@ import { logEvents } from '../../_lib/events.js'
 import { checkCategory } from '../../_lib/categories.js'
 import { dueDateFor } from '../../_lib/sla.js'
 import { notifyTicket } from '../../_lib/notify.js'
+import { checkTicketClient } from '../../_lib/clients.js'
 
 // GET  /api/tickets  -> alle tickets ophalen
 // POST /api/tickets  -> ticket aanmaken
@@ -36,6 +37,9 @@ export default async function handler(req, res) {
     const category = await checkCategory(body.category)
     if (!category.ok) return res.status(400).json({ error: 'Onbekende categorie' })
 
+    const clientCheck = await checkTicketClient(body.client_id, body.contact_id)
+    if (clientCheck.error) return res.status(400).json({ error: clientCheck.error })
+
     if (typeof title !== 'string' || !title.trim() || title.length > 200) {
       return res.status(400).json({ error: 'Titel is verplicht' })
     }
@@ -50,6 +54,8 @@ export default async function handler(req, res) {
         description: typeof description === 'string' ? description.slice(0, 5000) : '',
         priority: finalPriority,
         category: category.value ?? null,
+        client_id: clientCheck.value.client_id ?? null,
+        contact_id: clientCheck.value.contact_id ?? null,
         due_at: dueDateFor(finalPriority, now),
         created_at: now,
         created_by: user.id,

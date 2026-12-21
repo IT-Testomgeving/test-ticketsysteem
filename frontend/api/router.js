@@ -17,6 +17,10 @@ import attachment from './_routes/attachments/[id].js'
 import users from './_routes/users/index.js'
 import user from './_routes/users/[id]/index.js'
 import userInvite from './_routes/users/[id]/invite.js'
+import clients from './_routes/clients/index.js'
+import client from './_routes/clients/[id]/index.js'
+import clientContacts from './_routes/clients/[id]/contacts.js'
+import contact from './_routes/contacts/[id].js'
 
 // Volgorde maakt niet uit: elk patroon past op precies één soort pad.
 export const ROUTES = [
@@ -36,7 +40,11 @@ export const ROUTES = [
   ['attachments/:id', attachment],
   ['users', users],
   ['users/:id', user],
-  ['users/:id/invite', userInvite]
+  ['users/:id/invite', userInvite],
+  ['clients', clients],
+  ['clients/:id', client],
+  ['clients/:id/contacts', clientContacts],
+  ['contacts/:id', contact]
 ].map(([pattern, handler]) => [pattern.split('/'), handler])
 
 export function match(path) {

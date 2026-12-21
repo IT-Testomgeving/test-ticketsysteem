@@ -3,6 +3,15 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.1.0 – 21 december 2026
+
+- Klanten en contactpersonen (pagina Klanten): zoeken, archiveren, tickets per klant
+- Elk ticket gaat over een klant (met optionele contactpersoon); bellen/mailen met één klik
+- Filteren en zoeken op klant, klant in de CSV-export, statistiek "openstaand per klant"
+- Soort opmerking: notitie, gebeld, gemaild of bezoek bij klant (contacthistorie)
+- Rol "medewerker" (meldportaal) verwijderd: het systeem is alleen voor ICT
+- supabase/08-klanten.sql
+
 ## 1.0.0 – 21 december 2026
 
 Eerste gemarkeerde versie van het ICTmyday-ticketsysteem (testomgeving).

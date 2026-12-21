@@ -19,7 +19,7 @@ with server() as base:
     b.get_by_role("button", name="Details & reacties").click()
     a.get_by_role("button", name="Details & reacties").click()
     a.get_by_role("dialog").get_by_label("Reageren").fill("Ik bel de gebruiker even")
-    a.get_by_role("dialog").get_by_role("button", name="Plaatsen").click()
+    a.get_by_role("dialog").get_by_role("button", name="Notitie plaatsen").click()
     b.get_by_role("dialog").get_by_text("Ik bel de gebruiker even").wait_for(timeout=3000)
     lg = log(base)
     assert lg["joins"] >= 2 and len(lg["broadcasts"]) >= 3, lg["broadcasts"]

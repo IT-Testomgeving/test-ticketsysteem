@@ -10,6 +10,7 @@ import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
 import BulkBar from './BulkBar.jsx'
 import StatsPage from './StatsPage.jsx'
+import ClientsPage from './ClientsPage.jsx'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.js'
 
 const statuses = [
@@ -25,6 +26,7 @@ const pageTitles = {
   tickets: 'Alle tickets',
   nieuw: 'Nieuw ticket',
   mijn: 'Mijn tickets',
+  klanten: 'Klanten',
   mijnmeldingen: 'Mijn meldingen',
   statistieken: 'Statistieken',
   instellingen: 'Instellingen',
@@ -40,6 +42,11 @@ export default function App({ user = null, onSignOut }) {
   const [users, setUsers] = useState([])
   const [openTicketId, setOpenTicketId] = useState(null)
   const [categories, setCategories] = useState([])
+  const [clients, setClients] = useState([])
+  const [clientId, setClientId] = useState('')
+  const [contactId, setContactId] = useState('')
+  const [editClientId, setEditClientId] = useState('')
+  const [editContactId, setEditContactId] = useState('')
   const [category, setCategory] = useState('')
   const [editCategory, setEditCategory] = useState('')
   const [now, setNow] = useState(() => Date.now())
@@ -94,6 +101,32 @@ export default function App({ user = null, onSignOut }) {
     } catch {
       setError('Kan collega\'s niet ophalen.')
     }
+  }
+
+  async function loadClients() {
+    if (!user) return
+    try {
+      const response = await apiFetch('/api/clients')
+      if (!response.ok) throw new Error()
+      const data = await response.json()
+      setClients(Array.isArray(data) ? data : [])
+    } catch {
+      setError('Kan klanten niet ophalen.')
+    }
+  }
+
+  function clientName(id) {
+    return clients.find(c => c.id === id)?.name || null
+  }
+
+  function contactOf(clientIdValue, id) {
+    return clients.find(c => c.id === clientIdValue)?.contacts.find(x => x.id === id) || null
+  }
+
+  function startTicketForClient(id) {
+    setClientId(String(id))
+    setContactId('')
+    setPage('nieuw')
   }
 
   async function loadCategories() {
@@ -188,6 +221,7 @@ export default function App({ user = null, onSignOut }) {
     loadTickets()
     loadUsers()
     loadCategories()
+    loadClients()
   }, [])
 
   // Automatisch verversen (instelbaar op de pagina Instellingen)
@@ -228,7 +262,9 @@ export default function App({ user = null, onSignOut }) {
       const response = await apiFetch('/api/tickets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(user ? { title, description, priority, category: category || null } : { title, description, priority })
+        body: JSON.stringify(user
+          ? { title, description, priority, category: category || null, client_id: clientId ? Number(clientId) : null, contact_id: contactId ? Number(contactId) : null }
+          : { title, description, priority })
       })
 
       if (!response.ok) throw new Error()
@@ -237,6 +273,8 @@ export default function App({ user = null, onSignOut }) {
       setDescription('')
       setPriority(settings.defaultPriority)
       setCategory('')
+      setClientId('')
+      setContactId('')
       await loadTickets()
     } catch {
       setError('Ticket aanmaken mislukt.')
@@ -265,6 +303,8 @@ export default function App({ user = null, onSignOut }) {
     setEditDescription(ticket.description || '')
     setEditPriority(ticket.priority)
     setEditCategory(ticket.category || '')
+    setEditClientId(ticket.client_id ? String(ticket.client_id) : '')
+    setEditContactId(ticket.contact_id ? String(ticket.contact_id) : '')
     setError('')
   }
 
@@ -287,7 +327,11 @@ export default function App({ user = null, onSignOut }) {
             title: editTitle.trim(),
             description: editDescription,
             priority: editPriority,
-            ...(user ? { category: editCategory || null } : {})
+            ...(user ? {
+              category: editCategory || null,
+              client_id: editClientId ? Number(editClientId) : null,
+              contact_id: editContactId ? Number(editContactId) : null
+            } : {})
           })
         }
       )
@@ -328,7 +372,7 @@ async function deleteTicket(id) {
       filters: page === 'mijn' ? { ...filters, view: isPortal ? 'aangemaakt' : 'mij' } : filters,
       sort
     },
-    { userId: user?.id, now }
+    { userId: user?.id, now, clientName }
   )
 
   const myOpenCount = user
@@ -409,7 +453,7 @@ async function deleteTicket(id) {
   }
 
   function exportCsv() {
-    const csv = ticketsToCsv(visibleTickets, nameOf)
+    const csv = ticketsToCsv(visibleTickets, nameOf, { clientName, contactName: t => contactOf(t.client_id, t.contact_id)?.name || '' })
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
@@ -447,7 +491,7 @@ async function deleteTicket(id) {
   {[
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
-    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets']] : []),
+    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten']] : []),
     ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
     ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
@@ -590,8 +634,19 @@ async function deleteTicket(id) {
           />
         )}
 
+        {page === 'klanten' && user && (
+          <ClientsPage
+            clients={clients}
+            tickets={tickets}
+            onReload={loadClients}
+            onOpenTicket={setOpenTicketId}
+            onNewTicket={startTicketForClient}
+            nameOf={nameOf}
+          />
+        )}
+
         {page === 'statistieken' && user && (
-          <StatsPage tickets={tickets} categories={categories} nameOf={nameOf} />
+          <StatsPage tickets={tickets} categories={categories} nameOf={nameOf} clientName={clientName} />
         )}
 
         {page === 'gebruikers' && isAdmin && (
@@ -634,6 +689,34 @@ async function deleteTicket(id) {
                 <option>Hoog</option>
                 {!isPortal && <option>Kritiek</option>}
               </select>
+
+              {user && (
+                <select
+                  className="w-full border rounded-lg p-3"
+                  aria-label="Klant"
+                  value={clientId}
+                  onChange={e => { setClientId(e.target.value); setContactId('') }}
+                >
+                  <option value="">Klant kiezen...</option>
+                  {clients.filter(c => c.active).map(c => (
+                    <option key={c.id} value={c.id}>{c.name}{c.client_number ? ` (#${c.client_number})` : ''}</option>
+                  ))}
+                </select>
+              )}
+
+              {user && clientId && (
+                <select
+                  className="w-full border rounded-lg p-3"
+                  aria-label="Contactpersoon"
+                  value={contactId}
+                  onChange={e => setContactId(e.target.value)}
+                >
+                  <option value="">Contactpersoon (optioneel)</option>
+                  {(clients.find(c => String(c.id) === clientId)?.contacts || []).map(c => (
+                    <option key={c.id} value={c.id}>{c.name}{c.role ? ` – ${c.role}` : ''}</option>
+                  ))}
+                </select>
+              )}
 
               {user && categories.length > 0 && (
                 <select
@@ -685,6 +768,7 @@ async function deleteTicket(id) {
             <TicketToolbar
               user={user}
               portal={isPortal}
+              clients={clients}
               lockView={page === 'mijn'}
               filters={filters}
               onFilters={setFilters}
@@ -753,6 +837,14 @@ async function deleteTicket(id) {
                         </h4>
                       ) : (
                         <h4 className="font-bold">{ticket.title}</h4>
+                      )}
+                      {ticket.client_id && (
+                        <p className="text-sm mt-1">
+                          <span className="font-semibold text-[#101D35]">{clientName(ticket.client_id) || 'Onbekende klant'}</span>
+                          {ticket.contact_id && contactOf(ticket.client_id, ticket.contact_id) && (
+                            <span className="text-slate-500"> · {contactOf(ticket.client_id, ticket.contact_id).name}</span>
+                          )}
+                        </p>
                       )}
                       <p className="text-slate-600 text-sm mt-2 whitespace-pre-wrap">
                         {ticket.description}
@@ -866,6 +958,7 @@ async function deleteTicket(id) {
 
       {openTicketId && user && (
         <TicketDetail
+          clients={clients}
           ticketId={openTicketId}
           version={tickets.find(t => t.id === openTicketId)?.updated_at}
           user={user}
@@ -931,6 +1024,38 @@ async function deleteTicket(id) {
                   </span>
                 )}
               </label>
+
+              {user && (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <label className="block">
+                    <span className="font-semibold">Klant</span>
+                    <select
+                      className="w-full border rounded-lg p-3 mt-1"
+                      value={editClientId}
+                      onChange={e => { setEditClientId(e.target.value); setEditContactId('') }}
+                    >
+                      <option value="">Geen klant</option>
+                      {clients
+                        .filter(c => c.active || String(c.id) === editClientId)
+                        .map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="font-semibold">Contactpersoon</span>
+                    <select
+                      className="w-full border rounded-lg p-3 mt-1"
+                      value={editContactId}
+                      disabled={!editClientId}
+                      onChange={e => setEditContactId(e.target.value)}
+                    >
+                      <option value="">Geen</option>
+                      {(clients.find(c => String(c.id) === editClientId)?.contacts || []).map(c => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+              )}
 
               {user && (
                 <label className="block">

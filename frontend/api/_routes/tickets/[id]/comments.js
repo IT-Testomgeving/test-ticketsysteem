@@ -4,6 +4,8 @@ import { getTicket } from '../../../_lib/events.js'
 import { notifyChange } from '../../../_lib/realtime.js'
 import { notifyTicket } from '../../../_lib/notify.js'
 
+const COMMENT_KINDS = ['notitie', 'gebeld', 'gemaild', 'bezoek']
+
 // POST /api/tickets/:id/comments  { body, internal }
 export default async function handler(req, res) {
   if (req.method !== 'POST') return methodNotAllowed(res, ['POST'])
@@ -17,6 +19,8 @@ export default async function handler(req, res) {
     const text = typeof body?.body === 'string' ? body.body.trim() : ''
 
     if (!id) return res.status(400).json({ error: 'Ongeldig ticketnummer' })
+    const kind = body?.kind === undefined ? 'notitie' : body.kind
+    if (!COMMENT_KINDS.includes(kind)) return res.status(400).json({ error: 'Ongeldige soort opmerking' })
     if (!text || text.length > 5000) {
       return res.status(400).json({ error: 'Opmerking mag niet leeg zijn (max. 5000 tekens)' })
     }
@@ -29,7 +33,7 @@ export default async function handler(req, res) {
 
     const { data, error } = await supabase
       .from('ticket_comments')
-      .insert({ ticket_id: id, author_id: user.id, body: text, internal: isStaff(user) && body.internal === true })
+      .insert({ ticket_id: id, author_id: user.id, body: text, kind, internal: isStaff(user) && body.internal === true })
       .select('*')
       .single()
 

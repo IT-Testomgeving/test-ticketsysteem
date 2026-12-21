@@ -10,7 +10,8 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 
 ### Functies
 
-- Inloggen met e-mail/wachtwoord; rollen beheerder, ICT-medewerker en medewerker (meldportaal)
+- Alleen voor ICT: inloggen met e-mail/wachtwoord; rollen beheerder en ICT-medewerker
+- Klanten en contactpersonen; elk ticket gaat over een klant
 - Opmerkingen, interne notities en activiteitenlog per ticket
 - Categorieën en deadlines (SLA) in werktijd ma-vr 8:30-17:00
 - Mijn tickets, filters, sorteren, bulkacties en CSV-export
@@ -29,6 +30,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 6. `supabase/05-realtime.sql`
 7. `supabase/06-medewerkers.sql`
 8. `supabase/07-meldingen.sql`
+9. `supabase/08-klanten.sql`
 
 ### Omgevingsvariabelen in Vercel
 
