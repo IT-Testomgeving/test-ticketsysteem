@@ -12,5 +12,11 @@
       "release-*": false,
       "automatische-*": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/daily",
+      "schedule": "0 4 * * *"
+    }
+  ]
 }

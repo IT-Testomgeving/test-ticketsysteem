@@ -14,6 +14,7 @@ import ClientsPage from './ClientsPage.jsx'
 import TimePage from './TimePage.jsx'
 import AssetsPage from './AssetsPage.jsx'
 import KnowledgePage from './KnowledgePage.jsx'
+import RecurringPage from './RecurringPage.jsx'
 import { formatMinutes } from './time.js'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.js'
 
@@ -34,6 +35,7 @@ const pageTitles = {
   uren: 'Uren',
   inventaris: 'Inventaris',
   kennisbank: 'Kennisbank',
+  terugkerend: 'Terugkerende taken',
   mijnmeldingen: 'Mijn meldingen',
   statistieken: 'Statistieken',
   instellingen: 'Instellingen',
@@ -529,7 +531,7 @@ async function deleteTicket(id) {
   {[
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
-    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['inventaris', 'Inventaris'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank']] : []),
+    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['inventaris', 'Inventaris'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
     ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
     ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
@@ -687,6 +689,11 @@ async function deleteTicket(id) {
 
         {page === 'inventaris' && user && (
           <AssetsPage assets={assets} clients={clients} onReload={loadAssets} onOpenTicket={setOpenTicketId} initialClient={assetClient} />
+        )}
+
+        {page === 'terugkerend' && user && (
+          <RecurringPage clients={clients} categories={categories} users={users} nameOf={nameOf}
+            onTicketsChanged={loadTickets} onOpenTicket={setOpenTicketId} />
         )}
 
         {page === 'kennisbank' && user && (

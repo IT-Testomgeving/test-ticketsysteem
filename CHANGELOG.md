@@ -3,6 +3,15 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.8.0 – 21 december 2026
+
+- Terugkerende taken: elke werkdag, wekelijks, maandelijks of jaarlijks een ticket (met klant, prioriteit, categorie en toewijzing)
+- Werkdagen slaan weekenden, feestdagen en vrije dagen over; de 31e wordt in kortere maanden de laatste dag
+- Dagelijkse taak via Vercel Cron (rond 5:00 UTC); gemiste dagen leveren één ticket op, geen stapel
+- "Nu uitvoeren" per taak en voor de hele dagelijkse taak; logboek onder Instellingen (beheerders)
+- Nieuwe omgevingsvariabele CRON_SECRET (zelf instellen in Vercel)
+- supabase/15-terugkerend.sql (nog uitvoeren in Supabase)
+
 ## 1.7.0 – 21 december 2026
 
 - Nieuwe pagina Kennisbank (alleen ICT): artikelen met categorie, trefwoorden en eenvoudige opmaak (koppen, stappen, code, links)

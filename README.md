@@ -18,6 +18,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Tijdregistratie per ticket (factureerbaar/intern), pagina Uren met totalen en export
 - Inventaris per klant met garantiebewaking, gekoppeld aan tickets
 - Interne kennisbank met zoeken en suggesties bij tickets
+- Terugkerende taken (werkdag/week/maand/jaar) via een dagelijkse Vercel Cron
 - Statistieken met grafieken
 - Bijlagen (privé-opslag, max. 10 MB)
 - Live verversen via Supabase Realtime
@@ -40,6 +41,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 13. `supabase/12-koppelingen.sql`
 14. `supabase/13-inventaris.sql`
 15. `supabase/14-kennisbank.sql`
+16. `supabase/15-terugkerend.sql`
 
 ### Omgevingsvariabelen in Vercel
 
@@ -53,3 +55,4 @@ De Supabase-koppeling zet `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL`, de sleutels
 | `RESEND_API_KEY` | bij `resend` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | bij `smtp` (poort 587 standaard) |
 | `SITE_URL` | optioneel: adres voor links in e-mails |
+| `CRON_SECRET` | lange willekeurige waarde; nodig voor de dagelijkse taak (terugkerende taken, back-up) |
