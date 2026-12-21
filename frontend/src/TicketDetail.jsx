@@ -5,6 +5,7 @@ import { slaBadge } from './sla.js'
 import Attachments from './Attachments.jsx'
 import Satisfaction from './Satisfaction.jsx'
 import TimeEntries from './TimeEntries.jsx'
+import TicketLinks from './TicketLinks.jsx'
 import { CLOSED_STATUSES } from './sla.js'
 
 export const COMMENT_KINDS = {
@@ -43,6 +44,14 @@ function eventText(event, nameOf, clientName, contactName) {
     case 'satisfaction':
       if (!to) return 'wiste de klanttevredenheid'
       return <>legde klanttevredenheid vast: <b>{to === 'positief' ? '👍 tevreden' : '👎 niet tevreden'}</b></>
+    case 'link_added':
+      return <>koppelde ticket <b>#{to}</b></>
+    case 'link_removed':
+      return <>verwijderde de koppeling met <b>#{from}</b></>
+    case 'duplicate_of':
+      return <>markeerde dit ticket als dubbel van <b>#{to}</b></>
+    case 'has_duplicate':
+      return <>markeerde <b>#{to}</b> als dubbel van dit ticket</>
     case 'attachment_added':
       return <>voegde bijlage <b>{to}</b> toe</>
     case 'attachment_removed':
@@ -61,7 +70,7 @@ function initials(name) {
     .join('')
 }
 
-export default function TicketDetail({ ticketId, version, user, users, clients = [], onClose, onChanged, children }) {
+export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], onOpenTicket, onClose, onChanged, children }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [text, setText] = useState('')
@@ -242,6 +251,16 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
 
           {ticket && CLOSED_STATUSES.includes(ticket.status) && (
             <Satisfaction ticket={ticket} nameOf={nameOf} onChanged={() => { load(); onChanged?.() }} />
+          )}
+
+          {data && ticket && (
+            <TicketLinks
+              ticket={ticket}
+              links={data.links || []}
+              tickets={tickets}
+              onOpenTicket={id => onOpenTicket?.(id)}
+              onChanged={() => { load(); onChanged?.() }}
+            />
           )}
 
           {data && (
