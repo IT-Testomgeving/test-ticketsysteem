@@ -19,6 +19,7 @@ export function createMockSupabase() {
   const tokens = { 'tok-admin': ADMIN, 'tok-ict': ICT, 'tok-mw': MEDEWERKER }
   const log = { invites: [], bans: {}, storage: [], broadcasts: [], mails: [] }
   const objects = {}
+  const missingTables = new Set()
   let clock = Date.parse('2026-12-21T09:00:00Z')
   const now = () => new Date(clock += 1000).toISOString()
 
@@ -46,6 +47,7 @@ export function createMockSupabase() {
       single() { st.one = 'single'; return b },
       maybeSingle() { st.one = 'maybe'; return b },
       then(res, rej) {
+        if (missingTables.has(table)) return Promise.resolve({ data: null, error: { message: `relation "public.${table}" does not exist` } }).then(res, rej)
         const m = r => st.f.every(f => f(r))
         let data
         if (st.op === 'select') {
@@ -70,6 +72,7 @@ export function createMockSupabase() {
             if (table === 'clients') Object.assign(defaults, { active: true, client_number: null, email: null, phone: null, address: null, notes: null })
             if (table === 'tickets') Object.assign(defaults, { client_id: null, contact_id: null, sla_paused_at: null, sla_paused_minutes: 0 })
             if (table === 'days_off') Object.assign(defaults, { label: 'Vrije dag' })
+            if (table === 'time_entries') Object.assign(defaults, { billable: true, description: null })
             const r = { ...defaults, ...v }
             if (r.id === undefined) r.id = (ids[table] = (ids[table] || 0) + 1)
             rows().push(r)
@@ -127,7 +130,7 @@ export function createMockSupabase() {
       }
     }
   }
-  return { client, db, tokens, log, objects }
+  return { client, db, tokens, log, objects, missingTables }
 }
 
 export async function call(handler, method, { token, query = {}, body, headers: extra = {} } = {}) {

@@ -1,0 +1,47 @@
+from harness import *
+from datetime import date
+
+p, browser = launch()
+errors = []
+with server() as base:
+    page = new_page(browser, errors)
+    login(page, base, "ict")
+    page.get_by_role("button", name="Klanten").click()
+    page.get_by_role("button", name="Nieuwe klant").click()
+    page.get_by_label("Naam *").fill("Tandarts Smit")
+    page.get_by_role("button", name="Klant toevoegen").click()
+    page.get_by_role("button", name="Nieuw ticket voor deze klant").click()
+    page.get_by_label("Titel").fill("Röntgen-pc traag")
+    page.get_by_role("button", name="Ticket aanmaken").click()
+    page.wait_for_timeout(500)
+    page.get_by_role("button", name="Alle tickets").click()
+    page.get_by_role("button", name="Details & reacties").wait_for()
+    page.get_by_role("button", name="Details & reacties").click()
+    d = page.get_by_role("dialog")
+    d.get_by_label("Tijd", exact=True).fill("1:15")
+    d.get_by_text("= 1u 15m").wait_for()
+    d.get_by_label("Wat heb je gedaan?").fill("Schijf opgeschoond")
+    d.get_by_role("button", name="Tijd toevoegen").click()
+    d.get_by_text("Schijf opgeschoond").wait_for()
+    d.get_by_label("Tijd", exact=True).fill("30")
+    d.get_by_label("Factureerbaar").uncheck()
+    d.get_by_role("button", name="Tijd toevoegen").click()
+    d.get_by_text("Totaal 1u 45m, factureerbaar 1u 15m").wait_for()
+    page.screenshot(path=SHOTS + "uren_ticket.png")
+    page.keyboard.press("Escape")
+    page.locator("article").get_by_title("Bestede tijd").wait_for()
+    assert "1u 45m" in page.locator("article").inner_text()
+
+    page.get_by_role("button", name="Uren").click()
+    page.get_by_text("Urenregels").first.wait_for()
+    page.locator("table").first.get_by_text("Tandarts Smit").wait_for()
+    assert "1u 45m" in page.locator("section").first.inner_text()
+    page.get_by_role("tab", name="Per medewerker").click()
+    page.locator("table").first.get_by_text("Piet").wait_for()
+    with page.expect_download() as dl:
+        page.get_by_role("button", name="Exporteren (2)").click()
+    content = open(dl.value.path(), encoding="utf-8-sig").read()
+    assert content.count("Tandarts Smit") == 2 and ";75;1,25;ja;Schijf opgeschoond" in content, content
+    page.screenshot(path=SHOTS + "uren.png", full_page=True)
+    print("uren ok, paginafouten:", errors)
+browser.close(); p.stop()

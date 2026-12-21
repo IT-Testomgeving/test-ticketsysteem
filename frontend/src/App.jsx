@@ -11,6 +11,8 @@ import TicketToolbar from './TicketToolbar.jsx'
 import BulkBar from './BulkBar.jsx'
 import StatsPage from './StatsPage.jsx'
 import ClientsPage from './ClientsPage.jsx'
+import TimePage from './TimePage.jsx'
+import { formatMinutes } from './time.js'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.js'
 
 const statuses = [
@@ -27,6 +29,7 @@ const pageTitles = {
   nieuw: 'Nieuw ticket',
   mijn: 'Mijn tickets',
   klanten: 'Klanten',
+  uren: 'Uren',
   mijnmeldingen: 'Mijn meldingen',
   statistieken: 'Statistieken',
   instellingen: 'Instellingen',
@@ -491,7 +494,7 @@ async function deleteTicket(id) {
   {[
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
-    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten']] : []),
+    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['uren', 'Uren']] : []),
     ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
     ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
@@ -643,6 +646,10 @@ async function deleteTicket(id) {
             onNewTicket={startTicketForClient}
             nameOf={nameOf}
           />
+        )}
+
+        {page === 'uren' && user && (
+          <TimePage clients={clients} users={users} nameOf={nameOf} clientName={clientName} onOpenTicket={setOpenTicketId} />
         )}
 
         {page === 'statistieken' && user && (
@@ -855,6 +862,7 @@ async function deleteTicket(id) {
                         {ticket.updated_by && ticket.updated_at && (
                           <> · Laatst gewijzigd {formatDate(ticket.updated_at)} door {nameOf(ticket.updated_by)}</>
                         )}
+                        {ticket.time_minutes > 0 && <> · <span title="Bestede tijd">⏱ {formatMinutes(ticket.time_minutes)}</span></>}
                       </p>
                     </div>
 

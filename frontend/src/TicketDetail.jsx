@@ -4,6 +4,7 @@ import { formatDate } from './format.js'
 import { slaBadge } from './sla.js'
 import Attachments from './Attachments.jsx'
 import Satisfaction from './Satisfaction.jsx'
+import TimeEntries from './TimeEntries.jsx'
 import { CLOSED_STATUSES } from './sla.js'
 
 export const COMMENT_KINDS = {
@@ -241,6 +242,16 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
 
           {ticket && CLOSED_STATUSES.includes(ticket.status) && (
             <Satisfaction ticket={ticket} nameOf={nameOf} onChanged={() => { load(); onChanged?.() }} />
+          )}
+
+          {data && (
+            <TimeEntries
+              ticketId={ticketId}
+              entries={data.time_entries || []}
+              user={user}
+              nameOf={nameOf}
+              onChanged={() => { load(); onChanged?.() }}
+            />
           )}
 
           {data && (

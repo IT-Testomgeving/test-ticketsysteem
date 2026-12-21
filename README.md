@@ -15,6 +15,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Opmerkingen, interne notities en activiteitenlog per ticket
 - Categorieën en deadlines (SLA) in werktijd ma-vr 8:30-17:00, zonder feestdagen; pauze bij 'Wacht op klant'
 - Mijn tickets, filters, sorteren, bulkacties en CSV-export
+- Tijdregistratie per ticket (factureerbaar/intern), pagina Uren met totalen en export
 - Statistieken met grafieken
 - Bijlagen (privé-opslag, max. 10 MB)
 - Live verversen via Supabase Realtime
@@ -33,6 +34,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 9. `supabase/08-klanten.sql`
 10. `supabase/09-sla-pauze-feestdagen.sql`
 11. `supabase/10-tevredenheid.sql`
+12. `supabase/11-tijdregistratie.sql`
 
 ### Omgevingsvariabelen in Vercel
 

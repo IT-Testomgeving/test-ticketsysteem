@@ -33,7 +33,7 @@ export default async function handler(req, res) {
       const ticket = await getTicket(id)
       if (!ticket) return res.status(404).json({ error: 'Ticket niet gevonden' })
 
-      const [comments, events, attachments] = await Promise.all([
+      const [comments, events, attachments, time] = await Promise.all([
         isStaff(user)
           ? supabase.from('ticket_comments').select('*').eq('ticket_id', id).order('created_at', { ascending: true })
           : supabase.from('ticket_comments').select('*').eq('ticket_id', id).eq('internal', false).order('created_at', { ascending: true }),
@@ -41,18 +41,21 @@ export default async function handler(req, res) {
         supabase.from('ticket_attachments')
           .select('id, file_name, size_bytes, mime_type, uploaded_by, created_at')
           .eq('ticket_id', id)
-          .order('created_at', { ascending: true })
+          .order('created_at', { ascending: true }),
+        supabase.from('time_entries').select('*').eq('ticket_id', id).order('work_date', { ascending: false })
       ])
 
       if (comments.error) return dbError(res, comments.error)
       if (events.error) return dbError(res, events.error)
       if (attachments.error) return dbError(res, attachments.error)
+      if (time.error) console.error('Uren ophalen mislukt:', time.error.message)
 
       return res.status(200).json({
         ticket,
         comments: comments.data,
         events: events.data,
-        attachments: attachments.data
+        attachments: attachments.data,
+        time_entries: (time.data || []).map(e => ({ ...e, work_date: String(e.work_date).slice(0, 10) }))
       })
     }
 
