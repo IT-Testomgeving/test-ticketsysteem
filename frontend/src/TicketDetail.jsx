@@ -95,11 +95,12 @@ export default function TicketDetail({ ticketId, version, user, users, onClose, 
 
       setText('')
       setInternal(false)
-      await load()
+      setSending(false)
+      // Herladen op de achtergrond; de knop is meteen weer bruikbaar.
+      load()
       onChanged?.()
     } catch (err) {
-      setError(err.message)
-    } finally {
+      setError(err.name === 'TimeoutError' ? 'De server reageert niet. Probeer het opnieuw.' : err.message)
       setSending(false)
     }
   }

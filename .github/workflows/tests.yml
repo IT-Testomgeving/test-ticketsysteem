@@ -1,0 +1,72 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Pakketten installeren
+        run: npm ci
+
+      - name: Backend (CT 101) syntaxcontrole
+        working-directory: backend
+        run: node --check server.js
+
+      - name: Lint
+        run: npx eslint .
+
+      - name: API-tests
+        run: npm run test:api
+
+      - name: Build
+        run: npm run build
+
+      - name: Vercel-limiet (max. 12 functies op Hobby)
+        run: |
+          count=$(find api -name '*.js' -not -path '*/_*' | wc -l)
+          echo "Functies: $count"
+          test "$count" -le 12
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Playwright installeren
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: UI-tests
+        run: npm run test:ui
+        env:
+          SHOTS: ${{ runner.temp }}/shots/
+
+      - name: Schermafbeeldingen bewaren bij fouten
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: schermafbeeldingen
+          path: ${{ runner.temp }}/shots/
+          if-no-files-found: ignore

@@ -58,15 +58,27 @@ export function setUnauthorizedHandler(handler) {
 }
 
 // fetch met het inlogtoken erbij. Zonder accountsysteem een gewone fetch.
-export async function apiFetch(url, options = {}) {
-  if (!supabase) return fetch(url, options)
+// Nooit eindeloos wachten: na de tijdslimiet volgt een TimeoutError.
+function withTimeout(promise, ms) {
+  let timer
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(new Error('Time-out'), { name: 'TimeoutError' })), ms)
+    })
+  ]).finally(() => clearTimeout(timer))
+}
 
-  const { data } = await supabase.auth.getSession()
+export async function apiFetch(url, options = {}) {
+  const signal = options.signal || AbortSignal.timeout(20000)
+  if (!supabase) return fetch(url, { ...options, signal })
+
+  const { data } = await withTimeout(supabase.auth.getSession(), 10000)
   const token = data?.session?.access_token
   const headers = { ...(options.headers || {}) }
   if (token) headers.Authorization = `Bearer ${token}`
 
-  const response = await fetch(url, { ...options, headers })
+  const response = await fetch(url, { ...options, headers, signal })
   if (response.status === 401) onUnauthorized()
   return response
 }
