@@ -3,6 +3,13 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.5.0 – 21 december 2026
+
+- Tickets koppelen: "gerelateerd" (beide kanten zichtbaar) of "dit ticket is een dubbel van"
+- Bij een dubbel kan het ticket direct gesloten worden; de kaart toont "dubbel van #nummer" met doorklik
+- Koppelen en ontkoppelen staat bij beide tickets in het activiteitenlog
+- supabase/12-koppelingen.sql (nog uitvoeren in Supabase)
+
 ## 1.4.0 – 21 december 2026
 
 - Tijdregistratie per ticket: urenregels met datum, duur (bijv. 1:30, 1,5u, 90), omschrijving en factureerbaar/intern

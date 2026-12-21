@@ -35,6 +35,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 10. `supabase/09-sla-pauze-feestdagen.sql`
 11. `supabase/10-tevredenheid.sql`
 12. `supabase/11-tijdregistratie.sql`
+13. `supabase/12-koppelingen.sql`
 
 ### Omgevingsvariabelen in Vercel
 

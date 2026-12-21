@@ -863,6 +863,11 @@ async function deleteTicket(id) {
                           <> · Laatst gewijzigd {formatDate(ticket.updated_at)} door {nameOf(ticket.updated_by)}</>
                         )}
                         {ticket.time_minutes > 0 && <> · <span title="Bestede tijd">⏱ {formatMinutes(ticket.time_minutes)}</span></>}
+                        {ticket.duplicate_of && (
+                          <> · <button type="button" onClick={() => setOpenTicketId(ticket.duplicate_of)} className="text-blue-700 hover:underline cursor-pointer">
+                            dubbel van #{ticket.duplicate_of}
+                          </button></>
+                        )}
                       </p>
                     </div>
 
@@ -974,6 +979,8 @@ async function deleteTicket(id) {
       {openTicketId && user && (
         <TicketDetail
           clients={clients}
+          tickets={tickets}
+          onOpenTicket={setOpenTicketId}
           ticketId={openTicketId}
           version={tickets.find(t => t.id === openTicketId)?.updated_at}
           user={user}
