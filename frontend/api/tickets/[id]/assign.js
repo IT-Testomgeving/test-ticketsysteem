@@ -1,5 +1,6 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../_lib/supabase.js'
 import { requireUser, isActiveUser, isUuid } from '../../_lib/auth.js'
+import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
 
 // PATCH /api/tickets/:id/assign  { assigned_to: <gebruikers-id> | null }
 export default async function handler(req, res) {
@@ -24,7 +25,10 @@ export default async function handler(req, res) {
       }
     }
 
-    const { data, error } = await getSupabase()
+    const before = await getTicket(id)
+    if (!before) return res.status(404).json({ error: 'Ticket niet gevonden' })
+
+    const { error } = await getSupabase()
       .from('tickets')
       .update({
         assigned_to: assignedTo,
@@ -32,10 +36,10 @@ export default async function handler(req, res) {
         updated_at: new Date().toISOString()
       })
       .eq('id', id)
-      .select('id')
 
     if (error) return dbError(res, error)
-    if (!data.length) return res.status(404).json({ error: 'Ticket niet gevonden' })
+
+    await logEvents(id, user.id, diffEvents(before, { assigned_to: assignedTo }))
     return res.status(200).json({ message: 'Toewijzing bijgewerkt' })
   } catch (err) {
     return dbError(res, err)

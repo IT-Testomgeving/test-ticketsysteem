@@ -1,0 +1,43 @@
+import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../_lib/supabase.js'
+import { requireUser } from '../../_lib/auth.js'
+import { getTicket } from '../../_lib/events.js'
+
+// POST /api/tickets/:id/comments  { body, internal }
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return methodNotAllowed(res, ['POST'])
+
+  try {
+    const user = await requireUser(req, res)
+    if (!user) return
+
+    const id = parseId(req.query.id)
+    const body = readBody(req)
+    const text = typeof body?.body === 'string' ? body.body.trim() : ''
+
+    if (!id) return res.status(400).json({ error: 'Ongeldig ticketnummer' })
+    if (!text || text.length > 5000) {
+      return res.status(400).json({ error: 'Opmerking mag niet leeg zijn (max. 5000 tekens)' })
+    }
+
+    const ticket = await getTicket(id)
+    if (!ticket) return res.status(404).json({ error: 'Ticket niet gevonden' })
+
+    const supabase = getSupabase()
+    const now = new Date().toISOString()
+
+    const { data, error } = await supabase
+      .from('ticket_comments')
+      .insert({ ticket_id: id, author_id: user.id, body: text, internal: body.internal === true })
+      .select('*')
+      .single()
+
+    if (error) return dbError(res, error)
+
+    // Ticket krijgt een nieuwe "laatst gewijzigd", zodat het bovenaan komt bij sorteren.
+    await supabase.from('tickets').update({ updated_by: user.id, updated_at: now }).eq('id', id)
+
+    return res.status(201).json(data)
+  } catch (err) {
+    return dbError(res, err)
+  }
+}

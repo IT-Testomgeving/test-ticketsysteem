@@ -1,10 +1,14 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError, PRIORITIES } from '../../_lib/supabase.js'
 import { requireUser } from '../../_lib/auth.js'
+import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
 
+// GET    /api/tickets/:id  -> ticket met opmerkingen en activiteit
 // PATCH  /api/tickets/:id  -> ticket bewerken
 // DELETE /api/tickets/:id  -> ticket verwijderen
 export default async function handler(req, res) {
-  if (!['PATCH', 'DELETE'].includes(req.method)) return methodNotAllowed(res, ['PATCH', 'DELETE'])
+  if (!['GET', 'PATCH', 'DELETE'].includes(req.method)) {
+    return methodNotAllowed(res, ['GET', 'PATCH', 'DELETE'])
+  }
 
   try {
     const user = await requireUser(req, res)
@@ -14,6 +18,21 @@ export default async function handler(req, res) {
     if (!id) return res.status(400).json({ error: 'Ongeldig ticketnummer' })
 
     const supabase = getSupabase()
+
+    if (req.method === 'GET') {
+      const ticket = await getTicket(id)
+      if (!ticket) return res.status(404).json({ error: 'Ticket niet gevonden' })
+
+      const [comments, events] = await Promise.all([
+        supabase.from('ticket_comments').select('*').eq('ticket_id', id).order('created_at', { ascending: true }),
+        supabase.from('ticket_events').select('*').eq('ticket_id', id).order('created_at', { ascending: true })
+      ])
+
+      if (comments.error) return dbError(res, comments.error)
+      if (events.error) return dbError(res, events.error)
+
+      return res.status(200).json({ ticket, comments: comments.data, events: events.data })
+    }
 
     if (req.method === 'PATCH') {
       const body = readBody(req)
@@ -31,20 +50,19 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'Ongeldige prioriteit' })
       }
 
-      const { data, error } = await supabase
+      const before = await getTicket(id)
+      if (!before) return res.status(404).json({ error: 'Ticket niet gevonden' })
+
+      const changes = { title: title.trim(), description, priority }
+
+      const { error } = await supabase
         .from('tickets')
-        .update({
-          title: title.trim(),
-          description,
-          priority,
-          updated_by: user.id,
-          updated_at: new Date().toISOString()
-        })
+        .update({ ...changes, updated_by: user.id, updated_at: new Date().toISOString() })
         .eq('id', id)
-        .select('id')
 
       if (error) return dbError(res, error)
-      if (!data.length) return res.status(404).json({ error: 'Ticket niet gevonden' })
+
+      await logEvents(id, user.id, diffEvents(before, changes))
       return res.status(200).json({ message: 'Ticket bijgewerkt' })
     }
 

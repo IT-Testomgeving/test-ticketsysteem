@@ -3,6 +3,8 @@ import SettingsPage from './SettingsPage.jsx'
 import UsersPage from './UsersPage.jsx'
 import { ROLE_LABELS } from './roles.js'
 import { apiFetch } from './auth.js'
+import TicketDetail from './TicketDetail.jsx'
+import { formatDate } from './format.js'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.js'
 
 const statuses = [
@@ -21,18 +23,11 @@ const pageTitles = {
   gebruikers: 'Gebruikers'
 }
 
-function formatDate(value) {
-  if (!value) return ''
-  const date = new Date(value.includes('T') || value.includes('Z') ? value : value.replace(' ', 'T') + 'Z')
-  return Number.isNaN(date.getTime())
-    ? ''
-    : date.toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' })
-}
-
 // user is null op CT 101 (geen accountsysteem; daar regelt Nginx de toegang).
 export default function App({ user = null, onSignOut }) {
   const isAdmin = user?.role === 'beheerder'
   const [users, setUsers] = useState([])
+  const [openTicketId, setOpenTicketId] = useState(null)
   const [settings, setSettings] = useState(() => loadSettings(statuses))
   const [settingsSaveFailed, setSettingsSaveFailed] = useState(false)
   const [tickets, setTickets] = useState([])
@@ -450,7 +445,19 @@ async function deleteTicket(id) {
                       <span className="text-sm text-slate-500">
                         #{ticket.id}
                       </span>
-                      <h4 className="font-bold">{ticket.title}</h4>
+                      {user ? (
+                        <h4 className="font-bold">
+                          <button
+                            type="button"
+                            onClick={() => setOpenTicketId(ticket.id)}
+                            className="text-left hover:text-blue-700 hover:underline cursor-pointer"
+                          >
+                            {ticket.title}
+                          </button>
+                        </h4>
+                      ) : (
+                        <h4 className="font-bold">{ticket.title}</h4>
+                      )}
                       <p className="text-slate-600 text-sm mt-2 whitespace-pre-wrap">
                         {ticket.description}
                       </p>
@@ -499,6 +506,16 @@ async function deleteTicket(id) {
                     )}
 
 
+                    {user && (
+                      <button
+                        type="button"
+                        onClick={() => setOpenTicketId(ticket.id)}
+                        className="border rounded-lg px-4 py-2 font-semibold cursor-pointer"
+                      >
+                        Details &amp; reacties
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => startEditing(ticket)}
@@ -526,6 +543,17 @@ async function deleteTicket(id) {
           )}
         </div>
       </main>
+
+      {openTicketId && user && (
+        <TicketDetail
+          ticketId={openTicketId}
+          version={tickets.find(t => t.id === openTicketId)?.updated_at}
+          user={user}
+          users={users}
+          onClose={() => setOpenTicketId(null)}
+          onChanged={loadTickets}
+        />
+      )}
 
       {editingTicket && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">

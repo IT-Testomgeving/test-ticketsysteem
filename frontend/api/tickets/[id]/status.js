@@ -1,5 +1,6 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError, STATUSES } from '../../_lib/supabase.js'
 import { requireUser } from '../../_lib/auth.js'
+import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
 
 // PATCH /api/tickets/:id/status  -> status van een ticket aanpassen
 export default async function handler(req, res) {
@@ -16,14 +17,17 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Ongeldig ID of status' })
     }
 
-    const { data, error } = await getSupabase()
+    const before = await getTicket(id)
+    if (!before) return res.status(404).json({ error: 'Ticket niet gevonden' })
+
+    const { error } = await getSupabase()
       .from('tickets')
       .update({ status, updated_by: user.id, updated_at: new Date().toISOString() })
       .eq('id', id)
-      .select('id')
 
     if (error) return dbError(res, error)
-    if (!data.length) return res.status(404).json({ error: 'Ticket niet gevonden' })
+
+    await logEvents(id, user.id, diffEvents(before, { status }))
     return res.status(200).json({ message: 'Status bijgewerkt' })
   } catch (err) {
     return dbError(res, err)
