@@ -3,6 +3,14 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.9.0 – 21 december 2026
+
+- Dagelijkse back-up van alle tabellen als JSON naar een aparte privé GitHub-repository (backups/JJJJ/MM/ticketsysteem-JJJJ-MM-DD.json), in dezelfde dagelijkse taak als terugkerende taken
+- Weigert te schrijven naar een openbare repository; token komt nooit in het logboek
+- Beheerders: knop "Volledige export downloaden" en status van de back-up onder Instellingen
+- Nieuwe omgevingsvariabelen BACKUP_GITHUB_REPO en BACKUP_GITHUB_TOKEN (zelf instellen in Vercel)
+- Bijlagebestanden zelf zitten niet in de back-up (alleen hun gegevens)
+
 ## 1.8.0 – 21 december 2026
 
 - Terugkerende taken: elke werkdag, wekelijks, maandelijks of jaarlijks een ticket (met klant, prioriteit, categorie en toewijzing)
