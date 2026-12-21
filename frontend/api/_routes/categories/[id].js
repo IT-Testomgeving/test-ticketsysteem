@@ -1,5 +1,5 @@
-import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../_lib/supabase.js'
-import { requireUser } from '../_lib/auth.js'
+import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../_lib/supabase.js'
+import { requireUser } from '../../_lib/auth.js'
 
 // PATCH /api/categories/:id { name?, active? }  (alleen beheerder)
 // Hernoemen past bestaande tickets automatisch mee aan (on update cascade).

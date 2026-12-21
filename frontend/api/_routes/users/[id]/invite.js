@@ -1,6 +1,6 @@
-import { getSupabase, methodNotAllowed, dbError } from '../../_lib/supabase.js'
-import { requireUser, isUuid } from '../../_lib/auth.js'
-import { sendInvite } from '../../_lib/users.js'
+import { getSupabase, methodNotAllowed, dbError } from '../../../_lib/supabase.js'
+import { requireUser, isUuid } from '../../../_lib/auth.js'
+import { sendInvite } from '../../../_lib/users.js'
 
 // POST /api/users/:id/invite -> uitnodiging opnieuw sturen (alleen beheerder)
 export default async function handler(req, res) {

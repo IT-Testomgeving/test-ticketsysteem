@@ -1,9 +1,9 @@
-import { getSupabase, readBody, methodNotAllowed, dbError, PRIORITIES } from '../_lib/supabase.js'
-import { requireUser } from '../_lib/auth.js'
-import { logEvents } from '../_lib/events.js'
-import { checkCategory } from '../_lib/categories.js'
-import { dueDateFor } from '../_lib/sla.js'
-import { notifyTicket } from '../_lib/notify.js'
+import { getSupabase, readBody, methodNotAllowed, dbError, PRIORITIES } from '../../_lib/supabase.js'
+import { requireUser } from '../../_lib/auth.js'
+import { logEvents } from '../../_lib/events.js'
+import { checkCategory } from '../../_lib/categories.js'
+import { dueDateFor } from '../../_lib/sla.js'
+import { notifyTicket } from '../../_lib/notify.js'
 
 // GET  /api/tickets  -> alle tickets ophalen
 // POST /api/tickets  -> ticket aanmaken

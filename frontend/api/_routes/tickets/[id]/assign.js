@@ -1,7 +1,7 @@
-import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../_lib/supabase.js'
-import { requireUser, isActiveUser, isUuid } from '../../_lib/auth.js'
-import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
-import { notifyTicket } from '../../_lib/notify.js'
+import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../../_lib/supabase.js'
+import { requireUser, isActiveUser, isUuid } from '../../../_lib/auth.js'
+import { diffEvents, logEvents, getTicket } from '../../../_lib/events.js'
+import { notifyTicket } from '../../../_lib/notify.js'
 
 // PATCH /api/tickets/:id/assign  { assigned_to: <gebruikers-id> | null }
 export default async function handler(req, res) {

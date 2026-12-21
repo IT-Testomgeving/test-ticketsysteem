@@ -1,8 +1,8 @@
-import { getSupabase, readBody, parseId, methodNotAllowed, dbError, STATUSES } from '../../_lib/supabase.js'
-import { requireUser } from '../../_lib/auth.js'
-import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
-import { CLOSED_STATUSES } from '../../_lib/sla.js'
-import { notifyTicket } from '../../_lib/notify.js'
+import { getSupabase, readBody, parseId, methodNotAllowed, dbError, STATUSES } from '../../../_lib/supabase.js'
+import { requireUser } from '../../../_lib/auth.js'
+import { diffEvents, logEvents, getTicket } from '../../../_lib/events.js'
+import { CLOSED_STATUSES } from '../../../_lib/sla.js'
+import { notifyTicket } from '../../../_lib/notify.js'
 
 // PATCH /api/tickets/:id/status  -> status van een ticket aanpassen
 export default async function handler(req, res) {

@@ -1,10 +1,10 @@
-import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../../_lib/supabase.js'
-import { requireUser, isStaff } from '../../../_lib/auth.js'
-import { logEvents, getTicket } from '../../../_lib/events.js'
+import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../../../_lib/supabase.js'
+import { requireUser, isStaff } from '../../../../_lib/auth.js'
+import { logEvents, getTicket } from '../../../../_lib/events.js'
 import {
   MAX_BYTES, ALLOWED_EXTENSIONS, extensionOf, cleanDisplayName,
   findStoredObject, removeStoredObjects
-} from '../../../_lib/attachments.js'
+} from '../../../../_lib/attachments.js'
 
 // POST /api/tickets/:id/attachments/confirm { path, file_name }
 // Controleert dat het bestand echt is geüpload en legt het vast bij het ticket.

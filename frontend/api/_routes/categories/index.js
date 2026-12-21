@@ -1,5 +1,5 @@
-import { getSupabase, readBody, methodNotAllowed, dbError } from '../_lib/supabase.js'
-import { requireUser } from '../_lib/auth.js'
+import { getSupabase, readBody, methodNotAllowed, dbError } from '../../_lib/supabase.js'
+import { requireUser } from '../../_lib/auth.js'
 
 // GET  /api/categories        -> categorieën (beheerders zien ook uitgeschakelde)
 // POST /api/categories {name}  -> categorie toevoegen (alleen beheerder)

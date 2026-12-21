@@ -1,8 +1,8 @@
-import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../_lib/supabase.js'
-import { requireUser, isStaff } from '../../_lib/auth.js'
-import { getTicket } from '../../_lib/events.js'
-import { notifyChange } from '../../_lib/realtime.js'
-import { notifyTicket } from '../../_lib/notify.js'
+import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../../_lib/supabase.js'
+import { requireUser, isStaff } from '../../../_lib/auth.js'
+import { getTicket } from '../../../_lib/events.js'
+import { notifyChange } from '../../../_lib/realtime.js'
+import { notifyTicket } from '../../../_lib/notify.js'
 
 // POST /api/tickets/:id/comments  { body, internal }
 export default async function handler(req, res) {

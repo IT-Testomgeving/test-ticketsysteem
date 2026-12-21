@@ -1,6 +1,6 @@
-import { requireUser } from './_lib/auth.js'
-import { getSupabase, readBody, dbError, methodNotAllowed } from './_lib/supabase.js'
-import { effectivePrefs, NOTIFY_KINDS } from './_lib/notify.js'
+import { requireUser } from '../_lib/auth.js'
+import { getSupabase, readBody, dbError, methodNotAllowed } from '../_lib/supabase.js'
+import { effectivePrefs, NOTIFY_KINDS } from '../_lib/notify.js'
 
 // GET   /api/me                 -> profiel van de ingelogde gebruiker + meldingsvoorkeuren
 // PATCH /api/me { notify: {...} } -> eigen meldingsvoorkeuren opslaan
