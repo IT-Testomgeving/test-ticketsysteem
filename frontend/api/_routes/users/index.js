@@ -1,6 +1,6 @@
-import { getSupabase, readBody, methodNotAllowed, dbError } from '../_lib/supabase.js'
-import { requireUser, ROLES } from '../_lib/auth.js'
-import { sendInvite, authInfoById } from '../_lib/users.js'
+import { getSupabase, readBody, methodNotAllowed, dbError } from '../../_lib/supabase.js'
+import { requireUser, ROLES } from '../../_lib/auth.js'
+import { sendInvite, authInfoById } from '../../_lib/users.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

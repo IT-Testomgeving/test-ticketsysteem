@@ -1,5 +1,5 @@
-import { getSupabase, readBody, methodNotAllowed, dbError } from '../../_lib/supabase.js'
-import { requireUser, isUuid, ROLES } from '../../_lib/auth.js'
+import { getSupabase, readBody, methodNotAllowed, dbError } from '../../../_lib/supabase.js'
+import { requireUser, isUuid, ROLES } from '../../../_lib/auth.js'
 
 // PATCH /api/users/:id  { full_name?, role?, active? }  (alleen beheerder)
 export default async function handler(req, res) {

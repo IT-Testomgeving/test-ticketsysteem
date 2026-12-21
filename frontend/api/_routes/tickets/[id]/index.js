@@ -1,10 +1,10 @@
-import { getSupabase, readBody, parseId, methodNotAllowed, dbError, PRIORITIES } from '../../_lib/supabase.js'
-import { requireUser, isStaff } from '../../_lib/auth.js'
-import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
-import { checkCategory } from '../../_lib/categories.js'
-import { dueDateFor } from '../../_lib/sla.js'
-import { removeStoredObjects } from '../../_lib/attachments.js'
-import { notifyChange } from '../../_lib/realtime.js'
+import { getSupabase, readBody, parseId, methodNotAllowed, dbError, PRIORITIES } from '../../../_lib/supabase.js'
+import { requireUser, isStaff } from '../../../_lib/auth.js'
+import { diffEvents, logEvents, getTicket } from '../../../_lib/events.js'
+import { checkCategory } from '../../../_lib/categories.js'
+import { dueDateFor } from '../../../_lib/sla.js'
+import { removeStoredObjects } from '../../../_lib/attachments.js'
+import { notifyChange } from '../../../_lib/realtime.js'
 
 // GET    /api/tickets/:id  -> ticket met opmerkingen en activiteit
 // PATCH  /api/tickets/:id  -> ticket bewerken

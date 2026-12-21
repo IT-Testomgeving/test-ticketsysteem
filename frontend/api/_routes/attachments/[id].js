@@ -1,7 +1,7 @@
-import { getSupabase, parseId, methodNotAllowed, dbError } from '../_lib/supabase.js'
-import { requireUser } from '../_lib/auth.js'
-import { logEvents } from '../_lib/events.js'
-import { BUCKET, canDeleteAttachment, removeStoredObjects } from '../_lib/attachments.js'
+import { getSupabase, parseId, methodNotAllowed, dbError } from '../../_lib/supabase.js'
+import { requireUser } from '../../_lib/auth.js'
+import { logEvents } from '../../_lib/events.js'
+import { BUCKET, canDeleteAttachment, removeStoredObjects } from '../../_lib/attachments.js'
 
 // GET    /api/attachments/:id -> tijdelijke downloadlink (1 minuut geldig)
 // DELETE /api/attachments/:id -> bijlage verwijderen

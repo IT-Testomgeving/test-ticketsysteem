@@ -1,10 +1,10 @@
-import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../../_lib/supabase.js'
-import { requireUser, isStaff } from '../../../_lib/auth.js'
-import { getTicket } from '../../../_lib/events.js'
+import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../../../_lib/supabase.js'
+import { requireUser, isStaff } from '../../../../_lib/auth.js'
+import { getTicket } from '../../../../_lib/events.js'
 import {
   BUCKET, MAX_BYTES, MAX_PER_TICKET, ALLOWED_EXTENSIONS,
   extensionOf, cleanDisplayName, newStoragePath
-} from '../../../_lib/attachments.js'
+} from '../../../../_lib/attachments.js'
 
 // POST /api/tickets/:id/attachments { file_name, size }
 // Geeft een eenmalige upload-link terug. Na het uploaden bevestigt de browser

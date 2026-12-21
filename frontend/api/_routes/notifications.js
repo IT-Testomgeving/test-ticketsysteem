@@ -1,6 +1,6 @@
-import { requireUser } from './_lib/auth.js'
-import { getSupabase, dbError, methodNotAllowed } from './_lib/supabase.js'
-import { mailConfig } from './_lib/mailer.js'
+import { requireUser } from '../_lib/auth.js'
+import { getSupabase, dbError, methodNotAllowed } from '../_lib/supabase.js'
+import { mailConfig } from '../_lib/mailer.js'
 
 // GET /api/notifications -> status van de verzendmethode + laatste 50 meldingen (alleen beheerder)
 export default async function handler(req, res) {

@@ -1,0 +1,69 @@
+// Eén Vercel-functie voor de hele API (het Hobby-plan staat max. 12 functies toe).
+// vercel.json stuurt /api/<pad> hierheen als /api/router?__path=<pad>.
+import health from './_routes/health.js'
+import config from './_routes/config.js'
+import me from './_routes/me.js'
+import notifications from './_routes/notifications.js'
+import categories from './_routes/categories/index.js'
+import category from './_routes/categories/[id].js'
+import tickets from './_routes/tickets/index.js'
+import ticket from './_routes/tickets/[id]/index.js'
+import ticketStatus from './_routes/tickets/[id]/status.js'
+import ticketAssign from './_routes/tickets/[id]/assign.js'
+import ticketComments from './_routes/tickets/[id]/comments.js'
+import ticketAttachments from './_routes/tickets/[id]/attachments/index.js'
+import ticketAttachmentConfirm from './_routes/tickets/[id]/attachments/confirm.js'
+import attachment from './_routes/attachments/[id].js'
+import users from './_routes/users/index.js'
+import user from './_routes/users/[id]/index.js'
+import userInvite from './_routes/users/[id]/invite.js'
+
+// Volgorde maakt niet uit: elk patroon past op precies één soort pad.
+export const ROUTES = [
+  ['health', health],
+  ['config', config],
+  ['me', me],
+  ['notifications', notifications],
+  ['categories', categories],
+  ['categories/:id', category],
+  ['tickets', tickets],
+  ['tickets/:id', ticket],
+  ['tickets/:id/status', ticketStatus],
+  ['tickets/:id/assign', ticketAssign],
+  ['tickets/:id/comments', ticketComments],
+  ['tickets/:id/attachments', ticketAttachments],
+  ['tickets/:id/attachments/confirm', ticketAttachmentConfirm],
+  ['attachments/:id', attachment],
+  ['users', users],
+  ['users/:id', user],
+  ['users/:id/invite', userInvite]
+].map(([pattern, handler]) => [pattern.split('/'), handler])
+
+export function match(path) {
+  const parts = String(path || '').split('/').filter(Boolean)
+  for (const [pattern, handler] of ROUTES) {
+    if (pattern.length !== parts.length) continue
+    const params = {}
+    const ok = pattern.every((segment, i) => {
+      if (segment.startsWith(':')) {
+        params[segment.slice(1)] = decodeURIComponent(parts[i])
+        return true
+      }
+      return segment === parts[i]
+    })
+    if (ok) return { handler, params }
+  }
+  return null
+}
+
+export default async function router(req, res) {
+  const { __path, ...query } = req.query || {}
+  const path = Array.isArray(__path) ? __path.join('/') : __path
+  const found = match(path)
+
+  if (!found) return res.status(404).json({ error: 'Onbekende API-route' })
+
+  // Parameters uit het pad gaan voor (voorkomt ?id=... in de querystring).
+  req.query = { ...query, ...found.params }
+  return found.handler(req, res)
+}
