@@ -17,6 +17,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Mijn tickets, filters, sorteren, bulkacties en CSV-export
 - Tijdregistratie per ticket (factureerbaar/intern), pagina Uren met totalen en export
 - Inventaris per klant met garantiebewaking, gekoppeld aan tickets
+- Interne kennisbank met zoeken en suggesties bij tickets
 - Statistieken met grafieken
 - Bijlagen (privé-opslag, max. 10 MB)
 - Live verversen via Supabase Realtime
@@ -38,6 +39,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 12. `supabase/11-tijdregistratie.sql`
 13. `supabase/12-koppelingen.sql`
 14. `supabase/13-inventaris.sql`
+15. `supabase/14-kennisbank.sql`
 
 ### Omgevingsvariabelen in Vercel
 

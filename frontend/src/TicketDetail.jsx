@@ -7,6 +7,7 @@ import Satisfaction from './Satisfaction.jsx'
 import TimeEntries from './TimeEntries.jsx'
 import TicketLinks from './TicketLinks.jsx'
 import TicketAssets from './TicketAssets.jsx'
+import { suggestArticles } from './kbSearch.js'
 import { CLOSED_STATUSES } from './sla.js'
 
 export const COMMENT_KINDS = {
@@ -75,7 +76,7 @@ function initials(name) {
     .join('')
 }
 
-export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], onOpenTicket, onClose, onChanged, children }) {
+export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], onOpenArticle, onOpenTicket, onClose, onChanged, children }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [text, setText] = useState('')
@@ -256,6 +257,21 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
 
           {ticket && CLOSED_STATUSES.includes(ticket.status) && (
             <Satisfaction ticket={ticket} nameOf={nameOf} onChanged={() => { load(); onChanged?.() }} />
+          )}
+
+          {ticket && !CLOSED_STATUSES.includes(ticket.status) && suggestArticles(articles, ticket).length > 0 && (
+            <section className="bg-sky-50 border border-sky-200 rounded-xl p-4">
+              <h3 className="font-semibold text-sky-900 mb-2">Uit de kennisbank</h3>
+              <ul className="space-y-1 text-sm">
+                {suggestArticles(articles, ticket).map(a => (
+                  <li key={a.id}>
+                    <button type="button" onClick={() => onOpenArticle?.(a.id)} className="text-blue-700 hover:underline text-left cursor-pointer">
+                      📘 {a.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
 
           {data && ticket && (
