@@ -245,11 +245,11 @@ function BarList({ rows, emptyText = 'Geen gegevens.', unit = 'tickets' }) {
   )
 }
 
-export default function StatsPage({ tickets, categories, nameOf }) {
+export default function StatsPage({ tickets, categories, nameOf, clientName }) {
   const [days, setDays] = useState(90)
   const stats = useMemo(
-    () => computeStats(tickets, { days, nameOf, categories }),
-    [tickets, days, nameOf, categories]
+    () => computeStats(tickets, { days, nameOf, categories, clientName }),
+    [tickets, days, nameOf, categories, clientName]
   )
   const t = stats.totals
   const periodLabel = PERIODS.find(([d]) => d === days)[1].toLowerCase()
@@ -300,6 +300,13 @@ export default function StatsPage({ tickets, categories, nameOf }) {
       </ChartCard>
 
       <div className="grid lg:grid-cols-2 gap-6">
+        <ChartCard
+          title="Openstaand per klant (top 10)"
+          table={{ columns: ['Klant', 'Open tickets'], rows: stats.byClient.map(r => [r.label, r.value]) }}
+        >
+          <BarList rows={stats.byClient} emptyText="Geen openstaande tickets." />
+        </ChartCard>
+
         <ChartCard
           title="Openstaand per categorie"
           table={{ columns: ['Categorie', 'Open tickets'], rows: stats.byCategory.map(r => [r.label, r.value]) }}

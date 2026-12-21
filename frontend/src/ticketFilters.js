@@ -18,13 +18,13 @@ export const VIEWS = [
   ['aangemaakt', 'Door mij aangemaakt']
 ]
 
-export const EMPTY_FILTERS = { view: 'alle', priority: '', category: '', assignee: '' }
+export const EMPTY_FILTERS = { view: 'alle', priority: '', category: '', assignee: '', client: '' }
 
 function time(value) {
   return parseDate(value)?.getTime() ?? 0
 }
 
-export function filterTickets(tickets, { status = 'Alle', search = '', filters = EMPTY_FILTERS, sort = 'nieuwste' }, { userId = null, now = Date.now() } = {}) {
+export function filterTickets(tickets, { status = 'Alle', search = '', filters = EMPTY_FILTERS, sort = 'nieuwste' }, { userId = null, now = Date.now(), clientName = () => '' } = {}) {
   const term = search.trim().toLowerCase()
 
   const result = tickets.filter(ticket => {
@@ -35,7 +35,7 @@ export function filterTickets(tickets, { status = 'Alle', search = '', filters =
     }
 
     if (term) {
-      const haystack = `#${ticket.id} ${ticket.title} ${ticket.description || ''} ${ticket.category || ''}`.toLowerCase()
+      const haystack = `#${ticket.id} ${ticket.title} ${ticket.description || ''} ${ticket.category || ''} ${(ticket.client_id && clientName(ticket.client_id)) || ''}`.toLowerCase()
       if (!haystack.includes(term)) return false
     }
 
@@ -46,6 +46,8 @@ export function filterTickets(tickets, { status = 'Alle', search = '', filters =
     if (filters.category === '__geen__' && ticket.category) return false
     if (filters.category && filters.category !== '__geen__' && ticket.category !== filters.category) return false
     if (filters.assignee && ticket.assigned_to !== filters.assignee) return false
+    if (filters.client === '__geen__' && ticket.client_id) return false
+    if (filters.client && filters.client !== '__geen__' && String(ticket.client_id) !== String(filters.client)) return false
 
     return true
   })
@@ -68,15 +70,17 @@ export function filterTickets(tickets, { status = 'Alle', search = '', filters =
 }
 
 export function activeFilterCount(filters) {
-  return ['priority', 'category', 'assignee'].filter(key => filters[key]).length +
+  return ['priority', 'category', 'assignee', 'client'].filter(key => filters[key]).length +
     (filters.view !== 'alle' ? 1 : 0)
 }
 
 // CSV in Excel-vriendelijk formaat (puntkomma, UTF-8 met BOM).
-export function ticketsToCsv(tickets, nameOf = id => id || '') {
+export function ticketsToCsv(tickets, nameOf = id => id || '', { clientName = () => '', contactName = () => '' } = {}) {
   const columns = [
     ['Nummer', t => t.id],
     ['Titel', t => t.title],
+    ['Klant', t => (t.client_id ? clientName(t.client_id) || '' : '')],
+    ['Contactpersoon', t => contactName(t)],
     ['Omschrijving', t => t.description || ''],
     ['Status', t => t.status],
     ['Prioriteit', t => t.priority],

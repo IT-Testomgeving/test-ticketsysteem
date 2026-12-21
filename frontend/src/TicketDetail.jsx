@@ -4,7 +4,14 @@ import { formatDate } from './format.js'
 import { slaBadge } from './sla.js'
 import Attachments from './Attachments.jsx'
 
-function eventText(event, nameOf) {
+export const COMMENT_KINDS = {
+  notitie: { label: 'Notitie', icon: '📝', button: 'Notitie plaatsen' },
+  gebeld: { label: 'Gebeld met klant', icon: '📞', button: 'Telefoongesprek vastleggen' },
+  gemaild: { label: 'Gemaild met klant', icon: '✉', button: 'E-mail vastleggen' },
+  bezoek: { label: 'Bezoek bij klant', icon: '🚗', button: 'Bezoek vastleggen' }
+}
+
+function eventText(event, nameOf, clientName, contactName) {
   const from = event.old_value
   const to = event.new_value
 
@@ -24,6 +31,12 @@ function eventText(event, nameOf) {
     case 'assigned_to':
       if (!to) return <>haalde de toewijzing weg (was <b>{nameOf(from)}</b>)</>
       return <>wees het ticket toe aan <b>{nameOf(to)}</b></>
+    case 'client_id':
+      if (!to) return <>haalde de klant weg (was <b>{clientName(Number(from)) || 'onbekend'}</b>)</>
+      return <>koppelde het ticket aan klant <b>{clientName(Number(to)) || 'onbekend'}</b></>
+    case 'contact_id':
+      if (!to) return 'haalde de contactpersoon weg'
+      return <>zette contactpersoon op <b>{contactName(Number(to)) || 'onbekend'}</b></>
     case 'attachment_added':
       return <>voegde bijlage <b>{to}</b> toe</>
     case 'attachment_removed':
@@ -42,14 +55,15 @@ function initials(name) {
     .join('')
 }
 
-export default function TicketDetail({ ticketId, version, user, users, onClose, onChanged, children }) {
+export default function TicketDetail({ ticketId, version, user, users, clients = [], onClose, onChanged, children }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [text, setText] = useState('')
-  const [internal, setInternal] = useState(false)
+  const [kind, setKind] = useState('notitie')
   const [sending, setSending] = useState(false)
 
-  const canWriteInternal = user && user.role !== 'medewerker'
+  const clientName = id => clients.find(c => c.id === id)?.name || null
+  const contactName = id => clients.flatMap(c => c.contacts).find(c => c.id === id)?.name || null
 
   function nameOf(id) {
     if (!id) return 'onbekend'
@@ -89,12 +103,12 @@ export default function TicketDetail({ ticketId, version, user, users, onClose, 
       const response = await apiFetch(`/api/tickets/${ticketId}/comments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ body: text, internal: canWriteInternal && internal })
+        body: JSON.stringify({ body: text, kind })
       })
       if (!response.ok) throw new Error(await readError(response, 'Opmerking plaatsen mislukt.'))
 
       setText('')
-      setInternal(false)
+      setKind('notitie')
       setSending(false)
       // Herladen op de achtergrond; de knop is meteen weer bruikbaar.
       load()
@@ -162,6 +176,23 @@ export default function TicketDetail({ ticketId, version, user, users, onClose, 
                     {ticket.assigned_to ? nameOf(ticket.assigned_to) : 'Niemand'}
                   </dd>
                 </div>
+                <div className="col-span-2 rounded-lg bg-slate-50 p-3">
+                  <dt className="text-slate-500">Klant</dt>
+                  <dd className="font-semibold text-base">{ticket.client_id ? (clientName(ticket.client_id) || 'Onbekende klant') : 'Geen klant'}</dd>
+                  {(() => {
+                    const client = clients.find(c => c.id === ticket.client_id)
+                    const contact = client?.contacts.find(c => c.id === ticket.contact_id)
+                    const phone = contact?.phone || client?.phone
+                    const email = contact?.email || client?.email
+                    return (client || contact) && (
+                      <dd className="text-sm mt-1 space-x-3">
+                        {contact && <span>{contact.name}{contact.role ? ` (${contact.role})` : ''}</span>}
+                        {phone && <a className="text-blue-700 hover:underline" href={`tel:${phone.replace(/\s/g, '')}`}>{phone}</a>}
+                        {email && <a className="text-blue-700 hover:underline" href={`mailto:${email}?subject=${encodeURIComponent(`Ticket #${ticket.id}: ${ticket.title}`)}`}>{email}</a>}
+                      </dd>
+                    )
+                  })()}
+                </div>
                 <div>
                   <dt className="text-slate-500">Categorie</dt>
                   <dd className="font-semibold">{ticket.category || 'Geen'}</dd>
@@ -222,7 +253,7 @@ export default function TicketDetail({ ticketId, version, user, users, onClose, 
                         <span className="mt-1.5 h-2 w-2 rounded-full bg-slate-400 shrink-0" aria-hidden="true" />
                         <p>
                           <b className="text-slate-800">{nameOf(ev.actor_id)}</b>{' '}
-                          {eventText(ev, nameOf)}
+                          {eventText(ev, nameOf, clientName, contactName)}
                           <span className="text-slate-400"> · {formatDate(ev.created_at)}</span>
                         </p>
                       </li>
@@ -235,7 +266,7 @@ export default function TicketDetail({ ticketId, version, user, users, onClose, 
                     <li
                       key={`c${c.id}`}
                       className={`rounded-xl p-4 shadow-sm border ${
-                        c.internal ? 'bg-amber-50 border-amber-200' : 'bg-white border-slate-200'
+                        c.kind && c.kind !== 'notitie' ? 'bg-sky-50 border-sky-200' : 'bg-white border-slate-200'
                       }`}
                     >
                       <div className="flex items-center gap-3 mb-2">
@@ -246,6 +277,11 @@ export default function TicketDetail({ ticketId, version, user, users, onClose, 
                           <b>{author}</b>
                           <span className="text-slate-500"> · {formatDate(c.created_at)}</span>
                         </div>
+                        {c.kind && c.kind !== 'notitie' && COMMENT_KINDS[c.kind] && (
+                          <span className="ml-auto text-xs font-bold bg-sky-100 text-sky-900 rounded px-2 py-1">
+                            {COMMENT_KINDS[c.kind].icon} {COMMENT_KINDS[c.kind].label}
+                          </span>
+                        )}
                         {c.internal && (
                           <span className="ml-auto text-xs font-bold bg-amber-200 text-amber-900 rounded px-2 py-1">
                             Interne notitie
@@ -263,35 +299,42 @@ export default function TicketDetail({ ticketId, version, user, users, onClose, 
               </ol>
 
               <form onSubmit={addComment} className="bg-white rounded-xl shadow p-4 mt-6 space-y-3">
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Soort">
+                  {Object.entries(COMMENT_KINDS).map(([key, k]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="radio"
+                      aria-checked={kind === key}
+                      onClick={() => setKind(key)}
+                      className={`rounded-full px-3 py-1 text-sm border cursor-pointer ${
+                        kind === key ? 'bg-[#101D35] text-white border-[#101D35]' : 'bg-white text-slate-700'
+                      }`}
+                    >
+                      {k.icon} {k.label}
+                    </button>
+                  ))}
+                </div>
+
                 <label className="block">
-                  <span className="font-semibold">Reageren</span>
+                  <span className="sr-only">Reageren</span>
                   <textarea
-                    className={`w-full border rounded-lg p-3 mt-1 ${internal ? 'bg-amber-50 border-amber-300' : ''}`}
+                    className="w-full border rounded-lg p-3"
                     rows={3}
                     maxLength={5000}
-                    placeholder={internal ? 'Interne notitie (alleen zichtbaar voor ICT)...' : 'Schrijf een opmerking...'}
+                    placeholder={kind === 'notitie' ? 'Schrijf een notitie...' : 'Wat is er besproken of afgesproken?'}
+                    aria-label="Reageren"
                     value={text}
                     onChange={e => setText(e.target.value)}
                   />
                 </label>
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  {canWriteInternal ? (
-                    <label className="flex items-center gap-2 text-sm cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={internal}
-                        onChange={e => setInternal(e.target.checked)}
-                      />
-                      Interne notitie (alleen ICT en beheerders)
-                    </label>
-                  ) : <span />}
-
+                <div className="flex justify-end">
                   <button
                     disabled={sending || !text.trim()}
                     className="bg-blue-600 text-white rounded-lg px-5 py-2 font-bold disabled:opacity-50 cursor-pointer"
                   >
-                    {sending ? 'Plaatsen...' : internal ? 'Notitie plaatsen' : 'Plaatsen'}
+                    {sending ? 'Opslaan...' : COMMENT_KINDS[kind].button}
                   </button>
                 </div>
               </form>

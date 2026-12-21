@@ -23,6 +23,7 @@ function Select({ label, value, onChange, children }) {
 export default function TicketToolbar({
   user,
   portal = false,
+  clients = [],
   lockView,
   filters,
   onFilters,
@@ -50,6 +51,14 @@ export default function TicketToolbar({
         <option value="">Alle prioriteiten</option>
         {PRIORITIES.map(p => <option key={p}>{p}</option>)}
       </Select>
+
+      {user && (
+        <Select label="Klant" value={filters.client || ''} onChange={v => set('client', v)}>
+          <option value="">Alle klanten</option>
+          <option value="__geen__">Zonder klant</option>
+          {clients.map(c => <option key={c.id} value={c.id}>{c.name}{c.active ? '' : ' (gearchiveerd)'}</option>)}
+        </Select>
+      )}
 
       {user && (
         <Select label="Categorie" value={filters.category} onChange={v => set('category', v)}>

@@ -2,7 +2,7 @@ import { getSupabase } from './supabase.js'
 import { notifyChange } from './realtime.js'
 
 // Velden die in het activiteitenlog komen als ze veranderen.
-export const TRACKED_FIELDS = ['title', 'description', 'priority', 'status', 'assigned_to', 'category']
+export const TRACKED_FIELDS = ['title', 'description', 'priority', 'status', 'assigned_to', 'category', 'client_id', 'contact_id']
 
 function asText(value) {
   return value === null || value === undefined ? null : String(value)

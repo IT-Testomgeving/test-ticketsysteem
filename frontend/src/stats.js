@@ -28,7 +28,7 @@ function countBy(list, key, order = []) {
   return [...counts].map(([label, value]) => ({ label, value }))
 }
 
-export function computeStats(tickets, { days = 90, now = Date.now(), nameOf = id => id, categories = [] } = {}) {
+export function computeStats(tickets, { days = 90, now = Date.now(), nameOf = id => id, categories = [], clientName = () => null } = {}) {
   const from = now - days * DAY
   const created = tickets.filter(t => (parseDate(t.created_at)?.getTime() ?? 0) >= from)
   const resolved = tickets.filter(t => {
@@ -71,7 +71,12 @@ export function computeStats(tickets, { days = 90, now = Date.now(), nameOf = id
   const byAssignee = countBy(open, t => (t.assigned_to ? nameOf(t.assigned_to) : 'Niet toegewezen'))
     .sort((a, b) => b.value - a.value)
 
+  const byClient = countBy(open, t => (t.client_id ? clientName(t.client_id) || 'Onbekende klant' : 'Geen klant'))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10)
+
   return {
+    byClient,
     totals: {
       open: open.length,
       overdue: open.filter(t => isOverdue(t, now)).length,

@@ -39,7 +39,7 @@ test('csv-export', () => {
   const csv = ticketsToCsv(T, id => ({ me: 'Ik', you: 'Jij' })[id])
   assert.ok(csv.startsWith('\uFEFFNummer;Titel;'))
   const lines = csv.slice(1).split('\r\n')
-  assert.equal(lines[0].split(';').length, 12)
+  assert.equal(lines[0].split(';').length, 14)
   assert.ok(lines[3].includes(";'=SUM(A1);"), 'formule onschadelijk')
   assert.ok(csv.includes('"Wachtwoord ""reset""; snel"'), 'quotes en puntkomma')
   assert.ok(csv.includes('"regel1\nregel2"'), 'meerdere regels')

@@ -1,6 +1,7 @@
 import { getSupabase } from './supabase.js'
 
-export const ROLES = ['beheerder', 'ict', 'medewerker']
+// Alleen ICT gebruikt het systeem; 'medewerker' bestaat niet meer.
+export const ROLES = ['beheerder', 'ict']
 export const STAFF_ROLES = ['beheerder', 'ict']
 
 export function isStaff(user) {
