@@ -3,6 +3,7 @@ import { requireUser } from '../../_lib/auth.js'
 import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
 import { checkCategory } from '../../_lib/categories.js'
 import { dueDateFor } from '../../_lib/sla.js'
+import { removeStoredObjects } from '../../_lib/attachments.js'
 
 // GET    /api/tickets/:id  -> ticket met opmerkingen en activiteit
 // PATCH  /api/tickets/:id  -> ticket bewerken
@@ -25,15 +26,25 @@ export default async function handler(req, res) {
       const ticket = await getTicket(id)
       if (!ticket) return res.status(404).json({ error: 'Ticket niet gevonden' })
 
-      const [comments, events] = await Promise.all([
+      const [comments, events, attachments] = await Promise.all([
         supabase.from('ticket_comments').select('*').eq('ticket_id', id).order('created_at', { ascending: true }),
-        supabase.from('ticket_events').select('*').eq('ticket_id', id).order('created_at', { ascending: true })
+        supabase.from('ticket_events').select('*').eq('ticket_id', id).order('created_at', { ascending: true }),
+        supabase.from('ticket_attachments')
+          .select('id, file_name, size_bytes, mime_type, uploaded_by, created_at')
+          .eq('ticket_id', id)
+          .order('created_at', { ascending: true })
       ])
 
       if (comments.error) return dbError(res, comments.error)
       if (events.error) return dbError(res, events.error)
+      if (attachments.error) return dbError(res, attachments.error)
 
-      return res.status(200).json({ ticket, comments: comments.data, events: events.data })
+      return res.status(200).json({
+        ticket,
+        comments: comments.data,
+        events: events.data,
+        attachments: attachments.data
+      })
     }
 
     if (req.method === 'PATCH') {
@@ -77,6 +88,12 @@ export default async function handler(req, res) {
       return res.status(200).json({ message: 'Ticket bijgewerkt' })
     }
 
+    // Bestanden van bijlagen ook uit de opslag halen (de regels verdwijnen via cascade).
+    const { data: files } = await supabase
+      .from('ticket_attachments')
+      .select('storage_path')
+      .eq('ticket_id', id)
+
     const { data, error } = await supabase
       .from('tickets')
       .delete()
@@ -85,6 +102,8 @@ export default async function handler(req, res) {
 
     if (error) return dbError(res, error)
     if (!data.length) return res.status(404).json({ error: 'Ticket niet gevonden' })
+
+    await removeStoredObjects((files || []).map(f => f.storage_path))
     return res.status(200).json({ message: 'Ticket verwijderd' })
   } catch (err) {
     return dbError(res, err)
