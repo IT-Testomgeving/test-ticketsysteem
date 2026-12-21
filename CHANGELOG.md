@@ -1,0 +1,22 @@
+# Wijzigingen
+
+Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe, voeg die
+samen in `main` en zet daarna een tag `v1.x.y` op `main`. GitHub maakt dan zelf de release.
+
+## 1.0.0 – 21 december 2026
+
+Eerste gemarkeerde versie van het ICTmyday-ticketsysteem (testomgeving).
+
+- Tickets aanmaken, bewerken, statussen, prioriteiten, zoeken en filteren
+- Inloggen met e-mail/wachtwoord (Supabase Auth), rollen beheerder en ICT-medewerker, uitnodigen per e-mail
+- Opmerkingen, interne notities en activiteitenlog per ticket
+- Categorieën en deadlines (SLA) in werktijd ma-vr 8:30-17:00
+- Mijn tickets, filters, sorteren, bulkacties en CSV-export
+- Statistieken met grafieken
+- Bijlagen in privé-opslag (max. 10 MB)
+- Live verversen via Supabase Realtime
+- E-mailmeldingen (Resend of SMTP; uit tot ingesteld)
+- Automatische tests in GitHub Actions
+
+Omgevingen: Vercel + Supabase (https://test-ticketsysteem-frontend.vercel.app) en CT 101
+(Express + SQLite achter Nginx Basic Auth).
