@@ -6,6 +6,9 @@ import { apiFetch } from './auth.js'
 import TicketDetail from './TicketDetail.jsx'
 import { formatDate } from './format.js'
 import { isOverdue, slaBadge } from './sla.js'
+import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
+import TicketToolbar from './TicketToolbar.jsx'
+import BulkBar from './BulkBar.jsx'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.js'
 
 const statuses = [
@@ -20,6 +23,7 @@ const pageTitles = {
   dashboard: 'Dashboard',
   tickets: 'Alle tickets',
   nieuw: 'Nieuw ticket',
+  mijn: 'Mijn tickets',
   instellingen: 'Instellingen',
   gebruikers: 'Gebruikers'
 }
@@ -33,7 +37,12 @@ export default function App({ user = null, onSignOut }) {
   const [category, setCategory] = useState('')
   const [editCategory, setEditCategory] = useState('')
   const [now, setNow] = useState(() => Date.now())
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [selected, setSelected] = useState(() => new Set())
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const [notice, setNotice] = useState('')
   const [settings, setSettings] = useState(() => loadSettings(statuses))
+  const [sort, setSort] = useState(settings.defaultSort)
   const [settingsSaveFailed, setSettingsSaveFailed] = useState(false)
   const [tickets, setTickets] = useState([])
   const [filter, setFilter] = useState(settings.defaultFilter)
@@ -54,7 +63,13 @@ export default function App({ user = null, onSignOut }) {
     try {
       const response = await apiFetch('/api/tickets')
       if (!response.ok) throw new Error()
-      setTickets(await response.json())
+      const data = await response.json()
+      setTickets(data)
+      setSelected(prev => {
+        const ids = new Set(data.map(t => t.id))
+        const next = new Set([...prev].filter(id => ids.has(id)))
+        return next.size === prev.size ? prev : next
+      })
       setError('')
     } catch {
       setError('Kan tickets niet ophalen.')
@@ -66,7 +81,8 @@ export default function App({ user = null, onSignOut }) {
     try {
       const response = await apiFetch('/api/users')
       if (!response.ok) throw new Error()
-      setUsers(await response.json())
+      const data = await response.json()
+      setUsers(Array.isArray(data) ? data : [])
     } catch {
       setError('Kan collega\'s niet ophalen.')
     }
@@ -77,7 +93,8 @@ export default function App({ user = null, onSignOut }) {
     try {
       const response = await apiFetch('/api/categories')
       if (!response.ok) throw new Error()
-      setCategories(await response.json())
+      const data = await response.json()
+      setCategories(Array.isArray(data) ? data : [])
     } catch {
       setError('Kan categorieën niet ophalen.')
     }
@@ -136,6 +153,7 @@ export default function App({ user = null, onSignOut }) {
     setSettingsSaveFailed(!saveSettings(next))
 
     if ('defaultFilter' in changes) setFilter(changes.defaultFilter)
+    if ('defaultSort' in changes) setSort(changes.defaultSort)
     if ('defaultPriority' in changes && !title && !description) {
       setPriority(changes.defaultPriority)
     }
@@ -245,15 +263,104 @@ async function deleteTicket(id) {
     }
   }
 
-  const visibleTickets = tickets.filter(ticket => {
-    const matchesStatus = filter === 'Alle' ||
-      (filter === 'Te laat' ? isOverdue(ticket, now) : ticket.status === filter)
-    const matchesSearch = `${ticket.title} ${ticket.description || ''}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
+  const visibleTickets = filterTickets(
+    tickets,
+    {
+      status: filter,
+      search,
+      filters: page === 'mijn' ? { ...filters, view: 'mij' } : filters,
+      sort
+    },
+    { userId: user?.id, now }
+  )
 
-    return matchesStatus && matchesSearch
-  })
+  const myOpenCount = user
+    ? tickets.filter(t => t.assigned_to === user.id && !['Opgelost', 'Gesloten'].includes(t.status)).length
+    : 0
+
+  function toggleSelected(id) {
+    setSelected(prev => {
+      const next = new Set(prev)
+      next.has(id) ? next.delete(id) : next.add(id)
+      return next
+    })
+  }
+
+  const allVisibleSelected = visibleTickets.length > 0 && visibleTickets.every(t => selected.has(t.id))
+
+  function toggleAllVisible() {
+    setSelected(prev => {
+      const next = new Set(prev)
+      if (allVisibleSelected) visibleTickets.forEach(t => next.delete(t.id))
+      else visibleTickets.forEach(t => next.add(t.id))
+      return next
+    })
+  }
+
+  // Voert een actie uit voor elk geselecteerd ticket (via de gewone API-routes,
+  // zodat controles en het activiteitenlog hetzelfde blijven).
+  async function runBulk(label, makeRequest) {
+    const ids = [...selected]
+    if (!ids.length) return
+    setBulkBusy(true)
+    setNotice('')
+    let failed = 0
+
+    for (const id of ids) {
+      try {
+        const [url, options] = makeRequest(id)
+        const response = await apiFetch(url, options)
+        if (!response.ok) failed++
+      } catch {
+        failed++
+      }
+    }
+
+    await loadTickets()
+    setBulkBusy(false)
+    if (failed) {
+      setError(`${label}: ${failed} van ${ids.length} tickets mislukt.`)
+    } else {
+      setNotice(`${label}: ${ids.length} ${ids.length === 1 ? 'ticket' : 'tickets'} bijgewerkt.`)
+      setSelected(new Set())
+    }
+  }
+
+  function bulkStatus(status) {
+    runBulk(`Status "${status}"`, id => [`/api/tickets/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status })
+    }])
+  }
+
+  function bulkAssign(assignedTo) {
+    runBulk(assignedTo ? `Toegewezen aan ${nameOf(assignedTo)}` : 'Toewijzing verwijderd', id => [
+      `/api/tickets/${id}/assign`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assigned_to: assignedTo })
+      }])
+  }
+
+  function bulkDelete() {
+    const count = selected.size
+    if (!window.confirm(`${count} ${count === 1 ? 'ticket' : 'tickets'} verwijderen? Dit kan niet ongedaan worden gemaakt.`)) return
+    runBulk('Verwijderd', id => [`/api/tickets/${id}`, { method: 'DELETE' }])
+  }
+
+  function exportCsv() {
+    const csv = ticketsToCsv(visibleTickets, nameOf)
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `tickets-${new Date().toISOString().slice(0, 10)}.csv`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
 
   return (
     <div className="min-h-screen">
@@ -281,6 +388,7 @@ async function deleteTicket(id) {
   {[
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
+    ...(user ? [['mijn', 'Mijn tickets']] : []),
     ['nieuw', 'Nieuw ticket'],
     ['instellingen', 'Instellingen'],
     ...(isAdmin ? [['gebruikers', 'Gebruikers']] : [])
@@ -289,13 +397,16 @@ async function deleteTicket(id) {
       key={id}
       type="button"
       onClick={() => setPage(id)}
-      className={`text-left rounded-lg px-4 py-3 font-medium ${
+      className={`flex items-center justify-between gap-2 text-left rounded-lg px-4 py-3 font-medium ${
         page === id
           ? 'bg-[#D4DF00] text-[#101D35]'
           : 'text-white hover:bg-slate-700'
       }`}
     >
       {label}
+      {id === 'mijn' && myOpenCount > 0 && (
+        <span className="text-xs font-bold rounded-full bg-white/90 text-[#101D35] px-2 py-0.5">{myOpenCount}</span>
+      )}
     </button>
   ))}
 
@@ -470,25 +581,84 @@ async function deleteTicket(id) {
 
           )}
 
-          {(page === 'dashboard' || page === 'tickets') && (
-          <section id="tickets" className="lg:col-span-2 bg-white rounded-xl shadow p-6">
-            <h3 className="text-xl font-bold mb-5">
-              Tickets ({visibleTickets.length})
-            </h3>
+          {['dashboard', 'tickets', 'mijn'].includes(page) && (
+          <section id="tickets" className={`${page === 'dashboard' ? 'lg:col-span-2' : 'lg:col-span-3'} bg-white rounded-xl shadow p-6`}>
+            <div className="flex items-center justify-between gap-3 mb-5">
+              <h3 className="text-xl font-bold">
+                Tickets ({visibleTickets.length})
+              </h3>
+              {filter !== 'Alle' && (
+                <button
+                  type="button"
+                  onClick={() => setFilter('Alle')}
+                  className="text-sm rounded-full bg-blue-50 text-blue-800 px-3 py-1 cursor-pointer"
+                >
+                  Status: {filter} ×
+                </button>
+              )}
+            </div>
 
             <input
-              className="w-full border rounded-lg p-3 mb-5"
-              placeholder="Zoek tickets..."
+              className="w-full border rounded-lg p-3 mb-4"
+              placeholder="Zoek op nummer, titel, omschrijving of categorie..."
               aria-label="Zoek tickets"
               value={search}
               onChange={e => setSearch(e.target.value)}
             />
 
+            <TicketToolbar
+              user={user}
+              lockView={page === 'mijn'}
+              filters={filters}
+              onFilters={setFilters}
+              sort={sort}
+              onSort={setSort}
+              categories={categories}
+              users={users}
+              onExport={exportCsv}
+              exportCount={visibleTickets.length}
+            />
+
+            {notice && (
+              <p role="status" className="bg-green-100 text-green-800 p-3 rounded mb-4 text-sm">{notice}</p>
+            )}
+
+            {selected.size > 0 && (
+              <BulkBar
+                count={selected.size}
+                statuses={statuses}
+                users={users}
+                user={user}
+                busy={bulkBusy}
+                onStatus={bulkStatus}
+                onAssign={bulkAssign}
+                onDelete={bulkDelete}
+                onClear={() => setSelected(new Set())}
+              />
+            )}
+
+            {visibleTickets.length > 0 && (
+              <label className="flex items-center gap-2 text-sm text-slate-600 mb-3 cursor-pointer w-fit">
+                <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} />
+                Alles selecteren ({visibleTickets.length})
+              </label>
+            )}
+
             <div className="space-y-4">
               {visibleTickets.map(ticket => (
-                <article key={ticket.id} className="border rounded-xl p-4">
+                <article
+                  key={ticket.id}
+                  className={`border rounded-xl p-4 ${selected.has(ticket.id) ? 'ring-2 ring-blue-500 bg-blue-50/40' : ''}`}
+                >
                   <div className="flex justify-between gap-3">
-                    <div>
+                    <input
+                      type="checkbox"
+                      className="mt-1 h-4 w-4 shrink-0"
+                      aria-label={`Selecteer ticket ${ticket.id}`}
+                      checked={selected.has(ticket.id)}
+                      onChange={() => toggleSelected(ticket.id)}
+                    />
+                    <div className="flex-1 min-w-0">
                       <span className="text-sm text-slate-500">
                         #{ticket.id}
                       </span>

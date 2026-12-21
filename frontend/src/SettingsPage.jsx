@@ -6,6 +6,7 @@ import {
   START_PAGES
 } from './settings.js'
 import CategoriesAdmin from './CategoriesAdmin.jsx'
+import { SORTS } from './ticketFilters.js'
 
 export default function SettingsPage({
   settings,
@@ -102,6 +103,22 @@ export default function SettingsPage({
             >
               {['Alle', ...statuses].map(status => (
                 <option key={status}>{status}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="font-semibold">Standaard sortering</span>
+            <span className="block text-sm text-slate-500">
+              Hoe de ticketlijst standaard gesorteerd is.
+            </span>
+            <select
+              className="w-full border rounded-lg p-3 mt-2"
+              value={settings.defaultSort}
+              onChange={e => onChange({ defaultSort: e.target.value })}
+            >
+              {SORTS.map(([id, label]) => (
+                <option key={id} value={id}>{label}</option>
               ))}
             </select>
           </label>
