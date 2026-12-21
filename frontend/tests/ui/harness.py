@@ -1,5 +1,5 @@
 """Gedeelde hulp voor UI-tests tegen devserver.mjs (echte API + nagebootste Supabase)."""
-import json, os, subprocess, time, urllib.request
+import json, os, subprocess, sys, time, urllib.request
 from contextlib import contextmanager
 from playwright.sync_api import sync_playwright
 
@@ -47,9 +47,24 @@ def login(page, base, who="admin"):
     page.get_by_role("button", name="Uitloggen").wait_for(timeout=5000)
 
 
+CONSOLE = []
+
+
+def _print_console_on_crash(kind, value, tb):
+    if CONSOLE:
+        print("--- browserconsole (laatste 40) ---")
+        print("\n".join(CONSOLE[-40:]))
+    sys.__excepthook__(kind, value, tb)
+
+
+sys.excepthook = _print_console_on_crash
+
+
 def new_page(browser, errors, width=1400, height=900):
     page = browser.new_page(viewport={"width": width, "height": height})
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: CONSOLE.append(f"[{m.type}] {m.text}"))
+    page.on("requestfailed", lambda r: CONSOLE.append(f"[requestfailed] {r.method} {r.url} {r.failure}"))
     page.on("dialog", lambda d: d.accept())
     return page
 
