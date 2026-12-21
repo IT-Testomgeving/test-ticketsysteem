@@ -31,6 +31,8 @@ import link from './_routes/links/[id].js'
 import assets from './_routes/assets/index.js'
 import asset from './_routes/assets/[id].js'
 import ticketAssets from './_routes/tickets/[id]/assets.js'
+import kb from './_routes/kb/index.js'
+import kbArticle from './_routes/kb/[id].js'
 
 // Volgorde maakt niet uit: elk patroon past op precies één soort pad.
 export const ROUTES = [
@@ -64,7 +66,9 @@ export const ROUTES = [
   ['links/:id', link],
   ['assets', assets],
   ['assets/:id', asset],
-  ['tickets/:id/assets', ticketAssets]
+  ['tickets/:id/assets', ticketAssets],
+  ['kb', kb],
+  ['kb/:id', kbArticle]
 ].map(([pattern, handler]) => [pattern.split('/'), handler])
 
 export function match(path) {
