@@ -1,6 +1,7 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../_lib/supabase.js'
 import { requireUser } from '../../_lib/auth.js'
 import { getTicket } from '../../_lib/events.js'
+import { notifyChange } from '../../_lib/realtime.js'
 
 // POST /api/tickets/:id/comments  { body, internal }
 export default async function handler(req, res) {
@@ -35,6 +36,7 @@ export default async function handler(req, res) {
 
     // Ticket krijgt een nieuwe "laatst gewijzigd", zodat het bovenaan komt bij sorteren.
     await supabase.from('tickets').update({ updated_by: user.id, updated_at: now }).eq('id', id)
+    await notifyChange(id, 'comment')
 
     return res.status(201).json(data)
   } catch (err) {
