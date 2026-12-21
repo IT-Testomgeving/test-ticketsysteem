@@ -84,7 +84,7 @@ function ContactRow({ contact, onSave, onDelete }) {
   )
 }
 
-export default function ClientsPage({ clients, tickets, onReload, onOpenTicket, onNewTicket, nameOf }) {
+export default function ClientsPage({ clients, tickets, assets = [], onOpenAssets, onReload, onOpenTicket, onNewTicket, nameOf }) {
   const [search, setSearch] = useState('')
   const [showArchived, setShowArchived] = useState(false)
   const [selectedId, setSelectedId] = useState(null)
@@ -291,6 +291,17 @@ export default function ClientsPage({ clients, tickets, onReload, onOpenTicket, 
                   value={contact.phone} onChange={e => setContact({ ...contact, phone: e.target.value })} />
                 <button className="sm:col-span-4 bg-blue-600 text-white rounded-lg p-2 font-semibold cursor-pointer">Contactpersoon toevoegen</button>
               </form>
+            </section>
+
+            <section className="bg-white rounded-xl shadow p-5">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-lg font-bold">
+                  Apparaten ({assets.filter(a => a.client_id === selected.id && a.status !== 'Afgeschreven').length})
+                </h3>
+                <button type="button" onClick={() => onOpenAssets?.(selected.id)} className="text-sm text-blue-700 underline cursor-pointer">
+                  Inventaris van deze klant
+                </button>
+              </div>
             </section>
 
             <section className="bg-white rounded-xl shadow p-5">

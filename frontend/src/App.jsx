@@ -12,6 +12,7 @@ import BulkBar from './BulkBar.jsx'
 import StatsPage from './StatsPage.jsx'
 import ClientsPage from './ClientsPage.jsx'
 import TimePage from './TimePage.jsx'
+import AssetsPage from './AssetsPage.jsx'
 import { formatMinutes } from './time.js'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.js'
 
@@ -30,6 +31,7 @@ const pageTitles = {
   mijn: 'Mijn tickets',
   klanten: 'Klanten',
   uren: 'Uren',
+  inventaris: 'Inventaris',
   mijnmeldingen: 'Mijn meldingen',
   statistieken: 'Statistieken',
   instellingen: 'Instellingen',
@@ -46,6 +48,8 @@ export default function App({ user = null, onSignOut }) {
   const [openTicketId, setOpenTicketId] = useState(null)
   const [categories, setCategories] = useState([])
   const [clients, setClients] = useState([])
+  const [assets, setAssets] = useState([])
+  const [assetClient, setAssetClient] = useState('')
   const [clientId, setClientId] = useState('')
   const [contactId, setContactId] = useState('')
   const [editClientId, setEditClientId] = useState('')
@@ -115,6 +119,19 @@ export default function App({ user = null, onSignOut }) {
       setClients(Array.isArray(data) ? data : [])
     } catch {
       setError('Kan klanten niet ophalen.')
+    }
+  }
+
+  async function loadAssets() {
+    if (!user) return
+    try {
+      const response = await apiFetch('/api/assets')
+      if (!response.ok) throw new Error()
+      const data = await response.json()
+      setAssets(Array.isArray(data) ? data : [])
+    } catch {
+      // Inventaris nog niet beschikbaar (SQL niet uitgevoerd): de rest werkt gewoon door.
+      setAssets([])
     }
   }
 
@@ -225,6 +242,7 @@ export default function App({ user = null, onSignOut }) {
     loadUsers()
     loadCategories()
     loadClients()
+    loadAssets()
   }, [])
 
   // Automatisch verversen (instelbaar op de pagina Instellingen)
@@ -494,7 +512,7 @@ async function deleteTicket(id) {
   {[
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
-    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['uren', 'Uren']] : []),
+    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['inventaris', 'Inventaris'], ['uren', 'Uren']] : []),
     ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
     ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
@@ -639,6 +657,8 @@ async function deleteTicket(id) {
 
         {page === 'klanten' && user && (
           <ClientsPage
+            assets={assets}
+            onOpenAssets={id => { setAssetClient(String(id)); setPage('inventaris') }}
             clients={clients}
             tickets={tickets}
             onReload={loadClients}
@@ -646,6 +666,10 @@ async function deleteTicket(id) {
             onNewTicket={startTicketForClient}
             nameOf={nameOf}
           />
+        )}
+
+        {page === 'inventaris' && user && (
+          <AssetsPage assets={assets} clients={clients} onReload={loadAssets} onOpenTicket={setOpenTicketId} initialClient={assetClient} />
         )}
 
         {page === 'uren' && user && (
@@ -978,6 +1002,7 @@ async function deleteTicket(id) {
 
       {openTicketId && user && (
         <TicketDetail
+          assets={assets}
           clients={clients}
           tickets={tickets}
           onOpenTicket={setOpenTicketId}

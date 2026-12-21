@@ -73,6 +73,7 @@ export function createMockSupabase() {
             if (table === 'tickets') Object.assign(defaults, { client_id: null, contact_id: null, sla_paused_at: null, sla_paused_minutes: 0 })
             if (table === 'days_off') Object.assign(defaults, { label: 'Vrije dag' })
             if (table === 'time_entries') Object.assign(defaults, { billable: true, description: null })
+            if (table === 'assets') Object.assign(defaults, { status: 'In gebruik', client_id: null, contact_id: null, serial_number: null, asset_tag: null, warranty_until: null, purchase_date: null })
             const r = { ...defaults, ...v }
             if (r.id === undefined) r.id = (ids[table] = (ids[table] || 0) + 1)
             rows().push(r)

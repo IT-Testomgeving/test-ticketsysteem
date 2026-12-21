@@ -1,0 +1,56 @@
+from harness import *
+from datetime import date, timedelta
+
+p, browser = launch()
+errors = []
+with server() as base:
+    page = new_page(browser, errors)
+    login(page, base, "ict")
+    page.get_by_role("button", name="Klanten").click()
+    page.get_by_role("button", name="Nieuwe klant").click()
+    page.get_by_label("Naam *").fill("Bakkerij De Korrel")
+    page.get_by_role("button", name="Klant toevoegen").click()
+    page.get_by_label("Naam nieuwe contactpersoon").fill("Jan de Bakker")
+    page.get_by_role("button", name="Contactpersoon toevoegen").click()
+    page.get_by_text("Contactpersoon Jan de Bakker toegevoegd.").wait_for()
+    page.get_by_role("button", name="Inventaris van deze klant").click()
+
+    page.get_by_role("button", name="Nieuw apparaat").click()
+    page.get_by_label("Merk / model *").fill("Dell Latitude 5440")
+    page.get_by_label("Gebruiker").select_option(label="Jan de Bakker")
+    page.get_by_label("Serienummer").fill("8HX2K93")
+    page.get_by_label("Assetnummer").fill("BK-001")
+    soon = (date.today() + timedelta(days=20)).isoformat()
+    page.get_by_label("Garantie tot").fill(soon)
+    page.get_by_role("button", name="Apparaat toevoegen").click()
+    page.get_by_text("Dell Latitude 5440 toegevoegd.").wait_for()
+    page.get_by_text("Garantie nog 20 dagen").wait_for()
+    page.get_by_label("Garantie (bijna) verlopen").check()
+    page.locator("tbody tr").get_by_text("Dell Latitude 5440 (BK-001)").wait_for()
+    page.screenshot(path=SHOTS + "inventaris.png", full_page=True)
+
+    # Ticket voor de klant + apparaat koppelen
+    page.get_by_role("button", name="Klanten").click()
+    page.get_by_role("button", name="Bakkerij De Korrel").click()
+    page.get_by_text("Apparaten (1)").wait_for()
+    page.get_by_role("button", name="Nieuw ticket voor deze klant").click()
+    page.get_by_label("Titel").fill("Laptop start niet")
+    page.get_by_role("button", name="Ticket aanmaken").click()
+    page.wait_for_timeout(500)
+    page.get_by_role("button", name="Alle tickets").click()
+    page.get_by_role("button", name="Details & reacties").click()
+    d = page.get_by_role("dialog")
+    d.get_by_label("Apparaat koppelen").select_option(label="Laptop – Dell Latitude 5440 (BK-001) – SN 8HX2K93")
+    d.get_by_role("button", name="Koppelen").first.click()
+    d.get_by_text("Apparaten (1)").wait_for()
+    d.get_by_text("koppelde apparaat").wait_for()
+    page.keyboard.press("Escape")
+
+    # Historie bij het apparaat
+    page.get_by_role("button", name="Inventaris").click()
+    page.get_by_role("button", name="💻 Dell Latitude 5440 (BK-001)").click()
+    page.get_by_text("Tickethistorie (1)").wait_for()
+    page.get_by_role("button", name="#1 Laptop start niet", exact=False).click()
+    page.get_by_role("dialog").get_by_role("heading", name="Laptop start niet").wait_for()
+    print("inventaris ok, paginafouten:", errors)
+browser.close(); p.stop()
