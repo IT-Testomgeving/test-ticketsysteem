@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import SettingsPage from './SettingsPage.jsx'
+import UsersPage from './UsersPage.jsx'
+import { ROLE_LABELS } from './roles.js'
+import { apiFetch } from './auth.js'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.js'
 
 const statuses = [
@@ -14,10 +17,22 @@ const pageTitles = {
   dashboard: 'Dashboard',
   tickets: 'Alle tickets',
   nieuw: 'Nieuw ticket',
-  instellingen: 'Instellingen'
+  instellingen: 'Instellingen',
+  gebruikers: 'Gebruikers'
 }
 
-export default function App() {
+function formatDate(value) {
+  if (!value) return ''
+  const date = new Date(value.includes('T') || value.includes('Z') ? value : value.replace(' ', 'T') + 'Z')
+  return Number.isNaN(date.getTime())
+    ? ''
+    : date.toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' })
+}
+
+// user is null op CT 101 (geen accountsysteem; daar regelt Nginx de toegang).
+export default function App({ user = null, onSignOut }) {
+  const isAdmin = user?.role === 'beheerder'
+  const [users, setUsers] = useState([])
   const [settings, setSettings] = useState(() => loadSettings(statuses))
   const [settingsSaveFailed, setSettingsSaveFailed] = useState(false)
   const [tickets, setTickets] = useState([])
@@ -37,7 +52,7 @@ export default function App() {
 
   async function loadTickets() {
     try {
-      const response = await fetch('/api/tickets')
+      const response = await apiFetch('/api/tickets')
       if (!response.ok) throw new Error()
       setTickets(await response.json())
       setError('')
@@ -46,8 +61,41 @@ export default function App() {
     }
   }
 
+  async function loadUsers() {
+    if (!user) return
+    try {
+      const response = await apiFetch('/api/users')
+      if (!response.ok) throw new Error()
+      setUsers(await response.json())
+    } catch {
+      setError('Kan collega\'s niet ophalen.')
+    }
+  }
+
+  function nameOf(id) {
+    if (!id) return null
+    const found = users.find(u => u.id === id)
+    return found ? (found.full_name || found.email) : 'onbekende collega'
+  }
+
+  async function assignTicket(id, assignedTo) {
+    try {
+      const response = await apiFetch(`/api/tickets/${id}/assign`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ assigned_to: assignedTo || null })
+      })
+
+      if (!response.ok) throw new Error()
+      await loadTickets()
+    } catch {
+      setError('Toewijzen mislukt.')
+    }
+  }
+
   useEffect(() => {
     loadTickets()
+    loadUsers()
   }, [])
 
   // Automatisch verversen (instelbaar op de pagina Instellingen)
@@ -55,7 +103,10 @@ export default function App() {
     if (!settings.refreshSeconds) return
 
     const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') loadTickets()
+      if (document.visibilityState === 'visible') {
+        loadTickets()
+        loadUsers()
+      }
     }, settings.refreshSeconds * 1000)
 
     return () => clearInterval(timer)
@@ -81,7 +132,7 @@ export default function App() {
     if (!title.trim()) return
 
     try {
-      const response = await fetch('/api/tickets', {
+      const response = await apiFetch('/api/tickets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title, description, priority })
@@ -100,7 +151,7 @@ export default function App() {
 
   async function changeStatus(id, status) {
     try {
-      const response = await fetch(`/api/tickets/${id}/status`, {
+      const response = await apiFetch(`/api/tickets/${id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status })
@@ -130,7 +181,7 @@ export default function App() {
     setSavingEdit(true)
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `/api/tickets/${editingTicket.id}`,
         {
           method: 'PATCH',
@@ -162,7 +213,7 @@ async function deleteTicket(id) {
     if (settings.confirmDelete && !window.confirm('Dit ticket verwijderen?')) return
 
     try {
-      const response = await fetch(`/api/tickets/${id}`, {
+      const response = await apiFetch(`/api/tickets/${id}`, {
         method: 'DELETE'
       })
 
@@ -209,7 +260,8 @@ async function deleteTicket(id) {
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
     ['nieuw', 'Nieuw ticket'],
-    ['instellingen', 'Instellingen']
+    ['instellingen', 'Instellingen'],
+    ...(isAdmin ? [['gebruikers', 'Gebruikers']] : [])
   ].map(([id, label]) => (
     <button
       key={id}
@@ -256,9 +308,28 @@ async function deleteTicket(id) {
       </div>
     </div>
 
-    <span className="hidden md:inline-block bg-[#D4DF00] text-[#101D35] px-4 py-2 rounded-lg text-sm font-bold">
-      TESTOMGEVING
-    </span>
+    <div className="flex items-center gap-4">
+      {user && (
+        <div className="text-right">
+          <p className="text-sm font-semibold text-white">{user.full_name || user.email}</p>
+          <p className="text-xs text-slate-300">{ROLE_LABELS[user.role]}</p>
+        </div>
+      )}
+
+      {user && (
+        <button
+          type="button"
+          onClick={onSignOut}
+          className="border border-slate-400 text-white rounded-lg px-3 py-2 text-sm hover:bg-slate-700 cursor-pointer"
+        >
+          Uitloggen
+        </button>
+      )}
+
+      <span className="hidden md:inline-block bg-[#D4DF00] text-[#101D35] px-4 py-2 rounded-lg text-sm font-bold">
+        TESTOMGEVING
+      </span>
+    </div>
   </div>
 </header>
 
@@ -304,7 +375,12 @@ async function deleteTicket(id) {
             statuses={statuses}
             ticketCount={tickets.length}
             saveFailed={settingsSaveFailed}
+            user={user}
           />
+        )}
+
+        {page === 'gebruikers' && isAdmin && (
+          <UsersPage currentUser={user} users={users} onReload={loadUsers} />
         )}
 
         <div className="grid lg:grid-cols-3 gap-6">
@@ -378,6 +454,13 @@ async function deleteTicket(id) {
                       <p className="text-slate-600 text-sm mt-2 whitespace-pre-wrap">
                         {ticket.description}
                       </p>
+                      <p className="text-xs text-slate-500 mt-2">
+                        Aangemaakt {formatDate(ticket.created_at)}
+                        {ticket.created_by && ` door ${nameOf(ticket.created_by)}`}
+                        {ticket.updated_by && ticket.updated_at && (
+                          <> · Laatst gewijzigd {formatDate(ticket.updated_at)} door {nameOf(ticket.updated_by)}</>
+                        )}
+                      </p>
                     </div>
 
                     <span className="text-sm font-semibold">
@@ -396,6 +479,24 @@ async function deleteTicket(id) {
                         <option key={status}>{status}</option>
                       ))}
                     </select>
+
+                    {user && (
+                      <select
+                        className="border rounded-lg p-2"
+                        aria-label={`Toegewezen aan, ticket ${ticket.id}`}
+                        value={ticket.assigned_to || ''}
+                        onChange={e => assignTicket(ticket.id, e.target.value)}
+                      >
+                        <option value="">Niet toegewezen</option>
+                        {users
+                          .filter(u => u.active || u.id === ticket.assigned_to)
+                          .map(u => (
+                            <option key={u.id} value={u.id}>
+                              {u.full_name || u.email}{u.active ? '' : ' (geblokkeerd)'}
+                            </option>
+                          ))}
+                      </select>
+                    )}
 
 
                     <button
