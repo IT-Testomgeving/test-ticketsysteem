@@ -6,6 +6,7 @@ import Attachments from './Attachments.jsx'
 import Satisfaction from './Satisfaction.jsx'
 import TimeEntries from './TimeEntries.jsx'
 import TicketLinks from './TicketLinks.jsx'
+import TicketAssets from './TicketAssets.jsx'
 import { CLOSED_STATUSES } from './sla.js'
 
 export const COMMENT_KINDS = {
@@ -52,6 +53,10 @@ function eventText(event, nameOf, clientName, contactName) {
       return <>markeerde dit ticket als dubbel van <b>#{to}</b></>
     case 'has_duplicate':
       return <>markeerde <b>#{to}</b> als dubbel van dit ticket</>
+    case 'asset_added':
+      return <>koppelde apparaat <b>{to}</b></>
+    case 'asset_removed':
+      return <>ontkoppelde apparaat <b>{from}</b></>
     case 'attachment_added':
       return <>voegde bijlage <b>{to}</b> toe</>
     case 'attachment_removed':
@@ -70,7 +75,7 @@ function initials(name) {
     .join('')
 }
 
-export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], onOpenTicket, onClose, onChanged, children }) {
+export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], onOpenTicket, onClose, onChanged, children }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [text, setText] = useState('')
@@ -251,6 +256,10 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
 
           {ticket && CLOSED_STATUSES.includes(ticket.status) && (
             <Satisfaction ticket={ticket} nameOf={nameOf} onChanged={() => { load(); onChanged?.() }} />
+          )}
+
+          {data && ticket && (
+            <TicketAssets ticket={ticket} linked={data.assets || []} assets={assets} onChanged={() => { load(); onChanged?.() }} />
           )}
 
           {data && ticket && (

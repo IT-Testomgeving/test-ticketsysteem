@@ -3,6 +3,14 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.6.0 – 21 december 2026
+
+- Nieuwe pagina Inventaris: apparaten per klant met type, merk/model, serie- en assetnummer, gebruiker, locatie, aanschaf, garantie en status
+- Waarschuwing als de garantie verlopen is of binnen 60 dagen afloopt, met filter
+- Apparaten koppelen aan tickets (alleen van dezelfde klant); tickethistorie per apparaat
+- Klantpagina toont het aantal apparaten met doorklik naar de inventaris van die klant
+- supabase/13-inventaris.sql (nog uitvoeren in Supabase)
+
 ## 1.5.0 – 21 december 2026
 
 - Tickets koppelen: "gerelateerd" (beide kanten zichtbaar) of "dit ticket is een dubbel van"

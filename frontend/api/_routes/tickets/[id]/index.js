@@ -8,6 +8,7 @@ import { removeStoredObjects } from '../../../_lib/attachments.js'
 import { notifyChange } from '../../../_lib/realtime.js'
 import { checkTicketClient } from '../../../_lib/clients.js'
 import { linksFor } from '../../../_lib/links.js'
+import { assetsForTicket } from '../../../_lib/assets.js'
 
 // GET    /api/tickets/:id  -> ticket met opmerkingen en activiteit
 // PATCH  /api/tickets/:id  -> ticket bewerken
@@ -57,7 +58,8 @@ export default async function handler(req, res) {
         events: events.data,
         attachments: attachments.data,
         time_entries: (time.data || []).map(e => ({ ...e, work_date: String(e.work_date).slice(0, 10) })),
-        links: await linksFor(id)
+        links: await linksFor(id),
+        assets: await assetsForTicket(id)
       })
     }
 

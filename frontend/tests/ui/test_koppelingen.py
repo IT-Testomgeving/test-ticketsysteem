@@ -15,7 +15,7 @@ with server() as base:
     d.get_by_label("Zoek ticket om te koppelen").fill("mailserver")
     d.get_by_label("Ticket om te koppelen", exact=True).select_option(label="#1 Mailserver down")
     assert d.get_by_label("Dit ticket meteen sluiten").is_checked()
-    d.get_by_role("button", name="Koppelen").click()
+    d.locator("section", has_text="Gekoppelde tickets").get_by_role("button", name="Koppelen").click()
     d.get_by_text("Dit ticket is dubbel van").wait_for()
     d.get_by_text("markeerde dit ticket als dubbel van").wait_for()
     page.screenshot(path=SHOTS + "koppelingen.png")
