@@ -9,6 +9,7 @@ import { isOverdue, slaBadge } from './sla.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
 import BulkBar from './BulkBar.jsx'
+import StatsPage from './StatsPage.jsx'
 import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.js'
 
 const statuses = [
@@ -24,6 +25,7 @@ const pageTitles = {
   tickets: 'Alle tickets',
   nieuw: 'Nieuw ticket',
   mijn: 'Mijn tickets',
+  statistieken: 'Statistieken',
   instellingen: 'Instellingen',
   gebruikers: 'Gebruikers'
 }
@@ -390,6 +392,7 @@ async function deleteTicket(id) {
     ['tickets', 'Alle tickets'],
     ...(user ? [['mijn', 'Mijn tickets']] : []),
     ['nieuw', 'Nieuw ticket'],
+    ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
     ...(isAdmin ? [['gebruikers', 'Gebruikers']] : [])
   ].map(([id, label]) => (
@@ -516,6 +519,10 @@ async function deleteTicket(id) {
             categories={categories}
             onReloadCategories={loadCategories}
           />
+        )}
+
+        {page === 'statistieken' && user && (
+          <StatsPage tickets={tickets} categories={categories} nameOf={nameOf} />
         )}
 
         {page === 'gebruikers' && isAdmin && (
