@@ -199,6 +199,7 @@ export default function TicketDetail({ ticketId, version, user, users, onClose, 
 
           {data && (
             <Attachments
+              canUpload={user.role !== 'medewerker' || data.ticket.created_by === user.id}
               ticketId={ticketId}
               attachments={data.attachments || []}
               user={user}

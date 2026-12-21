@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   if (req.method !== 'PATCH') return methodNotAllowed(res, ['PATCH'])
 
   try {
-    const user = await requireUser(req, res)
+    const user = await requireUser(req, res, { staff: true })
     if (!user) return
 
     const id = parseId(req.query.id)

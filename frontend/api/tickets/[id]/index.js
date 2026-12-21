@@ -1,5 +1,5 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError, PRIORITIES } from '../../_lib/supabase.js'
-import { requireUser } from '../../_lib/auth.js'
+import { requireUser, isStaff } from '../../_lib/auth.js'
 import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
 import { checkCategory } from '../../_lib/categories.js'
 import { dueDateFor } from '../../_lib/sla.js'
@@ -21,6 +21,10 @@ export default async function handler(req, res) {
     const id = parseId(req.query.id)
     if (!id) return res.status(400).json({ error: 'Ongeldig ticketnummer' })
 
+    if (req.method !== 'GET' && !isStaff(user)) {
+      return res.status(403).json({ error: 'Alleen ICT en beheerders kunnen tickets wijzigen of verwijderen' })
+    }
+
     const supabase = getSupabase()
 
     if (req.method === 'GET') {
@@ -28,7 +32,9 @@ export default async function handler(req, res) {
       if (!ticket) return res.status(404).json({ error: 'Ticket niet gevonden' })
 
       const [comments, events, attachments] = await Promise.all([
-        supabase.from('ticket_comments').select('*').eq('ticket_id', id).order('created_at', { ascending: true }),
+        isStaff(user)
+          ? supabase.from('ticket_comments').select('*').eq('ticket_id', id).order('created_at', { ascending: true })
+          : supabase.from('ticket_comments').select('*').eq('ticket_id', id).eq('internal', false).order('created_at', { ascending: true }),
         supabase.from('ticket_events').select('*').eq('ticket_id', id).order('created_at', { ascending: true }),
         supabase.from('ticket_attachments')
           .select('id, file_name, size_bytes, mime_type, uploaded_by, created_at')

@@ -1,5 +1,5 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../../_lib/supabase.js'
-import { requireUser } from '../../../_lib/auth.js'
+import { requireUser, isStaff } from '../../../_lib/auth.js'
 import { logEvents, getTicket } from '../../../_lib/events.js'
 import {
   MAX_BYTES, ALLOWED_EXTENSIONS, extensionOf, cleanDisplayName,
@@ -30,6 +30,9 @@ export default async function handler(req, res) {
 
     const ticket = await getTicket(id)
     if (!ticket) return res.status(404).json({ error: 'Ticket niet gevonden' })
+    if (!isStaff(user) && ticket.created_by !== user.id) {
+      return res.status(403).json({ error: 'Je kunt alleen bijlagen toevoegen aan je eigen meldingen' })
+    }
 
     const supabase = getSupabase()
 

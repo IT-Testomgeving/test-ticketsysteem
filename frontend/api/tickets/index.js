@@ -29,6 +29,9 @@ export default async function handler(req, res) {
     if (!body) return res.status(400).json({ error: 'Ongeldige JSON' })
 
     const { title, description, priority } = body
+    if (user.role === 'medewerker' && priority === 'Kritiek') {
+      return res.status(400).json({ error: 'Kies Hoog voor spoed; ICT kan de prioriteit verhogen' })
+    }
     const category = await checkCategory(body.category)
     if (!category.ok) return res.status(400).json({ error: 'Onbekende categorie' })
 

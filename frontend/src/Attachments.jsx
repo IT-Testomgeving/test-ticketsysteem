@@ -21,7 +21,7 @@ function fileIcon(name) {
   return '📎'
 }
 
-export default function Attachments({ ticketId, attachments, user, nameOf, onChanged }) {
+export default function Attachments({ ticketId, attachments, user, nameOf, onChanged, canUpload = true }) {
   const [uploads, setUploads] = useState([])
   const [error, setError] = useState('')
   const [dragging, setDragging] = useState(false)
@@ -155,6 +155,11 @@ export default function Attachments({ ticketId, attachments, user, nameOf, onCha
         </ul>
       )}
 
+      {!canUpload && attachments.length === 0 && (
+        <p className="text-sm text-slate-500">Geen bijlagen.</p>
+      )}
+
+      {canUpload && (
       <div
         onDragOver={e => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => setDragging(false)}
@@ -180,6 +185,7 @@ export default function Attachments({ ticketId, attachments, user, nameOf, onCha
           Max. 10 MB per bestand. Afbeeldingen, pdf, Office, tekst, zip en e-mail.
         </p>
       </div>
+      )}
     </section>
   )
 }

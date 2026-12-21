@@ -1,10 +1,15 @@
 import { getSupabase } from './supabase.js'
 
-export const ROLES = ['beheerder', 'ict']
+export const ROLES = ['beheerder', 'ict', 'medewerker']
+export const STAFF_ROLES = ['beheerder', 'ict']
+
+export function isStaff(user) {
+  return STAFF_ROLES.includes(user?.role)
+}
 
 // Controleert het inlogtoken uit de Authorization-header en haalt het profiel op.
 // Geeft het profiel terug, of stuurt zelf een foutantwoord en geeft null terug.
-export async function requireUser(req, res, { role } = {}) {
+export async function requireUser(req, res, { role, staff } = {}) {
   const header = req.headers?.authorization || ''
   const match = header.match(/^Bearer\s+(.+)$/i)
 
@@ -43,16 +48,22 @@ export async function requireUser(req, res, { role } = {}) {
     return null
   }
 
+  if (staff && !isStaff(profile)) {
+    res.status(403).json({ error: 'Alleen ICT en beheerders kunnen dit doen' })
+    return null
+  }
+
   return profile
 }
 
-// Controleert of een gebruikers-id bestaat en actief is (voor toewijzen).
+// Controleert of een gebruikers-id een actieve ICT-medewerker of beheerder is (voor toewijzen).
 export async function isActiveUser(id) {
   const { data, error } = await getSupabase()
     .from('profiles')
     .select('id')
     .eq('id', id)
     .eq('active', true)
+    .in('role', STAFF_ROLES)
     .maybeSingle()
 
   if (error) throw error

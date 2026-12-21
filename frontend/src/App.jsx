@@ -25,6 +25,7 @@ const pageTitles = {
   tickets: 'Alle tickets',
   nieuw: 'Nieuw ticket',
   mijn: 'Mijn tickets',
+  mijnmeldingen: 'Mijn meldingen',
   statistieken: 'Statistieken',
   instellingen: 'Instellingen',
   gebruikers: 'Gebruikers'
@@ -33,6 +34,9 @@ const pageTitles = {
 // user is null op CT 101 (geen accountsysteem; daar regelt Nginx de toegang).
 export default function App({ user = null, onSignOut }) {
   const isAdmin = user?.role === 'beheerder'
+  // Medewerkers (meldportaal) mogen tickets alleen indienen, lezen en erop reageren.
+  const canManage = !user || user.role !== 'medewerker'
+  const isPortal = user?.role === 'medewerker'
   const [users, setUsers] = useState([])
   const [openTicketId, setOpenTicketId] = useState(null)
   const [categories, setCategories] = useState([])
@@ -307,14 +311,16 @@ async function deleteTicket(id) {
     {
       status: filter,
       search,
-      filters: page === 'mijn' ? { ...filters, view: 'mij' } : filters,
+      filters: page === 'mijn' ? { ...filters, view: isPortal ? 'aangemaakt' : 'mij' } : filters,
       sort
     },
     { userId: user?.id, now }
   )
 
   const myOpenCount = user
-    ? tickets.filter(t => t.assigned_to === user.id && !['Opgelost', 'Gesloten'].includes(t.status)).length
+    ? tickets.filter(t =>
+        (isPortal ? t.created_by === user.id : t.assigned_to === user.id) &&
+        !['Opgelost', 'Gesloten'].includes(t.status)).length
     : 0
 
   function toggleSelected(id) {
@@ -427,8 +433,8 @@ async function deleteTicket(id) {
   {[
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
-    ...(user ? [['mijn', 'Mijn tickets']] : []),
-    ['nieuw', 'Nieuw ticket'],
+    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets']] : []),
+    ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
     ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
     ...(isAdmin ? [['gebruikers', 'Gebruikers']] : [])
@@ -518,7 +524,9 @@ async function deleteTicket(id) {
 
       <main className="max-w-7xl mx-auto p-6 md:ml-60">
 
-        <h2 id="dashboard" className="text-2xl font-bold mb-5">{pageTitles[page]}</h2>
+        <h2 id="dashboard" className="text-2xl font-bold mb-5">
+          {isPortal && page === 'mijn' ? 'Mijn meldingen' : isPortal && page === 'nieuw' ? 'Nieuwe melding' : pageTitles[page]}
+        </h2>
 
         {page === 'dashboard' && (
         <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 ${user ? 'lg:grid-cols-7' : 'lg:grid-cols-6'}`}>
@@ -610,7 +618,7 @@ async function deleteTicket(id) {
                 <option>Laag</option>
                 <option>Normaal</option>
                 <option>Hoog</option>
-                <option>Kritiek</option>
+                {!isPortal && <option>Kritiek</option>}
               </select>
 
               {user && categories.length > 0 && (
@@ -662,6 +670,7 @@ async function deleteTicket(id) {
 
             <TicketToolbar
               user={user}
+              portal={isPortal}
               lockView={page === 'mijn'}
               filters={filters}
               onFilters={setFilters}
@@ -677,7 +686,7 @@ async function deleteTicket(id) {
               <p role="status" className="bg-green-100 text-green-800 p-3 rounded mb-4 text-sm">{notice}</p>
             )}
 
-            {selected.size > 0 && (
+            {canManage && selected.size > 0 && (
               <BulkBar
                 count={selected.size}
                 statuses={statuses}
@@ -691,7 +700,7 @@ async function deleteTicket(id) {
               />
             )}
 
-            {visibleTickets.length > 0 && (
+            {canManage && visibleTickets.length > 0 && (
               <label className="flex items-center gap-2 text-sm text-slate-600 mb-3 cursor-pointer w-fit">
                 <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} />
                 Alles selecteren ({visibleTickets.length})
@@ -705,13 +714,15 @@ async function deleteTicket(id) {
                   className={`border rounded-xl p-4 ${selected.has(ticket.id) ? 'ring-2 ring-blue-500 bg-blue-50/40' : ''}`}
                 >
                   <div className="flex justify-between gap-3">
-                    <input
-                      type="checkbox"
-                      className="mt-1 h-4 w-4 shrink-0"
-                      aria-label={`Selecteer ticket ${ticket.id}`}
-                      checked={selected.has(ticket.id)}
-                      onChange={() => toggleSelected(ticket.id)}
-                    />
+                    {canManage && (
+                      <input
+                        type="checkbox"
+                        className="mt-1 h-4 w-4 shrink-0"
+                        aria-label={`Selecteer ticket ${ticket.id}`}
+                        checked={selected.has(ticket.id)}
+                        onChange={() => toggleSelected(ticket.id)}
+                      />
+                    )}
                     <div className="flex-1 min-w-0">
                       <span className="text-sm text-slate-500">
                         #{ticket.id}
@@ -759,19 +770,26 @@ async function deleteTicket(id) {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-3 mt-4">
-                    <select
-                      className="border rounded-lg p-2"
-                      aria-label={`Status ticket ${ticket.id}`}
-                      value={ticket.status}
-                      onChange={e => changeStatus(ticket.id, e.target.value)}
-                    >
-                      {statuses.map(status => (
-                        <option key={status}>{status}</option>
-                      ))}
-                    </select>
+                  <div className="flex flex-wrap items-center gap-3 mt-4">
+                    {canManage ? (
+                      <select
+                        className="border rounded-lg p-2"
+                        aria-label={`Status ticket ${ticket.id}`}
+                        value={ticket.status}
+                        onChange={e => changeStatus(ticket.id, e.target.value)}
+                      >
+                        {statuses.map(status => (
+                          <option key={status}>{status}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span className="rounded-full bg-slate-100 text-slate-800 px-3 py-1 text-sm font-semibold">
+                        {ticket.status}
+                        {ticket.assigned_to && <span className="font-normal"> · {nameOf(ticket.assigned_to)}</span>}
+                      </span>
+                    )}
 
-                    {user && (
+                    {user && canManage && (
                       <select
                         className="border rounded-lg p-2"
                         aria-label={`Toegewezen aan, ticket ${ticket.id}`}
@@ -780,7 +798,7 @@ async function deleteTicket(id) {
                       >
                         <option value="">Niet toegewezen</option>
                         {users
-                          .filter(u => u.active || u.id === ticket.assigned_to)
+                          .filter(u => (u.active && u.role !== 'medewerker') || u.id === ticket.assigned_to)
                           .map(u => (
                             <option key={u.id} value={u.id}>
                               {u.full_name || u.email}{u.active ? '' : ' (geblokkeerd)'}
@@ -800,20 +818,24 @@ async function deleteTicket(id) {
                       </button>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => startEditing(ticket)}
-                      className="bg-[#D4DF00] text-[#101D35] rounded-lg px-4 py-2 font-semibold"
-                    >
-                      Bewerken
-                    </button>
+                    {canManage && (
+                      <button
+                        type="button"
+                        onClick={() => startEditing(ticket)}
+                        className="bg-[#D4DF00] text-[#101D35] rounded-lg px-4 py-2 font-semibold"
+                      >
+                        Bewerken
+                      </button>
+                    )}
 
-                    <button
-                      onClick={() => deleteTicket(ticket.id)}
-                      className="bg-red-50 text-red-700 rounded-lg px-4 cursor-pointer"
-                    >
-                      Verwijderen
-                    </button>
+                    {canManage && (
+                      <button
+                        onClick={() => deleteTicket(ticket.id)}
+                        className="bg-red-50 text-red-700 rounded-lg px-4 py-2 cursor-pointer"
+                      >
+                        Verwijderen
+                      </button>
+                    )}
                   </div>
                 </article>
               ))}
