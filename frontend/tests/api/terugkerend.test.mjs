@@ -74,6 +74,7 @@ test('taken beheren en de dagelijkse run', async () => {
   assert.equal((await api('POST', 'cron/daily', 'tok-admin')).code, 200)
   const log = await api('GET', 'cron/log', 'tok-admin')
   assert.equal(log.body.cron_secret_set, true)
-  assert.ok(log.body.items.length >= 2 && log.body.items.every(i => i.job === 'terugkerend'))
+  assert.ok(log.body.items.filter(i => i.job === 'terugkerend').length >= 2)
+  assert.ok(log.body.items.some(i => i.job === 'backup' && i.status === 'overgeslagen'))
   assert.equal((await api('DELETE', `recurring/${task.id}`)).code, 200)
 })

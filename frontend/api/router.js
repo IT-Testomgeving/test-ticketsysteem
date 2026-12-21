@@ -38,6 +38,7 @@ import recurringTask from './_routes/recurring/[id].js'
 import recurringRun from './_routes/recurring/run.js'
 import cronDaily from './_routes/cron/daily.js'
 import cronLog from './_routes/cron/log.js'
+import backupExport from './_routes/backup/export.js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -78,7 +79,8 @@ export const ROUTES = [
   ['recurring/run', recurringRun],
   ['recurring/:id', recurringTask],
   ['cron/daily', cronDaily],
-  ['cron/log', cronLog]
+  ['cron/log', cronLog],
+  ['backup/export', backupExport]
 ].map(([pattern, handler]) => [pattern.split('/'), handler])
 
 export function match(path) {

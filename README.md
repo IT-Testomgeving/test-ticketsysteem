@@ -19,6 +19,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Inventaris per klant met garantiebewaking, gekoppeld aan tickets
 - Interne kennisbank met zoeken en suggesties bij tickets
 - Terugkerende taken (werkdag/week/maand/jaar) via een dagelijkse Vercel Cron
+- Dagelijkse back-up (JSON) naar een aparte privé GitHub-repository, plus export-knop voor beheerders
 - Statistieken met grafieken
 - Bijlagen (privé-opslag, max. 10 MB)
 - Live verversen via Supabase Realtime
@@ -56,3 +57,5 @@ De Supabase-koppeling zet `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL`, de sleutels
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | bij `smtp` (poort 587 standaard) |
 | `SITE_URL` | optioneel: adres voor links in e-mails |
 | `CRON_SECRET` | lange willekeurige waarde; nodig voor de dagelijkse taak (terugkerende taken, back-up) |
+| `BACKUP_GITHUB_REPO` | privé-repository voor de dagelijkse back-up, bijv. `IT-Testomgeving/ticketsysteem-backups` |
+| `BACKUP_GITHUB_TOKEN` | fine-grained token met alleen *Contents: read and write* op die repository |

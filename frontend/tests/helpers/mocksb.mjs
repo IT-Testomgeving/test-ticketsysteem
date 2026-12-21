@@ -44,6 +44,7 @@ export function createMockSupabase() {
       lt(c, v) { st.f.push(r => r[c] < v); return b },
       order(c, o = {}) { st.order.push([c, o.ascending !== false]); return b },
       limit(n) { st.limit = n; return b },
+      range(from, to) { st.range = [from, to]; return b },
       single() { st.one = 'single'; return b },
       maybeSingle() { st.one = 'maybe'; return b },
       then(res, rej) {
@@ -56,6 +57,7 @@ export function createMockSupabase() {
             data.sort((a, b) => (a[c] > b[c] ? 1 : a[c] < b[c] ? -1 : 0) * (asc ? 1 : -1))
           }
           if (st.limit) data = data.slice(0, st.limit)
+          if (st.range) data = data.slice(st.range[0], st.range[1] + 1)
           if (st.cols) data = data.map(r => Object.fromEntries(st.cols.map(c => [c, r[c]])))
         }
         if (st.op === 'insert' || st.op === 'upsert') {

@@ -1,6 +1,7 @@
 import { methodNotAllowed, dbError } from '../../_lib/supabase.js'
 import { requireUser } from '../../_lib/auth.js'
 import { runDueTasks, logJob } from '../../_lib/recurring.js'
+import { backupToGitHub } from '../../_lib/backup.js'
 
 // Dagelijkse taak (Vercel Cron, zie vercel.json). Vercel stuurt "Authorization: Bearer <CRON_SECRET>".
 // Een beheerder kan hem ook handmatig starten (POST vanuit Instellingen).
@@ -28,6 +29,15 @@ export default async function handler(req, res) {
     } catch (err) {
       results.recurring = { ok: false, error: err.message }
       await logJob('terugkerend', 'fout', err.message)
+    }
+
+    try {
+      const result = await backupToGitHub()
+      results.backup = { ok: result.status !== 'fout', ...result }
+      await logJob('backup', result.status, result.detail)
+    } catch (err) {
+      results.backup = { ok: false, error: err.message }
+      await logJob('backup', 'fout', err.message)
     }
 
     return res.status(200).json(results)
