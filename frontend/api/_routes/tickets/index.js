@@ -6,6 +6,7 @@ import { dueDateFor } from '../../_lib/sla.js'
 import { loadIsOffDay } from '../../_lib/daysoff.js'
 import { notifyTicket } from '../../_lib/notify.js'
 import { checkTicketClient } from '../../_lib/clients.js'
+import { minutesPerTicket } from '../../_lib/time.js'
 
 // GET  /api/tickets  -> alle tickets ophalen
 // POST /api/tickets  -> ticket aanmaken
@@ -25,7 +26,8 @@ export default async function handler(req, res) {
         .order('id', { ascending: false })
 
       if (error) return dbError(res, error)
-      return res.status(200).json(data)
+      const minutes = await minutesPerTicket()
+      return res.status(200).json(data.map(t => ({ ...t, time_minutes: minutes.get(t.id) || 0 })))
     }
 
     const body = readBody(req)

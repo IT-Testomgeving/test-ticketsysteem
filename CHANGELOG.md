@@ -3,6 +3,15 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.4.0 – 21 december 2026
+
+- Tijdregistratie per ticket: urenregels met datum, duur (bijv. 1:30, 1,5u, 90), omschrijving en factureerbaar/intern
+- Bestede tijd zichtbaar op de ticketkaart en in het detailvenster
+- Nieuwe pagina Uren: totalen per klant, medewerker en categorie per periode, met CSV-export voor facturatie
+- Eigen urenregels wijzigen/verwijderen; beheerders kunnen alle regels aanpassen
+- De ticketlijst blijft werken als de urentabel nog niet is aangemaakt
+- supabase/11-tijdregistratie.sql (nog uitvoeren in Supabase)
+
 ## 1.3.0 – 21 december 2026
 
 - Klanttevredenheid vastleggen op afgehandelde tickets: duim omhoog/omlaag + opmerking van de klant
