@@ -6,6 +6,7 @@ import {
   START_PAGES
 } from './settings.js'
 import CategoriesAdmin from './CategoriesAdmin.jsx'
+import { NotificationPrefs, NotificationLog } from './NotificationSettings.jsx'
 import { SORTS } from './ticketFilters.js'
 
 export default function SettingsPage({
@@ -238,9 +239,9 @@ export default function SettingsPage({
       </section>
 
 
-      {user?.role === 'beheerder' && (
+      {user && (
         <div className="lg:col-span-2">
-          <CategoriesAdmin categories={categories} onReload={onReloadCategories} />
+          <NotificationPrefs user={user} />
         </div>
       )}
 
@@ -256,6 +257,19 @@ export default function SettingsPage({
           <div className="flex justify-between"><dt>Laag</dt><dd className="font-semibold">5 werkdagen</dd></div>
         </dl>
       </section>
+
+      {user?.role === 'beheerder' && (
+        <div className="lg:col-span-2">
+          <CategoriesAdmin categories={categories} onReload={onReloadCategories} />
+        </div>
+      )}
+
+      {user?.role === 'beheerder' && (
+        <div className="lg:col-span-3">
+          <NotificationLog />
+        </div>
+      )}
+
     </div>
   )
 }

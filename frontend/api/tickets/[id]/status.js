@@ -2,6 +2,7 @@ import { getSupabase, readBody, parseId, methodNotAllowed, dbError, STATUSES } f
 import { requireUser } from '../../_lib/auth.js'
 import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
 import { CLOSED_STATUSES } from '../../_lib/sla.js'
+import { notifyTicket } from '../../_lib/notify.js'
 
 // PATCH /api/tickets/:id/status  -> status van een ticket aanpassen
 export default async function handler(req, res) {
@@ -37,7 +38,12 @@ export default async function handler(req, res) {
 
     if (error) return dbError(res, error)
 
-    await logEvents(id, user.id, diffEvents(before, { status }))
+    await Promise.all([
+      logEvents(id, user.id, diffEvents(before, { status })),
+      status !== before.status
+        ? notifyTicket('status', { req, actor: user, ticket: { ...before, status }, extra: { status } })
+        : null
+    ])
     return res.status(200).json({ message: 'Status bijgewerkt' })
   } catch (err) {
     return dbError(res, err)

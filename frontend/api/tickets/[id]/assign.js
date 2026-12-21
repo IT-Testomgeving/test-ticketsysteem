@@ -1,6 +1,7 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../_lib/supabase.js'
 import { requireUser, isActiveUser, isUuid } from '../../_lib/auth.js'
 import { diffEvents, logEvents, getTicket } from '../../_lib/events.js'
+import { notifyTicket } from '../../_lib/notify.js'
 
 // PATCH /api/tickets/:id/assign  { assigned_to: <gebruikers-id> | null }
 export default async function handler(req, res) {
@@ -39,7 +40,12 @@ export default async function handler(req, res) {
 
     if (error) return dbError(res, error)
 
-    await logEvents(id, user.id, diffEvents(before, { assigned_to: assignedTo }))
+    await Promise.all([
+      logEvents(id, user.id, diffEvents(before, { assigned_to: assignedTo })),
+      assignedTo && assignedTo !== before.assigned_to
+        ? notifyTicket('assigned', { req, actor: user, ticket: { ...before, assigned_to: assignedTo }, extra: { assignedTo } })
+        : null
+    ])
     return res.status(200).json({ message: 'Toewijzing bijgewerkt' })
   } catch (err) {
     return dbError(res, err)

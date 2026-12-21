@@ -143,6 +143,20 @@ export default function App({ user = null, onSignOut }) {
     }
   }, [user?.id])
 
+  // Link uit een e-mail (#ticket-123) opent het ticket direct.
+  useEffect(() => {
+    if (!user) return
+    function openFromHash() {
+      const match = /^#ticket-(\d+)$/.exec(window.location.hash)
+      if (!match) return
+      setOpenTicketId(Number(match[1]))
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+    openFromHash()
+    window.addEventListener('hashchange', openFromHash)
+    return () => window.removeEventListener('hashchange', openFromHash)
+  }, [user?.id])
+
   // Klok voor de deadline-labels (elke minuut bijwerken).
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 60000)
