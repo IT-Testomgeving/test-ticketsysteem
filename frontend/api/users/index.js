@@ -23,6 +23,11 @@ export default async function handler(req, res) {
 
       if (error) return dbError(res, error)
 
+      if (user.role === 'medewerker') {
+        return res.status(200).json(data.map(({ id, full_name, role, active }) =>
+          ({ id, full_name, role, active })))
+      }
+
       if (user.role !== 'beheerder') {
         return res.status(200).json(data.map(({ id, full_name, email, role, active }) =>
           ({ id, full_name, email, role, active })))

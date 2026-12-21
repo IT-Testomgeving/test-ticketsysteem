@@ -1,4 +1,5 @@
 export const ROLE_LABELS = {
   beheerder: 'Beheerder',
-  ict: 'ICT-medewerker'
+  ict: 'ICT-medewerker',
+  medewerker: 'Medewerker'
 }

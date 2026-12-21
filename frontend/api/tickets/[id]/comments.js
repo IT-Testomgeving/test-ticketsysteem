@@ -1,5 +1,5 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from '../../_lib/supabase.js'
-import { requireUser } from '../../_lib/auth.js'
+import { requireUser, isStaff } from '../../_lib/auth.js'
 import { getTicket } from '../../_lib/events.js'
 import { notifyChange } from '../../_lib/realtime.js'
 
@@ -28,7 +28,7 @@ export default async function handler(req, res) {
 
     const { data, error } = await supabase
       .from('ticket_comments')
-      .insert({ ticket_id: id, author_id: user.id, body: text, internal: body.internal === true })
+      .insert({ ticket_id: id, author_id: user.id, body: text, internal: isStaff(user) && body.internal === true })
       .select('*')
       .single()
 

@@ -133,6 +133,7 @@ export default function UsersPage({ currentUser, users, onReload }) {
               onChange={e => setRole(e.target.value)}
             >
               <option value="ict">ICT-medewerker</option>
+              <option value="medewerker">Medewerker (meldportaal)</option>
               <option value="beheerder">Beheerder</option>
             </select>
           </label>
@@ -148,6 +149,7 @@ export default function UsersPage({ currentUser, users, onReload }) {
         <div className="text-xs text-slate-500 mt-5 space-y-1">
           <p><strong>Beheerder:</strong> alles, plus accounts beheren.</p>
           <p><strong>ICT-medewerker:</strong> alle tickets bekijken, aanmaken, wijzigen, toewijzen en verwijderen.</p>
+          <p><strong>Medewerker:</strong> meldingen indienen, alle meldingen lezen en reageren. Ziet geen interne notities.</p>
         </div>
       </section>
 
@@ -212,6 +214,7 @@ export default function UsersPage({ currentUser, users, onReload }) {
                     )}
                   >
                     <option value="ict">ICT-medewerker</option>
+                    <option value="medewerker">Medewerker</option>
                     <option value="beheerder">Beheerder</option>
                   </select>
 

@@ -22,6 +22,7 @@ function Select({ label, value, onChange, children }) {
 
 export default function TicketToolbar({
   user,
+  portal = false,
   lockView,
   filters,
   onFilters,
@@ -39,7 +40,9 @@ export default function TicketToolbar({
     <div className="flex flex-wrap items-end gap-3 mb-5">
       {user && !lockView && (
         <Select label="Weergave" value={filters.view} onChange={v => set('view', v)}>
-          {VIEWS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          {VIEWS
+            .filter(([id]) => !portal || ['alle', 'aangemaakt'].includes(id))
+            .map(([id, label]) => <option key={id} value={id}>{label}</option>)}
         </Select>
       )}
 
@@ -56,7 +59,7 @@ export default function TicketToolbar({
         </Select>
       )}
 
-      {user && !lockView && (
+      {user && !lockView && !portal && (
         <Select label="Toegewezen aan" value={filters.assignee} onChange={v => set('assignee', v)}>
           <option value="">Iedereen</option>
           {users.filter(u => u.role !== 'medewerker').map(u => (
