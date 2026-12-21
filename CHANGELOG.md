@@ -1,7 +1,7 @@
 # Wijzigingen
 
-Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe, voeg die
-samen in `main` en zet daarna een tag `v1.x.y` op `main`. GitHub maakt dan zelf de release.
+Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
+`main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
 ## 1.0.0 – 21 december 2026
 

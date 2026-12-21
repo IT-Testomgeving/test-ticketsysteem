@@ -1,10 +1,12 @@
 name: Release
 
-# Maakt automatisch een GitHub Release bij een versietag (bijv. v1.2.0),
-# met de bijbehorende sectie uit CHANGELOG.md als tekst.
+# Bij elke push naar main: staat bovenaan CHANGELOG.md een versie zonder release,
+# dan maakt GitHub de tag (v<versie>) en de release met die sectie als tekst.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: [CHANGELOG.md]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -15,18 +17,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Wijzigingen voor deze versie uit CHANGELOG.md halen
+      - name: Nieuwste versie en wijzigingen uit CHANGELOG.md halen
+        id: changelog
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version=$(grep -m1 -oE '^## [0-9]+\.[0-9]+\.[0-9]+' CHANGELOG.md | cut -c4-)
+          if [ -z "$version" ]; then echo "Geen versie gevonden" >&2; exit 1; fi
           awk -v v="$version" '
-            $0 ~ "^## \\[?v?" v "\\]?([ ]|$)" { found = 1; next }
+            index($0, "## " v) == 1 { found = 1; next }
             found && /^## / { exit }
             found { print }
           ' CHANGELOG.md > notes.md
-          if [ ! -s notes.md ]; then echo "Geen sectie voor $version in CHANGELOG.md" >&2; exit 1; fi
-          cat notes.md
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Versie $version"; cat notes.md
 
-      - name: Release aanmaken
+      - name: Release aanmaken (als die nog niet bestaat)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+          VERSION: ${{ steps.changelog.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION bestaat al"
+          else
+            gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md
+          fi
