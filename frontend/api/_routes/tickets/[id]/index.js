@@ -3,6 +3,7 @@ import { requireUser, isStaff } from '../../../_lib/auth.js'
 import { diffEvents, logEvents, getTicket } from '../../../_lib/events.js'
 import { checkCategory } from '../../../_lib/categories.js'
 import { dueDateFor } from '../../../_lib/sla.js'
+import { loadIsOffDay } from '../../../_lib/daysoff.js'
 import { removeStoredObjects } from '../../../_lib/attachments.js'
 import { notifyChange } from '../../../_lib/realtime.js'
 import { checkTicketClient } from '../../../_lib/clients.js'
@@ -86,7 +87,10 @@ export default async function handler(req, res) {
 
       const extra = {}
       if (priority !== before.priority || !before.due_at) {
-        extra.due_at = dueDateFor(priority, before.created_at)
+        extra.due_at = dueDateFor(priority, before.created_at, {
+          pausedMinutes: before.sla_paused_minutes,
+          isOffDay: await loadIsOffDay()
+        })
       }
 
       const { error } = await supabase

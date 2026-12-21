@@ -21,6 +21,7 @@ import clients from './_routes/clients/index.js'
 import client from './_routes/clients/[id]/index.js'
 import clientContacts from './_routes/clients/[id]/contacts.js'
 import contact from './_routes/contacts/[id].js'
+import daysOff from './_routes/days-off.js'
 
 // Volgorde maakt niet uit: elk patroon past op precies één soort pad.
 export const ROUTES = [
@@ -44,7 +45,8 @@ export const ROUTES = [
   ['clients', clients],
   ['clients/:id', client],
   ['clients/:id/contacts', clientContacts],
-  ['contacts/:id', contact]
+  ['contacts/:id', contact],
+  ['days-off', daysOff]
 ].map(([pattern, handler]) => [pattern.split('/'), handler])
 
 export function match(path) {

@@ -3,6 +3,15 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.2.0 – 21 december 2026
+
+- Deadlines slaan Nederlandse feestdagen over (Pasen, Hemelvaart en Pinksteren automatisch; Bevrijdingsdag in lustrumjaren)
+- Beheerders kunnen extra vrije dagen toevoegen (bijv. brugdagen); open deadlines worden direct herberekend
+- Tijdens "Wacht op klant" staat de SLA-klok stil; daarna schuift de deadline op met de gewachte werktijd
+- Label "SLA gepauzeerd" op tickets die op de klant wachten
+- Vercel bouwt alleen nog main (geen deploys per werkbranch)
+- supabase/09-sla-pauze-feestdagen.sql
+
 ## 1.1.0 – 21 december 2026
 
 - Klanten en contactpersonen (pagina Klanten): zoeken, archiveren, tickets per klant

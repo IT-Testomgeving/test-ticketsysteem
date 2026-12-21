@@ -1,10 +1,11 @@
 import { parseDate, formatDate } from './format.js'
 
 export const CLOSED_STATUSES = ['Opgelost', 'Gesloten']
+export const PAUSE_STATUS = 'Wacht op klant'
 
 export function isOverdue(ticket, now = Date.now()) {
   const due = parseDate(ticket.due_at)
-  return Boolean(due) && !CLOSED_STATUSES.includes(ticket.status) && due.getTime() < now
+  return Boolean(due) && !CLOSED_STATUSES.includes(ticket.status) && ticket.status !== PAUSE_STATUS && due.getTime() < now
 }
 
 export function formatDuration(ms) {
@@ -26,6 +27,10 @@ export function slaBadge(ticket, now = Date.now()) {
     return resolved <= due
       ? { text: 'Op tijd opgelost', tone: 'bg-green-100 text-green-800' }
       : { text: 'Te laat opgelost', tone: 'bg-slate-200 text-slate-700' }
+  }
+
+  if (ticket.status === PAUSE_STATUS) {
+    return { text: 'SLA gepauzeerd', tone: 'bg-sky-100 text-sky-900', title: 'De klok staat stil zolang op de klant wordt gewacht' }
   }
 
   const left = due.getTime() - now

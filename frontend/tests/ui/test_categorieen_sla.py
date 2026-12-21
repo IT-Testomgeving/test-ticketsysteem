@@ -9,7 +9,7 @@ with server() as base:
     # Beheerder: categorie toevoegen en uitschakelen
     page.get_by_role("button", name="Instellingen").click()
     page.get_by_label("Nieuwe categorie").fill("Telefonie")
-    page.get_by_role("button", name="Toevoegen").click()
+    page.locator("section", has_text="Categorieën").get_by_role("button", name="Toevoegen").click()
     page.get_by_text('Categorie "Telefonie" toegevoegd.').wait_for()
     page.screenshot(path=SHOTS + "f2_instellingen.png", full_page=True)
 
