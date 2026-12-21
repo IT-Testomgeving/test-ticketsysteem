@@ -1,0 +1,32 @@
+name: Release
+
+# Maakt automatisch een GitHub Release bij een versietag (bijv. v1.2.0),
+# met de bijbehorende sectie uit CHANGELOG.md als tekst.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wijzigingen voor deze versie uit CHANGELOG.md halen
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            $0 ~ "^## \\[?v?" v "\\]?([ ]|$)" { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "Geen sectie voor $version in CHANGELOG.md" >&2; exit 1; fi
+          cat notes.md
+
+      - name: Release aanmaken
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
