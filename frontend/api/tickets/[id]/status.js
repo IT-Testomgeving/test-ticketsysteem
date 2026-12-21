@@ -1,13 +1,16 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError, STATUSES } from '../../_lib/supabase.js'
+import { requireUser } from '../../_lib/auth.js'
 
 // PATCH /api/tickets/:id/status  -> status van een ticket aanpassen
 export default async function handler(req, res) {
   if (req.method !== 'PATCH') return methodNotAllowed(res, ['PATCH'])
 
   try {
+    const user = await requireUser(req, res)
+    if (!user) return
+
     const id = parseId(req.query.id)
-    const body = readBody(req)
-    const status = body?.status
+    const status = readBody(req)?.status
 
     if (!id || !STATUSES.includes(status)) {
       return res.status(400).json({ error: 'Ongeldig ID of status' })
@@ -15,7 +18,7 @@ export default async function handler(req, res) {
 
     const { data, error } = await getSupabase()
       .from('tickets')
-      .update({ status })
+      .update({ status, updated_by: user.id, updated_at: new Date().toISOString() })
       .eq('id', id)
       .select('id')
 

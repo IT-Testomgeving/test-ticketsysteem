@@ -12,7 +12,8 @@ export default function SettingsPage({
   onReset,
   statuses,
   ticketCount,
-  saveFailed
+  saveFailed,
+  user
 }) {
   const [health, setHealth] = useState({ state: 'bezig', checkedAt: null })
 
@@ -199,11 +200,18 @@ export default function SettingsPage({
             <dd className="mt-1 font-semibold">Testomgeving</dd>
           </div>
 
+          {user && (
+            <div>
+              <dt className="text-slate-500">Ingelogd als</dt>
+              <dd className="mt-1 font-semibold">{user.full_name || user.email}</dd>
+              <dd className="text-xs text-slate-500">{user.email}</dd>
+            </div>
+          )}
+
           <div>
             <dt className="text-slate-500">Opslag van instellingen</dt>
             <dd className="mt-1">
-              Per browser. Er is nog geen accountsysteem, dus instellingen
-              gelden niet per gebruiker.
+              Per browser: op een ander apparaat stel je ze opnieuw in.
             </dd>
           </div>
         </dl>
