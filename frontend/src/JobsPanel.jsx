@@ -3,7 +3,7 @@ import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
 
 const STYLE = { ok: 'bg-green-100 text-green-800', fout: 'bg-red-100 text-red-800', overgeslagen: 'bg-slate-100 text-slate-700' }
-const JOB_LABELS = { terugkerend: 'Terugkerende taken', backup: 'Back-up' }
+const JOB_LABELS = { terugkerend: 'Terugkerende taken', ssl: 'SSL-controle', backup: 'Back-up' }
 
 export default function JobsPanel() {
   const [data, setData] = useState(null)
