@@ -9,6 +9,8 @@ import { checkTicketClient } from '../../../_lib/clients.js'
 import { linksFor } from '../../../_lib/links.js'
 import { assetsForTicket } from '../../../_lib/assets.js'
 import { checklistFor } from '../../../_lib/templates.js'
+import { teamsCritical } from '../../../_lib/teams.js'
+import { siteUrl } from '../../../_lib/users.js'
 
 // GET    /api/tickets/:id  -> ticket met opmerkingen en activiteit
 // PATCH  /api/tickets/:id  -> ticket bewerken
@@ -113,6 +115,9 @@ export default async function handler(req, res) {
       if (error) return dbError(res, error)
 
       await logEvents(id, user.id, diffEvents(before, changes))
+      if (priority === 'Kritiek' && before.priority !== 'Kritiek') {
+        await teamsCritical({ ...before, ...changes, ...extra }, { site: siteUrl(req), actorName: user.full_name || user.email, raised: true })
+      }
       return res.status(200).json({ message: 'Ticket bijgewerkt' })
     }
 

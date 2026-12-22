@@ -25,6 +25,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Sjablonen voor tickets (met checklist) en vaste teksten voor notities; checklists in tickets
 - Overal zoeken met Ctrl+K (tickets, klanten, contactpersonen, apparaten, kennisbank, pagina's) en sneltoetsen (? voor de lijst)
 - Agenda: klantbezoeken plannen bij tickets (weekweergave per collega) en een persoonlijke iCal-link voor Outlook
+- Microsoft Teams: berichten bij kritieke tickets, (bijna) verlopen SLA en een lege strippenkaart, plus elke werkdag een ochtendsamenvatting
 - Terugkerende taken (werkdag/week/maand/jaar) via een dagelijkse Vercel Cron
 - Dagelijkse back-up (JSON) naar een aparte privé GitHub-repository, plus export-knop voor beheerders
 - Statistieken met grafieken
@@ -55,6 +56,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 19. `supabase/18-verloopdata.sql`
 20. `supabase/19-sjablonen-checklists.sql`
 21. `supabase/20-agenda.sql`
+22. `supabase/21-teams.sql`
 
 Stand op 22-12-2026: bestanden 1 t/m 16 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
 
@@ -73,6 +75,7 @@ De Supabase-koppeling zet `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL`, de sleutels
 | `CRON_SECRET` | lange willekeurige waarde; nodig voor de dagelijkse taak (terugkerende taken, back-up) |
 | `BACKUP_GITHUB_REPO` | privé-repository voor de dagelijkse back-up, bijv. `IT-Testomgeving/ticketsysteem-backups` |
 | `BACKUP_GITHUB_TOKEN` | fine-grained token met alleen *Contents: read and write* op die repository |
+| `TEAMS_WEBHOOK_URL` | webhook-URL van een Teams-werkstroom "Post to a channel when a webhook request is received" |
 
 Na het wijzigen van variabelen: in Vercel één keer **Redeploy**, anders worden ze niet gebruikt.
 

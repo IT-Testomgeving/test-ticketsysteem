@@ -8,6 +8,8 @@ import { checkTicketClient } from '../../_lib/clients.js'
 import { minutesPerTicket } from '../../_lib/time.js'
 import { duplicateOfMap } from '../../_lib/links.js'
 import { parseChecklist, addChecklistItems, checklistProgress } from '../../_lib/templates.js'
+import { teamsCritical, maybeCheckSla } from '../../_lib/teams.js'
+import { siteUrl } from '../../_lib/users.js'
 
 // GET  /api/tickets  -> alle tickets ophalen
 // POST /api/tickets  -> ticket aanmaken
@@ -21,6 +23,7 @@ export default async function handler(req, res) {
     const supabase = getSupabase()
 
     if (req.method === 'GET') {
+      await maybeCheckSla(siteUrl(req))
       const { data, error } = await supabase
         .from('tickets')
         .select('*')
@@ -58,6 +61,9 @@ export default async function handler(req, res) {
     const now = new Date().toISOString()
     const finalPriority = PRIORITIES.includes(priority) ? priority : 'Normaal'
 
+    const sla = slaFields(await loadSlaContext(clientCheck.value.client_id), {
+      client_id: clientCheck.value.client_id ?? null, priority: finalPriority, created_at: now
+    })
     const { data, error } = await supabase
       .from('tickets')
       .insert({
@@ -67,9 +73,7 @@ export default async function handler(req, res) {
         category: category.value ?? null,
         client_id: clientCheck.value.client_id ?? null,
         contact_id: clientCheck.value.contact_id ?? null,
-        ...slaFields(await loadSlaContext(clientCheck.value.client_id), {
-          client_id: clientCheck.value.client_id ?? null, priority: finalPriority, created_at: now
-        }),
+        ...sla,
         created_at: now,
         created_by: user.id,
         updated_by: user.id,
@@ -85,6 +89,11 @@ export default async function handler(req, res) {
       await addChecklistItems(data.id, checklist.value)
     } catch (err) {
       console.error('Checklist opslaan mislukt:', err.message)
+    }
+
+    if (finalPriority === 'Kritiek') {
+      await teamsCritical({ id: data.id, title: title.trim(), client_id: clientCheck.value.client_id ?? null, due_at: sla.due_at, assigned_to: null },
+        { site: siteUrl(req), actorName: user.full_name || user.email })
     }
 
     await Promise.all([

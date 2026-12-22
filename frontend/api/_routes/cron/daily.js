@@ -3,6 +3,8 @@ import { requireUser } from '../../_lib/auth.js'
 import { runDueTasks, logJob } from '../../_lib/recurring.js'
 import { backupToGitHub } from '../../_lib/backup.js'
 import { checkAllDomains } from '../../_lib/expiry.js'
+import { checkSlaAlerts, sendDailySummary } from '../../_lib/teams.js'
+import { siteUrl } from '../../_lib/users.js'
 
 // Dagelijkse taak (Vercel Cron, zie vercel.json). Vercel stuurt "Authorization: Bearer <CRON_SECRET>".
 // Een beheerder kan hem ook handmatig starten (POST vanuit Instellingen).
@@ -39,6 +41,16 @@ export default async function handler(req, res) {
     } catch (err) {
       results.ssl = { ok: false, error: err.message }
       await logJob('ssl', 'fout', err.message)
+    }
+
+    try {
+      const sla = await checkSlaAlerts({ site: siteUrl(req) })
+      const summary = await sendDailySummary({ site: siteUrl(req) })
+      results.teams = { ok: true, sla_sent: sla.sent, summary }
+      await logJob('teams', summary.status, `${summary.detail}${sla.sent ? `; ${sla.sent} SLA-melding(en)` : ''}`)
+    } catch (err) {
+      results.teams = { ok: false, error: err.message }
+      await logJob('teams', 'fout', err.message)
     }
 
     try {
