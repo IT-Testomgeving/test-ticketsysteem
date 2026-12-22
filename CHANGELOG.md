@@ -3,6 +3,15 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.13.0 – 22 december 2026
+
+- Licenties & abonnementen per klant: product, leverancier, aantal, verloopdatum, automatisch verlengen
+- Domeinen per klant: registrar, DNS, verloopdatum van de registratie
+- SSL-certificaten: het systeem leest het certificaat van elke website zelf (bij toevoegen, met "SSL nu controleren" en dagelijks in de ochtendtaak) en toont verlopen/ongeldige certificaten en fouten
+- Pagina "Verloopt binnenkort": licenties, domeinen, SSL en garantie van apparaten die binnen 30 dagen (instelbaar) verlopen of al verlopen zijn; melding op het dashboard
+- Back-up bevat ook contracten, strippenkaarten, licenties en domeinen
+- supabase/18-verloopdata.sql (nog uitvoeren in Supabase)
+
 ## 1.12.0 – 22 december 2026
 
 - Maandoverzicht per klant als PDF met het ICTmyday-logo, te maken op de klantpagina en op de pagina Uren

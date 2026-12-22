@@ -6,7 +6,8 @@ import { todayNL } from './recurring.js'
 export const BACKUP_TABLES = [
   'profiles', 'clients', 'client_contacts', 'categories', 'days_off',
   'tickets', 'ticket_comments', 'ticket_events', 'ticket_attachments', 'ticket_links',
-  'assets', 'ticket_assets', 'time_entries', 'kb_articles', 'recurring_tasks', 'notifications'
+  'assets', 'ticket_assets', 'time_entries', 'kb_articles', 'recurring_tasks', 'notifications',
+  'client_contracts', 'hour_bundles', 'client_licenses', 'client_domains'
 ]
 
 const PAGE = 1000

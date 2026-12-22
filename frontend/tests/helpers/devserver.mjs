@@ -14,6 +14,26 @@ const ORIGIN = `http://127.0.0.1:${PORT}`
 const sb = createMockSupabase()
 globalThis.__sb = sb
 mock.module('@supabase/supabase-js', { namedExports: { createClient: () => sb.client } })
+
+// Nagebootste SSL-controle (geen echte verbindingen in tests):
+// onbekend.nl = bestaat niet, verlopen.nl = verlopen certificaat, de rest = nog 45 dagen geldig.
+import { EventEmitter } from 'node:events'
+function fakeTlsConnect(opts, onSecure) {
+  const s = new EventEmitter()
+  const host = opts.servername
+  const expired = host === 'verlopen.nl'
+  const validTo = new Date(Date.now() + (expired ? -5 : 45) * 86400000).toUTCString()
+  Object.assign(s, {
+    end() {}, destroy() {},
+    getPeerCertificate: () => ({ valid_to: validTo, issuer: { O: 'Test CA' } }),
+    authorized: !expired, authorizationError: expired ? 'CERT_HAS_EXPIRED' : null
+  })
+  setImmediate(() => host === 'onbekend.nl'
+    ? s.emit('error', Object.assign(new Error('getaddrinfo ENOTFOUND'), { code: 'ENOTFOUND' }))
+    : onSecure())
+  return s
+}
+mock.module('node:tls', { defaultExport: { connect: fakeTlsConnect }, namedExports: { connect: fakeTlsConnect } })
 process.env.SUPABASE_URL = ORIGIN
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'service'
 process.env.SUPABASE_ANON_KEY = 'anon'

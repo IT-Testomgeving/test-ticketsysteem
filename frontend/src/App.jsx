@@ -10,6 +10,7 @@ import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
 import BulkBar from './BulkBar.jsx'
 import StatsPage from './StatsPage.jsx'
+import ExpiringPage from './ExpiringPage.jsx'
 import ClientsPage from './ClientsPage.jsx'
 import TimePage from './TimePage.jsx'
 import AssetsPage from './AssetsPage.jsx'
@@ -34,6 +35,7 @@ const pageTitles = {
   klanten: 'Klanten',
   uren: 'Uren',
   inventaris: 'Inventaris',
+  verloopt: 'Verloopt binnenkort',
   kennisbank: 'Kennisbank',
   terugkerend: 'Terugkerende taken',
   mijnmeldingen: 'Mijn meldingen',
@@ -54,6 +56,8 @@ export default function App({ user = null, onSignOut }) {
   const [clients, setClients] = useState([])
   const [assets, setAssets] = useState([])
   const [assetClient, setAssetClient] = useState('')
+  const [openClient, setOpenClient] = useState(null)
+  const [expiring, setExpiring] = useState([])
   const [articles, setArticles] = useState([])
   const [openArticle, setOpenArticle] = useState(null)
   const [clientId, setClientId] = useState('')
@@ -113,6 +117,15 @@ export default function App({ user = null, onSignOut }) {
       setUsers(Array.isArray(data) ? data : [])
     } catch {
       setError('Kan collega\'s niet ophalen.')
+    }
+  }
+
+  async function loadExpiring() {
+    try {
+      const response = await apiFetch('/api/expiring?days=30')
+      if (response.ok) setExpiring((await response.json()).items || [])
+    } catch {
+      // Niet kritiek: het dashboard toont dan geen melding.
     }
   }
 
@@ -262,6 +275,7 @@ export default function App({ user = null, onSignOut }) {
     loadClients()
     loadAssets()
     loadArticles()
+    if (user) loadExpiring()
   }, [])
 
   // Automatisch verversen (instelbaar op de pagina Instellingen)
@@ -273,6 +287,7 @@ export default function App({ user = null, onSignOut }) {
         loadTickets()
         loadUsers()
         loadClients()
+        if (user) loadExpiring()
       }
     }, settings.refreshSeconds * 1000)
 
@@ -532,7 +547,7 @@ async function deleteTicket(id) {
   {[
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
-    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['inventaris', 'Inventaris'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
+    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['inventaris', 'Inventaris'], ['verloopt', 'Verloopt'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
     ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
     ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
@@ -655,6 +670,20 @@ async function deleteTicket(id) {
 
         )}
 
+        {page === 'dashboard' && user && expiring.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setPage('verloopt')}
+            className="w-full mb-6 text-left rounded-xl p-4 shadow bg-amber-50 text-amber-900 ring-1 ring-amber-300 cursor-pointer"
+          >
+            <b>{expiring.length} {expiring.length === 1 ? 'zaak verloopt' : 'zaken verlopen'} binnen 30 dagen of {expiring.length === 1 ? 'is' : 'zijn'} al verlopen</b>
+            <span className="block text-sm">
+              {expiring.slice(0, 3).map(i => `${i.label}${i.client_name ? ` (${i.client_name})` : ''}`).join(' · ')}
+              {expiring.length > 3 ? ` · en ${expiring.length - 3} meer` : ''} — bekijken
+            </span>
+          </button>
+        )}
+
         {error && (
           <p role="alert" className="bg-red-100 text-red-800 p-3 rounded mb-5">
             {error}
@@ -677,6 +706,8 @@ async function deleteTicket(id) {
 
         {page === 'klanten' && user && (
           <ClientsPage
+            key={openClient ? `open-${openClient.n}` : 'klanten'}
+            initialSelected={openClient?.id ?? null}
             assets={assets}
             onOpenAssets={id => { setAssetClient(String(id)); setPage('inventaris') }}
             clients={clients}
@@ -687,6 +718,10 @@ async function deleteTicket(id) {
             nameOf={nameOf}
             isAdmin={isAdmin}
           />
+        )}
+
+        {page === 'verloopt' && user && (
+          <ExpiringPage onOpenClient={id => { setOpenClient({ id, n: Date.now() }); setPage('klanten') }} />
         )}
 
         {page === 'inventaris' && user && (

@@ -21,6 +21,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Contracten per klant: type, looptijd, uurtarief, eigen reactie-/oplostijden en werktijden (ook 24/7)
 - Strippenkaart per klant: uren bijkopen, saldo van factureerbare uren (mag negatief)
 - Maandoverzicht per klant als PDF met logo: urenregels, bedragen en strippenkaart
+- Licenties/abonnementen en domeinen per klant; SSL-certificaten worden dagelijks gecontroleerd; pagina "Verloopt binnenkort" (ook garantie)
 - Terugkerende taken (werkdag/week/maand/jaar) via een dagelijkse Vercel Cron
 - Dagelijkse back-up (JSON) naar een aparte privé GitHub-repository, plus export-knop voor beheerders
 - Statistieken met grafieken
@@ -48,6 +49,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 16. `supabase/15-terugkerend.sql`
 17. `supabase/16-contracten.sql`
 18. `supabase/17-strippenkaart.sql`
+19. `supabase/18-verloopdata.sql`
 
 Stand op 22-12-2026: bestanden 1 t/m 16 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
 

@@ -5,6 +5,7 @@ import { CLOSED_STATUSES } from './sla.js'
 import ContractsSection from './ContractsSection.jsx'
 import BundlesSection, { BalanceBadge } from './BundlesSection.jsx'
 import MonthReportButton from './MonthReportButton.jsx'
+import { LicensesSection, DomainsSection } from './ExpirySections.jsx'
 import { activeContract } from './contracts.js'
 
 const EMPTY_CLIENT = { name: '', client_number: '', email: '', phone: '', address: '', notes: '' }
@@ -88,10 +89,10 @@ function ContactRow({ contact, onSave, onDelete }) {
   )
 }
 
-export default function ClientsPage({ clients, tickets, assets = [], onOpenAssets, onReload, onOpenTicket, onNewTicket, nameOf, isAdmin = false }) {
+export default function ClientsPage({ clients, tickets, assets = [], onOpenAssets, onReload, onOpenTicket, onNewTicket, nameOf, isAdmin = false, initialSelected = null }) {
   const [search, setSearch] = useState('')
   const [showArchived, setShowArchived] = useState(false)
-  const [selectedId, setSelectedId] = useState(null)
+  const [selectedId, setSelectedId] = useState(initialSelected)
   const [mode, setMode] = useState('view') // view | edit | new
   const [contact, setContact] = useState(EMPTY_CONTACT)
   const [message, setMessage] = useState(null)
@@ -309,6 +310,9 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
                 <button className="sm:col-span-4 bg-blue-600 text-white rounded-lg p-2 font-semibold cursor-pointer">Contactpersoon toevoegen</button>
               </form>
             </section>
+
+            <LicensesSection key={`lic-${selected.id}`} clientId={selected.id} />
+            <DomainsSection key={`dom-${selected.id}`} clientId={selected.id} />
 
             <section className="bg-white rounded-xl shadow p-5">
               <div className="flex items-center justify-between gap-3">
