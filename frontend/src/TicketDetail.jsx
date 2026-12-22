@@ -7,6 +7,7 @@ import { BalanceBadge } from './BundlesSection.jsx'
 import Attachments from './Attachments.jsx'
 import Satisfaction from './Satisfaction.jsx'
 import TimeEntries from './TimeEntries.jsx'
+import Checklist from './Checklist.jsx'
 import TicketLinks from './TicketLinks.jsx'
 import TicketAssets from './TicketAssets.jsx'
 import { suggestArticles } from './kbSearch.js'
@@ -56,6 +57,10 @@ function eventText(event, nameOf, clientName, contactName) {
       return <>markeerde dit ticket als dubbel van <b>#{to}</b></>
     case 'has_duplicate':
       return <>markeerde <b>#{to}</b> als dubbel van dit ticket</>
+    case 'checklist_done':
+      return <>vinkte af: <b>{to}</b></>
+    case 'checklist_undone':
+      return <>zette weer open: <b>{to}</b></>
     case 'recurring':
       return <>maakte dit ticket aan als terugkerende taak (<b>{to}</b>)</>
     case 'asset_added':
@@ -80,7 +85,7 @@ function initials(name) {
     .join('')
 }
 
-export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], onOpenArticle, onOpenTicket, onClose, onChanged, children }) {
+export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], templates = [], onOpenArticle, onOpenTicket, onClose, onChanged, children }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [text, setText] = useState('')
@@ -297,6 +302,10 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
             </section>
           )}
 
+          {data && ticket && user && (
+            <Checklist ticketId={ticketId} items={data.checklist || []} nameOf={nameOf} onChanged={() => { load(); onChanged?.() }} />
+          )}
+
           {data && ticket && (
             <TicketAssets ticket={ticket} linked={data.assets || []} assets={assets} onChanged={() => { load(); onChanged?.() }} />
           )}
@@ -407,6 +416,21 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                     </button>
                   ))}
                 </div>
+
+                {templates.some(t => t.type === 'notitie') && (
+                  <select
+                    aria-label="Vaste tekst invoegen"
+                    className="border rounded-lg p-2 text-sm"
+                    value=""
+                    onChange={e => {
+                      const t = templates.find(x => String(x.id) === e.target.value)
+                      if (t) setText(prev => (prev.trim() ? `${prev.trimEnd()}\n${t.body}` : t.body))
+                    }}
+                  >
+                    <option value="">Vaste tekst invoegen...</option>
+                    {templates.filter(t => t.type === 'notitie').map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                  </select>
+                )}
 
                 <label className="block">
                   <span className="sr-only">Reageren</span>

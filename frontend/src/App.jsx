@@ -58,6 +58,9 @@ export default function App({ user = null, onSignOut }) {
   const [assetClient, setAssetClient] = useState('')
   const [openClient, setOpenClient] = useState(null)
   const [expiring, setExpiring] = useState([])
+  const [templates, setTemplates] = useState([])
+  const [templateId, setTemplateId] = useState('')
+  const [checklistDraft, setChecklistDraft] = useState([])
   const [articles, setArticles] = useState([])
   const [openArticle, setOpenArticle] = useState(null)
   const [clientId, setClientId] = useState('')
@@ -123,7 +126,8 @@ export default function App({ user = null, onSignOut }) {
   async function loadExpiring() {
     try {
       const response = await apiFetch('/api/expiring?days=30')
-      if (response.ok) setExpiring((await response.json()).items || [])
+      const data = response.ok ? await response.json() : null
+      setExpiring(Array.isArray(data?.items) ? data.items : [])
     } catch {
       // Niet kritiek: het dashboard toont dan geen melding.
     }
@@ -152,6 +156,28 @@ export default function App({ user = null, onSignOut }) {
       // Inventaris nog niet beschikbaar (SQL niet uitgevoerd): de rest werkt gewoon door.
       setAssets([])
     }
+  }
+
+  async function loadTemplates() {
+    if (!user) return
+    try {
+      const response = await apiFetch('/api/templates')
+      const data = response.ok ? await response.json() : []
+      setTemplates(Array.isArray(data) ? data : [])
+    } catch {
+      setTemplates([])
+    }
+  }
+
+  function applyTemplate(id) {
+    setTemplateId(id)
+    const t = templates.find(x => String(x.id) === id)
+    if (!t) { setChecklistDraft([]); return }
+    setTitle(t.title || '')
+    setDescription(t.body || '')
+    if (t.priority) setPriority(t.priority)
+    setCategory(t.category || '')
+    setChecklistDraft(t.checklist || [])
   }
 
   async function loadArticles() {
@@ -275,6 +301,7 @@ export default function App({ user = null, onSignOut }) {
     loadClients()
     loadAssets()
     loadArticles()
+    loadTemplates()
     if (user) loadExpiring()
   }, [])
 
@@ -319,7 +346,7 @@ export default function App({ user = null, onSignOut }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(user
-          ? { title, description, priority, category: category || null, client_id: clientId ? Number(clientId) : null, contact_id: contactId ? Number(contactId) : null }
+          ? { title, description, priority, category: category || null, client_id: clientId ? Number(clientId) : null, contact_id: contactId ? Number(contactId) : null, checklist: checklistDraft }
           : { title, description, priority })
       })
 
@@ -331,6 +358,8 @@ export default function App({ user = null, onSignOut }) {
       setCategory('')
       setClientId('')
       setContactId('')
+      setTemplateId('')
+      setChecklistDraft([])
       await loadTickets()
     } catch {
       setError('Ticket aanmaken mislukt.')
@@ -701,6 +730,8 @@ async function deleteTicket(id) {
             user={user}
             categories={categories}
             onReloadCategories={loadCategories}
+            templates={templates}
+            onReloadTemplates={loadTemplates}
           />
         )}
 
@@ -757,6 +788,12 @@ async function deleteTicket(id) {
             <h3 className="text-xl font-bold mb-5">Nieuw ticket</h3>
 
             <form onSubmit={createTicket} className="space-y-4">
+              {user && templates.some(t => t.type === 'ticket') && (
+                <select className="w-full border rounded-lg p-3 bg-slate-50" aria-label="Sjabloon" value={templateId} onChange={e => applyTemplate(e.target.value)}>
+                  <option value="">Sjabloon gebruiken (optioneel)...</option>
+                  {templates.filter(t => t.type === 'ticket').map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </select>
+              )}
               <input
                 className="w-full border rounded-lg p-3"
                 placeholder="Titel"
@@ -813,6 +850,16 @@ async function deleteTicket(id) {
                     <option key={c.id} value={c.id}>{c.name}{c.role ? ` – ${c.role}` : ''}</option>
                   ))}
                 </select>
+              )}
+
+              {user && checklistDraft.length > 0 && (
+                <div className="border rounded-lg p-3 text-sm bg-slate-50">
+                  <div className="flex justify-between gap-2">
+                    <b>Checklist ({checklistDraft.length} stappen)</b>
+                    <button type="button" onClick={() => setChecklistDraft([])} className="text-slate-500 underline cursor-pointer">Weghalen</button>
+                  </div>
+                  <ul className="list-disc ml-5 mt-1 text-slate-700">{checklistDraft.map((s, i) => <li key={i}>{s}</li>)}</ul>
+                </div>
               )}
 
               {user && categories.length > 0 && (
@@ -953,6 +1000,7 @@ async function deleteTicket(id) {
                           <> · Laatst gewijzigd {formatDate(ticket.updated_at)} door {nameOf(ticket.updated_by)}</>
                         )}
                         {ticket.time_minutes > 0 && <> · <span title="Bestede tijd">⏱ {formatMinutes(ticket.time_minutes)}</span></>}
+                        {ticket.checklist?.total > 0 && <> · <span title="Checklist">☑ {ticket.checklist.done}/{ticket.checklist.total}</span></>}
                         {ticket.duplicate_of && (
                           <> · <button type="button" onClick={() => setOpenTicketId(ticket.duplicate_of)} className="text-blue-700 hover:underline cursor-pointer">
                             dubbel van #{ticket.duplicate_of}
@@ -1069,6 +1117,7 @@ async function deleteTicket(id) {
       {openTicketId && user && (
         <TicketDetail
           articles={articles}
+          templates={templates}
           onOpenArticle={id => { setOpenTicketId(null); setOpenArticle(id); setPage('kennisbank') }}
           assets={assets}
           clients={clients}

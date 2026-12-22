@@ -7,6 +7,7 @@ import { notifyTicket } from '../../_lib/notify.js'
 import { checkTicketClient } from '../../_lib/clients.js'
 import { minutesPerTicket } from '../../_lib/time.js'
 import { duplicateOfMap } from '../../_lib/links.js'
+import { parseChecklist, addChecklistItems, checklistProgress } from '../../_lib/templates.js'
 
 // GET  /api/tickets  -> alle tickets ophalen
 // POST /api/tickets  -> ticket aanmaken
@@ -26,11 +27,12 @@ export default async function handler(req, res) {
         .order('id', { ascending: false })
 
       if (error) return dbError(res, error)
-      const [minutes, duplicates] = await Promise.all([minutesPerTicket(), duplicateOfMap()])
+      const [minutes, duplicates, checklists] = await Promise.all([minutesPerTicket(), duplicateOfMap(), checklistProgress()])
       return res.status(200).json(data.map(t => ({
         ...t,
         time_minutes: minutes.get(t.id) || 0,
-        duplicate_of: duplicates.get(t.id) ?? null
+        duplicate_of: duplicates.get(t.id) ?? null,
+        checklist: checklists.get(t.id) || null
       })))
     }
 
@@ -50,6 +52,8 @@ export default async function handler(req, res) {
     if (typeof title !== 'string' || !title.trim() || title.length > 200) {
       return res.status(400).json({ error: 'Titel is verplicht' })
     }
+    const checklist = parseChecklist(body.checklist)
+    if (checklist.error) return res.status(400).json({ error: checklist.error })
 
     const now = new Date().toISOString()
     const finalPriority = PRIORITIES.includes(priority) ? priority : 'Normaal'
@@ -75,6 +79,13 @@ export default async function handler(req, res) {
       .single()
 
     if (error) return dbError(res, error)
+
+    // Checklist uit een sjabloon; mislukt dit (bijv. SQL 19 nog niet uitgevoerd), dan bestaat het ticket wel.
+    try {
+      await addChecklistItems(data.id, checklist.value)
+    } catch (err) {
+      console.error('Checklist opslaan mislukt:', err.message)
+    }
 
     await Promise.all([
       logEvents(data.id, user.id, [{ type: 'created', old_value: null, new_value: null }]),

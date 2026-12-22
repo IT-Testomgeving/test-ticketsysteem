@@ -8,6 +8,7 @@ import {
 import CategoriesAdmin from './CategoriesAdmin.jsx'
 import SlaSettings from './SlaSettings.jsx'
 import JobsPanel from './JobsPanel.jsx'
+import TemplatesSettings from './TemplatesSettings.jsx'
 import { NotificationPrefs, NotificationLog } from './NotificationSettings.jsx'
 import { SORTS } from './ticketFilters.js'
 
@@ -20,7 +21,9 @@ export default function SettingsPage({
   saveFailed,
   user,
   categories = [],
-  onReloadCategories
+  onReloadCategories,
+  templates = [],
+  onReloadTemplates
 }) {
   const [health, setHealth] = useState({ state: 'bezig', checkedAt: null })
 
@@ -248,6 +251,12 @@ export default function SettingsPage({
       )}
 
       {user && <SlaSettings user={user} />}
+
+      {user && (
+        <div className="lg:col-span-3">
+          <TemplatesSettings templates={templates} categories={categories} onReload={onReloadTemplates} />
+        </div>
+      )}
 
       {user?.role === 'beheerder' && (
         <div className="lg:col-span-2">
