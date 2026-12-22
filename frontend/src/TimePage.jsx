@@ -69,10 +69,6 @@ export default function TimePage({ clients, users, nameOf, clientName, onOpenTic
 
   return (
     <div className="space-y-6">
-      <section className="bg-white rounded-xl shadow p-4" aria-label="Maandoverzicht">
-        <h3 className="font-bold mb-2">Maandoverzicht per klant (PDF)</h3>
-        <MonthReportButton clients={clients} />
-      </section>
       <div className="flex flex-wrap items-end gap-3 bg-white rounded-xl shadow p-4">
         <label className="flex flex-col text-xs text-slate-500 gap-1">
           Periode
@@ -197,6 +193,10 @@ export default function TimePage({ clients, users, nameOf, clientName, onOpenTic
         </section>
       </div>
       {users.length === 0 && null}
+      <div role="region" className="bg-white rounded-xl shadow p-4" aria-label="Maandoverzicht">
+        <h3 className="font-bold mb-2">Maandoverzicht per klant (PDF)</h3>
+        <MonthReportButton clients={clients} />
+      </div>
     </div>
   )
 }

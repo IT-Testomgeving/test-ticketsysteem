@@ -5,11 +5,10 @@ Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en v
 
 ## 1.12.0 – 22 december 2026
 
-- Strippenkaart per klant: beheerders kopen uren bij (aantal, datum, prijs, notitie) en kunnen een bundel verwijderen
-- Saldo = gekochte uren min factureerbare uren op tickets van de klant vanaf de eerste bundel; mag negatief worden (tekort)
-- Saldo zichtbaar in de klantenlijst, op de klantpagina en in het ticket; ververst na het boeken van tijd
-- Klantenlijst ververst nu ook automatisch
-- supabase/17-strippenkaart.sql (nog uitvoeren in Supabase)
+- Maandoverzicht per klant als PDF met het ICTmyday-logo, te maken op de klantpagina en op de pagina Uren
+- Per urenregel: datum, ticket, collega, omschrijving, tijd en bedrag (tarief van het contract dat op die dag gold); niet-factureerbare uren grijs
+- Totalen (geboekt, factureerbaar, niet factureerbaar, bedrag excl. btw) en strippenkaart (begin- en eindsaldo, bijgekocht, verbruikt)
+- Geen nieuwe SQL nodig
 
 ## 1.11.0 – 22 december 2026
 
