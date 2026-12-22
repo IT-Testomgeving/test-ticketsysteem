@@ -3,6 +3,14 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.14.0 – 22 december 2026
+
+- Ticketsjablonen (Instellingen → Sjablonen): titel, omschrijving, prioriteit, categorie en een checklist; kies een sjabloon bij "Nieuw ticket"
+- Vaste teksten: met één klik in een notitie of klantcontact zetten
+- Checklist in elk ticket: stappen toevoegen, afvinken (direct zichtbaar), verwijderen; voortgang op de ticketkaart (☑ 2/5); afvinken staat in de tijdlijn
+- Back-up bevat ook sjablonen en checklists
+- supabase/19-sjablonen-checklists.sql (nog uitvoeren in Supabase)
+
 ## 1.13.0 – 22 december 2026
 
 - Licenties & abonnementen per klant: product, leverancier, aantal, verloopdatum, automatisch verlengen

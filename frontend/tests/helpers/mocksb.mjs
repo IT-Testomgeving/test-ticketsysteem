@@ -75,6 +75,7 @@ export function createMockSupabase() {
             if (table === 'tickets') Object.assign(defaults, { client_id: null, contact_id: null, sla_paused_at: null, sla_paused_minutes: 0, contract_id: null, response_due_at: null, first_response_at: null })
             if (table === 'client_domains') Object.assign(defaults, { ssl_check: true, ssl_expires_at: null, ssl_issuer: null, ssl_error: null, ssl_checked_at: null, expires_on: null })
             if (table === 'client_licenses') Object.assign(defaults, { auto_renew: false, expires_on: null, quantity: null })
+            if (table === 'ticket_checklist_items') Object.assign(defaults, { done: false, done_by: null, done_at: null, position: 0 })
             if (table === 'days_off') Object.assign(defaults, { label: 'Vrije dag' })
             if (table === 'time_entries') Object.assign(defaults, { billable: true, description: null })
             if (table === 'recurring_tasks') Object.assign(defaults, { active: true, last_run: null, description: '', priority: 'Normaal', client_id: null, assigned_to: null, category: null })

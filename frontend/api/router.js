@@ -50,6 +50,10 @@ import clientDomains from './_routes/clients/[id]/domains.js'
 import domain from './_routes/domains/[id]/index.js'
 import domainCheck from './_routes/domains/[id]/check.js'
 import expiring from './_routes/expiring.js'
+import templates from './_routes/templates/index.js'
+import template from './_routes/templates/[id].js'
+import ticketChecklist from './_routes/tickets/[id]/checklist.js'
+import checklistItem from './_routes/checklist/[id].js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -102,7 +106,11 @@ export const ROUTES = [
   ['clients/:id/domains', clientDomains],
   ['domains/:id', domain],
   ['domains/:id/check', domainCheck],
-  ['expiring', expiring]
+  ['expiring', expiring],
+  ['templates', templates],
+  ['templates/:id', template],
+  ['tickets/:id/checklist', ticketChecklist],
+  ['checklist/:id', checklistItem]
 ].map(([pattern, handler]) => [pattern.split('/'), handler])
 
 export function match(path) {

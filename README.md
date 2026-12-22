@@ -22,6 +22,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Strippenkaart per klant: uren bijkopen, saldo van factureerbare uren (mag negatief)
 - Maandoverzicht per klant als PDF met logo: urenregels, bedragen en strippenkaart
 - Licenties/abonnementen en domeinen per klant; SSL-certificaten worden dagelijks gecontroleerd; pagina "Verloopt binnenkort" (ook garantie)
+- Sjablonen voor tickets (met checklist) en vaste teksten voor notities; checklists in tickets
 - Terugkerende taken (werkdag/week/maand/jaar) via een dagelijkse Vercel Cron
 - Dagelijkse back-up (JSON) naar een aparte privé GitHub-repository, plus export-knop voor beheerders
 - Statistieken met grafieken
@@ -50,6 +51,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 17. `supabase/16-contracten.sql`
 18. `supabase/17-strippenkaart.sql`
 19. `supabase/18-verloopdata.sql`
+20. `supabase/19-sjablonen-checklists.sql`
 
 Stand op 22-12-2026: bestanden 1 t/m 16 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
 
