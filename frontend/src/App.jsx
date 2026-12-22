@@ -272,6 +272,7 @@ export default function App({ user = null, onSignOut }) {
       if (document.visibilityState === 'visible') {
         loadTickets()
         loadUsers()
+        loadClients()
       }
     }, settings.refreshSeconds * 1000)
 
@@ -1043,7 +1044,7 @@ async function deleteTicket(id) {
           user={user}
           users={users}
           onClose={() => setOpenTicketId(null)}
-          onChanged={loadTickets}
+          onChanged={() => { loadTickets(); loadClients() }}
         />
       )}
 

@@ -3,6 +3,7 @@ import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
 import { slaBadge } from './sla.js'
 import { describeHours } from './contracts.js'
+import { BalanceBadge } from './BundlesSection.jsx'
 import Attachments from './Attachments.jsx'
 import Satisfaction from './Satisfaction.jsx'
 import TimeEntries from './TimeEntries.jsx'
@@ -203,6 +204,9 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                 <div className="col-span-2 rounded-lg bg-slate-50 p-3">
                   <dt className="text-slate-500">Klant</dt>
                   <dd className="font-semibold text-base">{ticket.client_id ? (clientName(ticket.client_id) || 'Onbekende klant') : 'Geen klant'}</dd>
+                  {clients.find(c => c.id === ticket.client_id)?.bundle && (
+                    <dd className="mt-1"><BalanceBadge bundle={clients.find(c => c.id === ticket.client_id).bundle} /></dd>
+                  )}
                   {ticket.contract_id && (() => {
                     const contract = clients.find(c => c.id === ticket.client_id)?.contracts?.find(c => c.id === ticket.contract_id)
                     return contract && (

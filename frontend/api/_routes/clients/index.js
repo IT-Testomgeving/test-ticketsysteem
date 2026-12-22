@@ -2,6 +2,7 @@ import { getSupabase, readBody, methodNotAllowed, dbError } from '../../_lib/sup
 import { requireUser } from '../../_lib/auth.js'
 import { parseClient } from '../../_lib/clients.js'
 import { fetchContracts } from '../../_lib/contracts.js'
+import { bundleSummaries } from '../../_lib/bundles.js'
 
 // GET  /api/clients -> alle klanten met hun contactpersonen
 // POST /api/clients -> klant toevoegen
@@ -26,7 +27,7 @@ export default async function handler(req, res) {
         if (!byClient.has(c.client_id)) byClient.set(c.client_id, [])
         byClient.get(c.client_id).push(c)
       }
-      const { contracts } = await fetchContracts()
+      const [{ contracts }, bundles] = await Promise.all([fetchContracts(), bundleSummaries()])
       const contractsByClient = new Map()
       for (const c of contracts) {
         if (!contractsByClient.has(c.client_id)) contractsByClient.set(c.client_id, [])
@@ -35,7 +36,8 @@ export default async function handler(req, res) {
       return res.status(200).json(clients.data.map(c => ({
         ...c,
         contacts: byClient.get(c.id) || [],
-        contracts: (contractsByClient.get(c.id) || []).sort((a, b) => (a.start_date < b.start_date ? 1 : -1))
+        contracts: (contractsByClient.get(c.id) || []).sort((a, b) => (a.start_date < b.start_date ? 1 : -1)),
+        bundle: bundles.get(c.id) || null
       })))
     }
 
@@ -53,7 +55,7 @@ export default async function handler(req, res) {
 
     const { data, error } = await supabase.from('clients').insert(parsed.value).select('*').single()
     if (error) return dbError(res, error)
-    return res.status(201).json({ ...data, contacts: [], contracts: [] })
+    return res.status(201).json({ ...data, contacts: [], contracts: [], bundle: null })
   } catch (err) {
     return dbError(res, err)
   }
