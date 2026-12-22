@@ -3,6 +3,15 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.16.0 – 22 december 2026
+
+- Nieuwe pagina Agenda: weekweergave van klantbezoeken (mijn agenda, een collega of iedereen), bezoek plannen, verplaatsen en verwijderen
+- Bezoek hoort bij een ticket; locatie wordt ingevuld met het adres van de klant; waarschuwing als de collega dan al een bezoek heeft
+- In elk ticket: blok "Bezoeken"; plannen, verplaatsen en verwijderen staan in de tijdlijn
+- Persoonlijke iCal-link voor Outlook (Abonneren vanaf internet); alleen een hash van de link wordt bewaard, nieuwe link maken of uitzetten kan altijd
+- Zijbalk scrollt nu als er meer menu-items zijn dan op het scherm passen
+- supabase/20-agenda.sql (nog uitvoeren in Supabase)
+
 ## 1.15.0 – 22 december 2026
 
 - Overal zoeken met Ctrl+K, / of de knop "Zoeken" in de kop: tickets (ook op #nummer), klanten (ook op contactpersoon en telefoon), apparaten (merk, asset tag, serienummer), kennisbank en pagina's; pijltjes + Enter

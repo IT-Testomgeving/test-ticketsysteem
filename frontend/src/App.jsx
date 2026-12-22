@@ -11,6 +11,7 @@ import TicketToolbar from './TicketToolbar.jsx'
 import BulkBar from './BulkBar.jsx'
 import StatsPage from './StatsPage.jsx'
 import ExpiringPage from './ExpiringPage.jsx'
+import AgendaPage from './AgendaPage.jsx'
 import CommandPalette, { ShortcutHelp } from './CommandPalette.jsx'
 import { isTyping } from './search.js'
 import ClientsPage from './ClientsPage.jsx'
@@ -35,6 +36,7 @@ const pageTitles = {
   nieuw: 'Nieuw ticket',
   mijn: 'Mijn tickets',
   klanten: 'Klanten',
+  agenda: 'Agenda',
   uren: 'Uren',
   inventaris: 'Inventaris',
   verloopt: 'Verloopt binnenkort',
@@ -456,7 +458,7 @@ async function deleteTicket(id) {
   const navItems = [
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
-    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['inventaris', 'Inventaris'], ['verloopt', 'Verloopt'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
+    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['agenda', 'Agenda'], ['inventaris', 'Inventaris'], ['verloopt', 'Verloopt'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
     ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
     ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
@@ -637,7 +639,7 @@ async function deleteTicket(id) {
       {/* ICTmyday zijmenu */}
       <aside className="bg-[#101D35] text-white
                         md:fixed md:inset-y-0 md:left-0
-                        md:w-60 p-5 z-20">
+                        md:w-60 p-5 z-20 md:flex md:flex-col md:overflow-y-auto">
 
         <div className="mb-8">
           <div className="bg-white rounded-xl p-3">
@@ -659,7 +661,7 @@ async function deleteTicket(id) {
       key={id}
       type="button"
       onClick={() => setPage(id)}
-      className={`flex items-center justify-between gap-2 text-left rounded-lg px-4 py-3 font-medium ${
+      className={`flex items-center justify-between gap-2 text-left rounded-lg px-4 py-2.5 font-medium ${
         page === id
           ? 'bg-[#D4DF00] text-[#101D35]'
           : 'text-white hover:bg-slate-700'
@@ -675,7 +677,7 @@ async function deleteTicket(id) {
 </nav>
  
 
-        <div className="hidden md:block absolute bottom-6
+        <div className="hidden md:block mt-auto pt-6
                         text-xs text-slate-400">
           ICTmyday Tickets | Testomgeving
         </div>
@@ -831,6 +833,10 @@ async function deleteTicket(id) {
             nameOf={nameOf}
             isAdmin={isAdmin}
           />
+        )}
+
+        {page === 'agenda' && user && (
+          <AgendaPage user={user} users={users} tickets={tickets} clients={clients} onOpenTicket={setOpenTicketId} onChanged={loadTickets} />
         )}
 
         {page === 'verloopt' && user && (

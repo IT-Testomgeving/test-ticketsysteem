@@ -54,6 +54,10 @@ import templates from './_routes/templates/index.js'
 import template from './_routes/templates/[id].js'
 import ticketChecklist from './_routes/tickets/[id]/checklist.js'
 import checklistItem from './_routes/checklist/[id].js'
+import visits from './_routes/visits/index.js'
+import visit from './_routes/visits/[id].js'
+import calendarToken from './_routes/calendar/token.js'
+import calendarFeed from './_routes/calendar/[token].js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -110,7 +114,11 @@ export const ROUTES = [
   ['templates', templates],
   ['templates/:id', template],
   ['tickets/:id/checklist', ticketChecklist],
-  ['checklist/:id', checklistItem]
+  ['checklist/:id', checklistItem],
+  ['visits', visits],
+  ['visits/:id', visit],
+  ['calendar/token', calendarToken],
+  ['calendar/:token', calendarFeed]
 ].map(([pattern, handler]) => [pattern.split('/'), handler])
 
 export function match(path) {
