@@ -44,6 +44,8 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 15. `supabase/14-kennisbank.sql`
 16. `supabase/15-terugkerend.sql`
 
+Stand op 22-12-2026: bestanden 1 t/m 16 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
+
 ### Omgevingsvariabelen in Vercel
 
 De Supabase-koppeling zet `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL`, de sleutels en
@@ -59,3 +61,41 @@ De Supabase-koppeling zet `SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_URL`, de sleutels
 | `CRON_SECRET` | lange willekeurige waarde; nodig voor de dagelijkse taak (terugkerende taken, back-up) |
 | `BACKUP_GITHUB_REPO` | privé-repository voor de dagelijkse back-up, bijv. `IT-Testomgeving/ticketsysteem-backups` |
 | `BACKUP_GITHUB_TOKEN` | fine-grained token met alleen *Contents: read and write* op die repository |
+
+Na het wijzigen van variabelen: in Vercel één keer **Redeploy**, anders worden ze niet gebruikt.
+
+### Dagelijkse taak en back-up instellen
+
+De dagelijkse taak (Vercel Cron, `/api/cron/daily`, elke dag om 4:00 UTC) maakt de
+terugkerende tickets aan en schrijft daarna een back-up.
+
+1. De back-uprepository is `IT-Testomgeving/ticketsysteem-backups` (privé). Het
+   ticketsysteem weigert te schrijven als die repository openbaar is.
+2. Maak op GitHub een token: *Settings → Developer settings → Fine-grained tokens →
+   Generate new token*.
+   - Resource owner: **IT-Testomgeving**
+   - Repository access: *Only select repositories* → **ticketsysteem-backups**
+   - Permissions: **Contents: Read and write**, verder niets
+   - Moet de organisatie het token goedkeuren, dan gebeurt dat bij de instellingen van
+     IT-Testomgeving onder *Personal access tokens*.
+3. Zet in Vercel (project `test-ticketsysteem-frontend`, Production) `CRON_SECRET`,
+   `BACKUP_GITHUB_REPO` en `BACKUP_GITHUB_TOKEN`, en doe een **Redeploy**.
+4. Test: log in als beheerder, ga naar *Instellingen → Dagelijkse taak* en klik op
+   **Nu uitvoeren**. Er verschijnt een bestand
+   `backups/JJJJ/MM/ticketsysteem-JJJJ-MM-DD.json` in de back-uprepository, en het
+   logboek toont "backup: ok".
+
+Een back-up bevat alle tabellen als JSON. De bijlagebestanden zelf staan in Supabase Storage
+en zitten er niet in (alleen hun naam, grootte en ticket). Beheerders kunnen onder
+Instellingen ook direct een volledige export downloaden.
+
+Verloopt het token, dan staat er in het logboek "backup: fout". Maak dan een nieuw token
+en vervang `BACKUP_GITHUB_TOKEN` in Vercel.
+
+### Vercel-projecten
+
+Alleen `test-ticketsysteem-frontend` is aan deze repository gekoppeld. De projecten
+`test-ticketsysteem-q6w5`, `test-ticketsysteem-backend` en `test-ticketsysteem-backend-4wll`
+zijn op 22-12-2026 losgekoppeld (ze bestaan nog), zodat een push maar één deploy kost.
+Branches die beginnen met `feature-`, `fix-`, `release-` of `automatische-` krijgen geen
+preview-deploy (zie `frontend/vercel.json`).
