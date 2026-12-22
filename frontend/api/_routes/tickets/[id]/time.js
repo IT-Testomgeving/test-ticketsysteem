@@ -3,6 +3,9 @@ import { requireUser } from '../../../_lib/auth.js'
 import { getTicket } from '../../../_lib/events.js'
 import { parseEntry } from '../../../_lib/time.js'
 import { notifyChange } from '../../../_lib/realtime.js'
+import { teamsConfigured, teamsBundleEmpty } from '../../../_lib/teams.js'
+import { bundleSummaries } from '../../../_lib/bundles.js'
+import { siteUrl } from '../../../_lib/users.js'
 
 // POST /api/tickets/:id/time { work_date, minutes, description?, billable? }
 export default async function handler(req, res) {
@@ -29,6 +32,14 @@ export default async function handler(req, res) {
 
     if (error) return dbError(res, error)
     await notifyChange(id, 'time')
+
+    // Strippenkaart gaat hierdoor onder nul? Dan een Teams-bericht.
+    if (teamsConfigured() && data.billable && ticket.client_id) {
+      const summary = (await bundleSummaries(ticket.client_id)).get(ticket.client_id)
+      if (summary && String(data.work_date).slice(0, 10) >= summary.since && summary.balance < 0 && summary.balance + data.minutes >= 0) {
+        await teamsBundleEmpty({ clientId: ticket.client_id, balance: summary.balance, site: siteUrl(req) })
+      }
+    }
     return res.status(201).json(data)
   } catch (err) {
     return dbError(res, err)

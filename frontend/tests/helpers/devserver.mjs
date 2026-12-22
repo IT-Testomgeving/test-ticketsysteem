@@ -34,6 +34,18 @@ function fakeTlsConnect(opts, onSecure) {
   return s
 }
 mock.module('node:tls', { defaultExport: { connect: fakeTlsConnect }, namedExports: { connect: fakeTlsConnect } })
+
+// Nagebootste Teams-webhook: berichten komen in /__log onder "teams".
+process.env.TEAMS_WEBHOOK_URL = 'https://teams.test/webhook'
+sb.log.teams = []
+const realFetch = globalThis.fetch
+globalThis.fetch = async (url, opts) => {
+  if (String(url).startsWith('https://teams.test/')) {
+    sb.log.teams.push(JSON.parse(opts.body))
+    return new Response('', { status: 202 })
+  }
+  return realFetch(url, opts)
+}
 process.env.SUPABASE_URL = ORIGIN
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'service'
 process.env.SUPABASE_ANON_KEY = 'anon'

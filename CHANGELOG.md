@@ -3,6 +3,17 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.17.0 – 22 december 2026
+
+- Microsoft Teams via een Workflows-webhook (TEAMS_WEBHOOK_URL, zelf instellen in Vercel)
+- Bericht bij een nieuw kritiek ticket of als de prioriteit naar Kritiek gaat
+- SLA-berichten: binnen een uur verlopen en verlopen, één keer per deadline; gecontroleerd als het systeem open staat (hooguit eens per 5 minuten) en in de ochtendtaak
+- Bericht als een strippenkaart onder nul gaat
+- Elke werkdag een ochtendsamenvatting: open, te laat, deadline vandaag, niet toegewezen, per collega (incl. bezoeken van vandaag) en wat binnenkort verloopt (op 30/14/7/3/1/0 dagen)
+- Instellingen → Microsoft Teams (beheerders): status, testbericht, samenvatting nu sturen
+- Een mislukt Teams-bericht laat de actie zelf nooit mislukken; fouten staan in het logboek
+- supabase/21-teams.sql (nog uitvoeren in Supabase)
+
 ## 1.16.0 – 22 december 2026
 
 - Nieuwe pagina Agenda: weekweergave van klantbezoeken (mijn agenda, een collega of iedereen), bezoek plannen, verplaatsen en verwijderen
