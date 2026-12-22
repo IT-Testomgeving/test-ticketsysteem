@@ -8,6 +8,7 @@ import Attachments from './Attachments.jsx'
 import Satisfaction from './Satisfaction.jsx'
 import TimeEntries from './TimeEntries.jsx'
 import Checklist from './Checklist.jsx'
+import TicketVisits from './TicketVisits.jsx'
 import TicketLinks from './TicketLinks.jsx'
 import TicketAssets from './TicketAssets.jsx'
 import { suggestArticles } from './kbSearch.js'
@@ -57,6 +58,12 @@ function eventText(event, nameOf, clientName, contactName) {
       return <>markeerde dit ticket als dubbel van <b>#{to}</b></>
     case 'has_duplicate':
       return <>markeerde <b>#{to}</b> als dubbel van dit ticket</>
+    case 'visit_planned':
+      return <>plande een bezoek op <b>{formatDate(to)}</b></>
+    case 'visit_moved':
+      return <>verplaatste het bezoek naar <b>{formatDate(to)}</b></>
+    case 'visit_cancelled':
+      return <>verwijderde het bezoek van <b>{formatDate(from)}</b></>
     case 'checklist_done':
       return <>vinkte af: <b>{to}</b></>
     case 'checklist_undone':
@@ -300,6 +307,10 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                 ))}
               </ul>
             </section>
+          )}
+
+          {data && ticket && user && (
+            <TicketVisits ticket={ticket} tickets={tickets} users={users} clients={clients} user={user} nameOf={nameOf} onChanged={() => { load(); onChanged?.() }} />
           )}
 
           {data && ticket && user && (

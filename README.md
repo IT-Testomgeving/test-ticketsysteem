@@ -24,6 +24,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Licenties/abonnementen en domeinen per klant; SSL-certificaten worden dagelijks gecontroleerd; pagina "Verloopt binnenkort" (ook garantie)
 - Sjablonen voor tickets (met checklist) en vaste teksten voor notities; checklists in tickets
 - Overal zoeken met Ctrl+K (tickets, klanten, contactpersonen, apparaten, kennisbank, pagina's) en sneltoetsen (? voor de lijst)
+- Agenda: klantbezoeken plannen bij tickets (weekweergave per collega) en een persoonlijke iCal-link voor Outlook
 - Terugkerende taken (werkdag/week/maand/jaar) via een dagelijkse Vercel Cron
 - Dagelijkse back-up (JSON) naar een aparte privé GitHub-repository, plus export-knop voor beheerders
 - Statistieken met grafieken
@@ -53,6 +54,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 18. `supabase/17-strippenkaart.sql`
 19. `supabase/18-verloopdata.sql`
 20. `supabase/19-sjablonen-checklists.sql`
+21. `supabase/20-agenda.sql`
 
 Stand op 22-12-2026: bestanden 1 t/m 16 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
 
