@@ -3,6 +3,13 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.15.0 – 22 december 2026
+
+- Overal zoeken met Ctrl+K, / of de knop "Zoeken" in de kop: tickets (ook op #nummer), klanten (ook op contactpersoon en telefoon), apparaten (merk, asset tag, serienummer), kennisbank en pagina's; pijltjes + Enter
+- Sneltoetsen: N = nieuw ticket, G dan D/T/M/K = dashboard/tickets/mijn tickets/klanten, J/K = volgende/vorige ticket, R = reageren, Esc = sluiten, ? = overzicht
+- Sneltoetsen werken niet tijdens het typen in een veld
+- Geen nieuwe SQL nodig
+
 ## 1.14.0 – 22 december 2026
 
 - Ticketsjablonen (Instellingen → Sjablonen): titel, omschrijving, prioriteit, categorie en een checklist; kies een sjabloon bij "Nieuw ticket"
