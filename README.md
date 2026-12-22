@@ -20,6 +20,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Interne kennisbank met zoeken en suggesties bij tickets
 - Contracten per klant: type, looptijd, uurtarief, eigen reactie-/oplostijden en werktijden (ook 24/7)
 - Strippenkaart per klant: uren bijkopen, saldo van factureerbare uren (mag negatief)
+- Maandoverzicht per klant als PDF met logo: urenregels, bedragen en strippenkaart
 - Terugkerende taken (werkdag/week/maand/jaar) via een dagelijkse Vercel Cron
 - Dagelijkse back-up (JSON) naar een aparte privé GitHub-repository, plus export-knop voor beheerders
 - Statistieken met grafieken

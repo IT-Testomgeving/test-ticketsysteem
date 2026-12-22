@@ -4,6 +4,7 @@ import { formatDate } from './format.js'
 import { CLOSED_STATUSES } from './sla.js'
 import ContractsSection from './ContractsSection.jsx'
 import BundlesSection, { BalanceBadge } from './BundlesSection.jsx'
+import MonthReportButton from './MonthReportButton.jsx'
 import { activeContract } from './contracts.js'
 
 const EMPTY_CLIENT = { name: '', client_number: '', email: '', phone: '', address: '', notes: '' }
@@ -267,6 +268,12 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
                   {selected.notes && <div className="sm:col-span-2"><dt className="text-slate-500">Notities</dt><dd className="whitespace-pre-wrap">{selected.notes}</dd></div>}
                 </dl>
               )}
+            </section>
+
+            <section className="bg-white rounded-xl shadow p-5" aria-label="Maandoverzicht">
+              <h3 className="text-lg font-bold mb-1">Maandoverzicht</h3>
+              <p className="text-sm text-slate-500 mb-3">Alle urenregels van een maand met bedragen en strippenkaart, als PDF met logo.</p>
+              <MonthReportButton key={`report-${selected.id}`} clientId={selected.id} />
             </section>
 
             <ContractsSection key={`contracts-${selected.id}`} client={selected} isAdmin={isAdmin} request={request} />

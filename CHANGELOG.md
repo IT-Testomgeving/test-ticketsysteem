@@ -3,6 +3,14 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.12.0 – 22 december 2026
+
+- Strippenkaart per klant: beheerders kopen uren bij (aantal, datum, prijs, notitie) en kunnen een bundel verwijderen
+- Saldo = gekochte uren min factureerbare uren op tickets van de klant vanaf de eerste bundel; mag negatief worden (tekort)
+- Saldo zichtbaar in de klantenlijst, op de klantpagina en in het ticket; ververst na het boeken van tijd
+- Klantenlijst ververst nu ook automatisch
+- supabase/17-strippenkaart.sql (nog uitvoeren in Supabase)
+
 ## 1.11.0 – 22 december 2026
 
 - Strippenkaart per klant: beheerders kopen uren bij (aantal, datum, prijs, notitie) en kunnen een bundel verwijderen

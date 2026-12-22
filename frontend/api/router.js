@@ -43,6 +43,7 @@ import clientContracts from './_routes/clients/[id]/contracts.js'
 import contract from './_routes/contracts/[id].js'
 import clientBundles from './_routes/clients/[id]/bundles.js'
 import bundle from './_routes/bundles/[id].js'
+import clientReport from './_routes/clients/[id]/report.js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -88,7 +89,8 @@ export const ROUTES = [
   ['clients/:id/contracts', clientContracts],
   ['contracts/:id', contract],
   ['clients/:id/bundles', clientBundles],
-  ['bundles/:id', bundle]
+  ['bundles/:id', bundle],
+  ['clients/:id/report', clientReport]
 ].map(([pattern, handler]) => [pattern.split('/'), handler])
 
 export function match(path) {
