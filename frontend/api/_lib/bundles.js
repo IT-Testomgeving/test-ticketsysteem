@@ -66,3 +66,16 @@ export async function bundleSummaries(clientId) {
   }
   return result
 }
+
+// Strippenkaart over één periode (bijv. een maand): beginsaldo, bijgekocht, verbruikt, eindsaldo.
+// entries = alle urenregels op tickets van deze klant (met work_date, minutes, billable).
+export function bundlePeriod(bundles, entries, from, to) {
+  if (!bundles.length) return null
+  const since = bundles.reduce((min, b) => (b.purchase_date < min ? b.purchase_date : min), bundles[0].purchase_date)
+  const counted = entries.filter(e => e.billable && day(e.work_date) >= since)
+  const sum = (list, key) => list.reduce((total, x) => total + x[key], 0)
+  const opening = sum(bundles.filter(b => b.purchase_date < from), 'minutes') - sum(counted.filter(e => day(e.work_date) < from), 'minutes')
+  const bought = sum(bundles.filter(b => b.purchase_date >= from && b.purchase_date <= to), 'minutes')
+  const used = sum(counted.filter(e => day(e.work_date) >= from && day(e.work_date) <= to), 'minutes')
+  return { since, opening, bought, used, closing: opening + bought - used }
+}

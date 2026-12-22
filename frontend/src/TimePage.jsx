@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
+import MonthReportButton from './MonthReportButton.jsx'
 import { formatMinutes, decimalHours, monthRange, sumBy, timeToCsv, isoDate } from './time.js'
 
 const GROUPS = [
@@ -192,6 +193,10 @@ export default function TimePage({ clients, users, nameOf, clientName, onOpenTic
         </section>
       </div>
       {users.length === 0 && null}
+      <div role="region" className="bg-white rounded-xl shadow p-4" aria-label="Maandoverzicht">
+        <h3 className="font-bold mb-2">Maandoverzicht per klant (PDF)</h3>
+        <MonthReportButton clients={clients} />
+      </div>
     </div>
   )
 }

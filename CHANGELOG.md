@@ -3,6 +3,13 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.12.0 – 22 december 2026
+
+- Maandoverzicht per klant als PDF met het ICTmyday-logo, te maken op de klantpagina en op de pagina Uren
+- Per urenregel: datum, ticket, collega, omschrijving, tijd en bedrag (tarief van het contract dat op die dag gold); niet-factureerbare uren grijs
+- Totalen (geboekt, factureerbaar, niet factureerbaar, bedrag excl. btw) en strippenkaart (begin- en eindsaldo, bijgekocht, verbruikt)
+- Geen nieuwe SQL nodig
+
 ## 1.11.0 – 22 december 2026
 
 - Strippenkaart per klant: beheerders kopen uren bij (aantal, datum, prijs, notitie) en kunnen een bundel verwijderen
