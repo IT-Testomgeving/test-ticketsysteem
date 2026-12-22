@@ -684,6 +684,7 @@ async function deleteTicket(id) {
             onOpenTicket={setOpenTicketId}
             onNewTicket={startTicketForClient}
             nameOf={nameOf}
+            isAdmin={isAdmin}
           />
         )}
 

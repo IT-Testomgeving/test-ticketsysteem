@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
 import { CLOSED_STATUSES } from './sla.js'
+import ContractsSection from './ContractsSection.jsx'
+import { activeContract } from './contracts.js'
 
 const EMPTY_CLIENT = { name: '', client_number: '', email: '', phone: '', address: '', notes: '' }
 const EMPTY_CONTACT = { name: '', role: '', email: '', phone: '' }
@@ -84,7 +86,7 @@ function ContactRow({ contact, onSave, onDelete }) {
   )
 }
 
-export default function ClientsPage({ clients, tickets, assets = [], onOpenAssets, onReload, onOpenTicket, onNewTicket, nameOf }) {
+export default function ClientsPage({ clients, tickets, assets = [], onOpenAssets, onReload, onOpenTicket, onNewTicket, nameOf, isAdmin = false }) {
   const [search, setSearch] = useState('')
   const [showArchived, setShowArchived] = useState(false)
   const [selectedId, setSelectedId] = useState(null)
@@ -190,6 +192,7 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
                   <span className={`block font-semibold truncate ${c.active ? '' : 'text-slate-400 line-through'}`}>{c.name}</span>
                   <span className="block text-xs text-slate-500">
                     {c.client_number ? `#${c.client_number} · ` : ''}{c.contacts.length} contactpersonen
+                    {activeContract(c) ? ` · ${activeContract(c).type}` : ''}
                   </span>
                 </span>
                 {openCount.get(c.id) > 0 && (
@@ -263,6 +266,8 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
                 </dl>
               )}
             </section>
+
+            <ContractsSection key={`contracts-${selected.id}`} client={selected} isAdmin={isAdmin} request={request} />
 
             <section className="bg-white rounded-xl shadow p-5">
               <h3 className="text-lg font-bold mb-3">Contactpersonen ({selected.contacts.length})</h3>

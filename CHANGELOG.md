@@ -3,6 +3,15 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.10.0 – 22 december 2026
+
+- Contracten per klant (alleen beheerders beheren, iedereen ziet ze): naam, type (Beheercontract, Strippenkaart, Nacalculatie, Overig), looptijd, uurtarief
+- Eigen reactie- en oplostijden per prioriteit; leeg = standaard
+- Eigen werktijden per contract: kantoortijden, 24/7 of aangepast (tijden, dagen, feestdagen wel/niet vrij)
+- Tickets krijgen het contract dat geldt op de aanmaakdatum; bij wijzigen van een contract worden open tickets van die klant herberekend
+- Reactietijd: eerste opmerking of eerste statuswijziging vanaf Open telt als reactie; label "Reactie te laat" op de kaart, "op tijd/te laat" in het ticket
+- supabase/16-contracten.sql (nog uitvoeren in Supabase); zonder dit bestand werkt alles zoals eerst
+
 ## 1.9.0 – 21 december 2026
 
 - Dagelijkse back-up van alle tabellen als JSON naar een aparte privé GitHub-repository (backups/JJJJ/MM/ticketsysteem-JJJJ-MM-DD.json), in dezelfde dagelijkse taak als terugkerende taken

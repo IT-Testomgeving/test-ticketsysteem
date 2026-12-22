@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
 import { slaBadge } from './sla.js'
+import { describeHours } from './contracts.js'
 import Attachments from './Attachments.jsx'
 import Satisfaction from './Satisfaction.jsx'
 import TimeEntries from './TimeEntries.jsx'
@@ -202,6 +203,12 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                 <div className="col-span-2 rounded-lg bg-slate-50 p-3">
                   <dt className="text-slate-500">Klant</dt>
                   <dd className="font-semibold text-base">{ticket.client_id ? (clientName(ticket.client_id) || 'Onbekende klant') : 'Geen klant'}</dd>
+                  {ticket.contract_id && (() => {
+                    const contract = clients.find(c => c.id === ticket.client_id)?.contracts?.find(c => c.id === ticket.contract_id)
+                    return contract && (
+                      <dd className="text-xs text-slate-600 mt-1">Contract: <b>{contract.name}</b> ({contract.type}, werktijden {describeHours(contract)})</dd>
+                    )
+                  })()}
                   {(() => {
                     const client = clients.find(c => c.id === ticket.client_id)
                     const contact = client?.contacts.find(c => c.id === ticket.contact_id)
@@ -237,6 +244,16 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                     })()}
                   </dd>
                 </div>
+                {ticket.response_due_at && (
+                  <div>
+                    <dt className="text-slate-500">Eerste reactie</dt>
+                    <dd className="font-semibold">
+                      {ticket.first_response_at
+                        ? <>{formatDate(ticket.first_response_at)} <span className={`text-xs rounded-full px-2 py-0.5 ${new Date(ticket.first_response_at) <= new Date(ticket.response_due_at) ? 'bg-green-100 text-green-800' : 'bg-slate-200 text-slate-700'}`}>{new Date(ticket.first_response_at) <= new Date(ticket.response_due_at) ? 'op tijd' : 'te laat'}</span></>
+                        : <>vóór {formatDate(ticket.response_due_at)}</>}
+                    </dd>
+                  </div>
+                )}
                 <div>
                   <dt className="text-slate-500">Aangemaakt</dt>
                   <dd className="font-semibold">

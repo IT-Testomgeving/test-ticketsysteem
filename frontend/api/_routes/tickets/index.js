@@ -2,8 +2,7 @@ import { getSupabase, readBody, methodNotAllowed, dbError, PRIORITIES } from '..
 import { requireUser } from '../../_lib/auth.js'
 import { logEvents } from '../../_lib/events.js'
 import { checkCategory } from '../../_lib/categories.js'
-import { dueDateFor } from '../../_lib/sla.js'
-import { loadIsOffDay } from '../../_lib/daysoff.js'
+import { loadSlaContext, slaFields } from '../../_lib/contracts.js'
 import { notifyTicket } from '../../_lib/notify.js'
 import { checkTicketClient } from '../../_lib/clients.js'
 import { minutesPerTicket } from '../../_lib/time.js'
@@ -64,7 +63,9 @@ export default async function handler(req, res) {
         category: category.value ?? null,
         client_id: clientCheck.value.client_id ?? null,
         contact_id: clientCheck.value.contact_id ?? null,
-        due_at: dueDateFor(finalPriority, now, { isOffDay: await loadIsOffDay() }),
+        ...slaFields(await loadSlaContext(clientCheck.value.client_id), {
+          client_id: clientCheck.value.client_id ?? null, priority: finalPriority, created_at: now
+        }),
         created_at: now,
         created_by: user.id,
         updated_by: user.id,

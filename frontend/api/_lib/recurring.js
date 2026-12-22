@@ -1,6 +1,7 @@
 import { getSupabase } from './supabase.js'
-import { dueDateFor, makeIsOffDay, TIME_ZONE } from './sla.js'
+import { makeIsOffDay, TIME_ZONE } from './sla.js'
 import { loadIsOffDay } from './daysoff.js'
+import { loadSlaContext, slaFields } from './contracts.js'
 import { logEvents } from './events.js'
 import { notifyTicket } from './notify.js'
 import { checkCategory } from './categories.js'
@@ -116,7 +117,8 @@ export async function parseTask(body, { partial = false } = {}) {
 export async function createTicketFromTask(task, { actorId = null, req = null, isOffDay } = {}) {
   const supabase = getSupabase()
   const now = new Date().toISOString()
-  const off = isOffDay || (await loadIsOffDay())
+  const ctx = await loadSlaContext(task.client_id)
+  if (isOffDay) ctx.isOffDay = isOffDay
 
   const { data, error } = await supabase
     .from('tickets')
@@ -128,7 +130,7 @@ export async function createTicketFromTask(task, { actorId = null, req = null, i
       client_id: task.client_id,
       assigned_to: task.assigned_to,
       recurring_task_id: task.id,
-      due_at: dueDateFor(task.priority, now, { isOffDay: off }),
+      ...slaFields(ctx, { client_id: task.client_id ?? null, priority: task.priority, created_at: now }),
       created_at: now,
       created_by: actorId || task.created_by,
       updated_by: actorId || task.created_by,

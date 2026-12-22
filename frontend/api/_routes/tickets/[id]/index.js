@@ -2,8 +2,7 @@ import { getSupabase, readBody, parseId, methodNotAllowed, dbError, PRIORITIES }
 import { requireUser, isStaff } from '../../../_lib/auth.js'
 import { diffEvents, logEvents, getTicket } from '../../../_lib/events.js'
 import { checkCategory } from '../../../_lib/categories.js'
-import { dueDateFor } from '../../../_lib/sla.js'
-import { loadIsOffDay } from '../../../_lib/daysoff.js'
+import { loadSlaContext, slaFields } from '../../../_lib/contracts.js'
 import { removeStoredObjects } from '../../../_lib/attachments.js'
 import { notifyChange } from '../../../_lib/realtime.js'
 import { checkTicketClient } from '../../../_lib/clients.js'
@@ -92,12 +91,16 @@ export default async function handler(req, res) {
       if (clientCheck.error) return res.status(400).json({ error: clientCheck.error })
       Object.assign(changes, clientCheck.value)
 
+      // Andere prioriteit of klant: deadlines opnieuw (contract van de klant).
       const extra = {}
-      if (priority !== before.priority || !before.due_at) {
-        extra.due_at = dueDateFor(priority, before.created_at, {
-          pausedMinutes: before.sla_paused_minutes,
-          isOffDay: await loadIsOffDay()
-        })
+      const finalClient = 'client_id' in changes ? changes.client_id : before.client_id ?? null
+      if (priority !== before.priority || finalClient !== (before.client_id ?? null) || !before.due_at) {
+        Object.assign(extra, slaFields(await loadSlaContext(finalClient), {
+          client_id: finalClient,
+          priority,
+          created_at: before.created_at,
+          sla_paused_minutes: before.sla_paused_minutes
+        }))
       }
 
       const { error } = await supabase
