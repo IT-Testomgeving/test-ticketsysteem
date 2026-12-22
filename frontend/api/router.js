@@ -41,6 +41,8 @@ import cronLog from './_routes/cron/log.js'
 import backupExport from './_routes/backup/export.js'
 import clientContracts from './_routes/clients/[id]/contracts.js'
 import contract from './_routes/contracts/[id].js'
+import clientBundles from './_routes/clients/[id]/bundles.js'
+import bundle from './_routes/bundles/[id].js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -84,7 +86,9 @@ export const ROUTES = [
   ['cron/log', cronLog],
   ['backup/export', backupExport],
   ['clients/:id/contracts', clientContracts],
-  ['contracts/:id', contract]
+  ['contracts/:id', contract],
+  ['clients/:id/bundles', clientBundles],
+  ['bundles/:id', bundle]
 ].map(([pattern, handler]) => [pattern.split('/'), handler])
 
 export function match(path) {

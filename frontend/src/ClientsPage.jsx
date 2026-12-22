@@ -3,6 +3,7 @@ import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
 import { CLOSED_STATUSES } from './sla.js'
 import ContractsSection from './ContractsSection.jsx'
+import BundlesSection, { BalanceBadge } from './BundlesSection.jsx'
 import { activeContract } from './contracts.js'
 
 const EMPTY_CLIENT = { name: '', client_number: '', email: '', phone: '', address: '', notes: '' }
@@ -194,6 +195,7 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
                     {c.client_number ? `#${c.client_number} · ` : ''}{c.contacts.length} contactpersonen
                     {activeContract(c) ? ` · ${activeContract(c).type}` : ''}
                   </span>
+                  {c.bundle && <BalanceBadge bundle={c.bundle} className="mt-1 inline-block" />}
                 </span>
                 {openCount.get(c.id) > 0 && (
                   <span className="text-xs font-bold rounded-full bg-[#101D35] text-white px-2 py-0.5 shrink-0" title="Openstaande tickets">
@@ -268,6 +270,9 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
             </section>
 
             <ContractsSection key={`contracts-${selected.id}`} client={selected} isAdmin={isAdmin} request={request} />
+            {(selected.bundle || isAdmin || activeContract(selected)?.type === 'Strippenkaart') && (
+              <BundlesSection key={`bundles-${selected.id}`} client={selected} isAdmin={isAdmin} request={request} />
+            )}
 
             <section className="bg-white rounded-xl shadow p-5">
               <h3 className="text-lg font-bold mb-3">Contactpersonen ({selected.contacts.length})</h3>
