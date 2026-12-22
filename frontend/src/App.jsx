@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import SettingsPage from './SettingsPage.jsx'
 import UsersPage from './UsersPage.jsx'
 import { ROLE_LABELS } from './roles.js'
@@ -11,6 +11,8 @@ import TicketToolbar from './TicketToolbar.jsx'
 import BulkBar from './BulkBar.jsx'
 import StatsPage from './StatsPage.jsx'
 import ExpiringPage from './ExpiringPage.jsx'
+import CommandPalette, { ShortcutHelp } from './CommandPalette.jsx'
+import { isTyping } from './search.js'
 import ClientsPage from './ClientsPage.jsx'
 import TimePage from './TimePage.jsx'
 import AssetsPage from './AssetsPage.jsx'
@@ -59,6 +61,8 @@ export default function App({ user = null, onSignOut }) {
   const [openClient, setOpenClient] = useState(null)
   const [expiring, setExpiring] = useState([])
   const [templates, setTemplates] = useState([])
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(false)
   const [templateId, setTemplateId] = useState('')
   const [checklistDraft, setChecklistDraft] = useState([])
   const [articles, setArticles] = useState([])
@@ -449,6 +453,16 @@ async function deleteTicket(id) {
     }
   }
 
+  const navItems = [
+    ['dashboard', 'Dashboard'],
+    ['tickets', 'Alle tickets'],
+    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['inventaris', 'Inventaris'], ['verloopt', 'Verloopt'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
+    ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
+    ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
+    ['instellingen', 'Instellingen'],
+    ...(isAdmin ? [['gebruikers', 'Gebruikers']] : [])
+  ]
+
   const visibleTickets = filterTickets(
     tickets,
     {
@@ -459,6 +473,73 @@ async function deleteTicket(id) {
     },
     { userId: user?.id, now, clientName }
   )
+
+  const searchData = useMemo(() => ({
+    tickets, clients, assets, articles,
+    pages: navItems.map(([id, label]) => ({ id, label, keywords: [pageTitles[id]] }))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [tickets, clients, assets, articles, user])
+
+  function selectSearchResult(r) {
+    setPaletteOpen(false)
+    if (r.kind === 'ticket') setOpenTicketId(r.id)
+    if (r.kind === 'klant') { setOpenTicketId(null); setOpenClient({ id: r.id, n: Date.now() }); setPage('klanten') }
+    if (r.kind === 'apparaat') { setOpenTicketId(null); setAssetClient(r.client_id ? String(r.client_id) : ''); setPage('inventaris') }
+    if (r.kind === 'artikel') { setOpenTicketId(null); setOpenArticle(r.id); setPage('kennisbank') }
+    if (r.kind === 'pagina') { setOpenTicketId(null); setPage(r.id) }
+  }
+
+  // Sneltoetsen (zie CommandPalette.jsx voor de lijst). Refs zodat de listener niet steeds opnieuw hoeft.
+  const keyState = useRef({})
+  keyState.current = { paletteOpen, helpOpen, openTicketId, visibleTickets, navIds: navItems.map(([id]) => id) }
+  useEffect(() => {
+    let pendingG = 0
+    function onKey(e) {
+      const st = keyState.current
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setHelpOpen(false)
+        setPaletteOpen(open => !open)
+        return
+      }
+      if (st.paletteOpen || e.ctrlKey || e.metaKey || e.altKey || isTyping(e)) return
+      if (st.helpOpen) { if (e.key === 'Escape' || e.key === '?') setHelpOpen(false); return }
+
+      const key = e.key.toLowerCase()
+      if (Date.now() - pendingG < 1500) {
+        pendingG = 0
+        const target = { d: 'dashboard', t: 'tickets', m: 'mijn', k: 'klanten' }[key]
+        if (target && st.navIds.includes(target)) { e.preventDefault(); setOpenTicketId(null); setPage(target) }
+        return
+      }
+      if (e.key === '/') { e.preventDefault(); setPaletteOpen(true); return }
+      if (e.key === '?') { e.preventDefault(); setHelpOpen(true); return }
+
+      if (st.openTicketId) {
+        const list = st.visibleTickets
+        const index = list.findIndex(t => t.id === st.openTicketId)
+        if ((key === 'j' || key === 'k') && index !== -1) {
+          const next = list[index + (key === 'j' ? 1 : -1)]
+          if (next) { e.preventDefault(); setOpenTicketId(next.id) }
+          return
+        }
+        if (key === 'r') {
+          const box = document.querySelector('[aria-label="Reageren"]')
+          if (box) { e.preventDefault(); box.focus() }
+          return
+        }
+        return
+      }
+      if (key === 'g') { pendingG = Date.now(); return }
+      if (key === 'n') {
+        e.preventDefault()
+        setPage('nieuw')
+        setTimeout(() => document.querySelector('[aria-label="Titel"]')?.focus(), 50)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const myOpenCount = user
     ? tickets.filter(t =>
@@ -573,15 +654,7 @@ async function deleteTicket(id) {
 
         <nav className="flex flex-wrap md:flex-col gap-2">
 
-  {[
-    ['dashboard', 'Dashboard'],
-    ['tickets', 'Alle tickets'],
-    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['inventaris', 'Inventaris'], ['verloopt', 'Verloopt'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
-    ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
-    ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
-    ['instellingen', 'Instellingen'],
-    ...(isAdmin ? [['gebruikers', 'Gebruikers']] : [])
-  ].map(([id, label]) => (
+  {navItems.map(([id, label]) => (
     <button
       key={id}
       type="button"
@@ -640,6 +713,15 @@ async function deleteTicket(id) {
           {live ? 'Live' : 'Niet live'}
         </span>
       )}
+
+      <button
+        type="button"
+        onClick={() => setPaletteOpen(true)}
+        className="hidden sm:flex items-center gap-2 border border-slate-500 text-slate-200 rounded-lg px-3 py-2 text-sm hover:bg-slate-700 cursor-pointer"
+        title="Overal zoeken (Ctrl+K)"
+      >
+        🔍 Zoeken <kbd className="rounded bg-slate-700 px-1.5 text-xs">Ctrl K</kbd>
+      </button>
 
       {user && (
         <div className="text-right">
@@ -1262,6 +1344,9 @@ async function deleteTicket(id) {
           </section>
         </div>
       )}
+
+      {paletteOpen && <CommandPalette data={searchData} onSelect={selectSearchResult} onClose={() => setPaletteOpen(false)} />}
+      {helpOpen && <ShortcutHelp onClose={() => setHelpOpen(false)} />}
 
     </div>
   )

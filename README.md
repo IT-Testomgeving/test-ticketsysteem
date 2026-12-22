@@ -23,6 +23,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Maandoverzicht per klant als PDF met logo: urenregels, bedragen en strippenkaart
 - Licenties/abonnementen en domeinen per klant; SSL-certificaten worden dagelijks gecontroleerd; pagina "Verloopt binnenkort" (ook garantie)
 - Sjablonen voor tickets (met checklist) en vaste teksten voor notities; checklists in tickets
+- Overal zoeken met Ctrl+K (tickets, klanten, contactpersonen, apparaten, kennisbank, pagina's) en sneltoetsen (? voor de lijst)
 - Terugkerende taken (werkdag/week/maand/jaar) via een dagelijkse Vercel Cron
 - Dagelijkse back-up (JSON) naar een aparte privé GitHub-repository, plus export-knop voor beheerders
 - Statistieken met grafieken
