@@ -1,8 +1,8 @@
 import { getSupabase, readBody, parseId, methodNotAllowed, dbError, STATUSES } from '../../../_lib/supabase.js'
 import { requireUser } from '../../../_lib/auth.js'
 import { diffEvents, logEvents, getTicket } from '../../../_lib/events.js'
-import { CLOSED_STATUSES, PAUSE_STATUS, businessMinutesBetween, dueDateFor } from '../../../_lib/sla.js'
-import { loadIsOffDay } from '../../../_lib/daysoff.js'
+import { CLOSED_STATUSES, PAUSE_STATUS, businessMinutesBetween, scheduleOf } from '../../../_lib/sla.js'
+import { loadSlaContext, slaFields, activeContract, dateNL } from '../../../_lib/contracts.js'
 import { notifyTicket } from '../../../_lib/notify.js'
 
 // PATCH /api/tickets/:id/status  -> status van een ticket aanpassen
@@ -37,13 +37,20 @@ export default async function handler(req, res) {
       update.sla_paused_at = now
     }
     if (before.status === PAUSE_STATUS && status !== PAUSE_STATUS && before.sla_paused_at) {
-      const isOffDay = await loadIsOffDay()
-      const paused = (before.sla_paused_minutes || 0) + businessMinutesBetween(before.sla_paused_at, now, isOffDay)
+      const ctx = await loadSlaContext(before.client_id)
+      const contract = activeContract(ctx.contracts, before.client_id ?? null, dateNL(before.created_at))
+      const paused = (before.sla_paused_minutes || 0) +
+        businessMinutesBetween(before.sla_paused_at, now, ctx.isOffDay, scheduleOf(contract))
       update.sla_paused_minutes = paused
       update.sla_paused_at = null
       if (before.due_at) {
-        update.due_at = dueDateFor(before.priority, before.created_at, { pausedMinutes: paused, isOffDay })
+        update.due_at = slaFields(ctx, { ...before, sla_paused_minutes: paused }).due_at
       }
+    }
+
+    // Eerste reactie: het ticket gaat voor het eerst van Open naar een andere status.
+    if ('first_response_at' in before && !before.first_response_at && before.status === 'Open' && status !== 'Open') {
+      update.first_response_at = now
     }
 
     const { error } = await getSupabase()

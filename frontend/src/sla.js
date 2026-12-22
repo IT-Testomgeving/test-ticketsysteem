@@ -29,6 +29,18 @@ export function slaBadge(ticket, now = Date.now()) {
       : { text: 'Te laat opgelost', tone: 'bg-slate-200 text-slate-700' }
   }
 
+  // Reactietijd uit het contract: zolang er nog niet gereageerd is, gaat die voor.
+  const responseDue = parseDate(ticket.response_due_at)
+  if (responseDue && !ticket.first_response_at && ticket.status === 'Open') {
+    const left = responseDue.getTime() - now
+    if (left < 0) {
+      return { text: `Reactie te laat · ${formatDuration(left)}`, tone: 'bg-red-600 text-white', title: `Reageren vóór ${formatDate(responseDue.toISOString())}` }
+    }
+    if (left <= 60 * 60 * 1000) {
+      return { text: `Reageren binnen ${formatDuration(left)}`, tone: 'bg-amber-200 text-amber-900', title: `Reageren vóór ${formatDate(responseDue.toISOString())}` }
+    }
+  }
+
   if (ticket.status === PAUSE_STATUS) {
     return { text: 'SLA gepauzeerd', tone: 'bg-sky-100 text-sky-900', title: 'De klok staat stil zolang op de klant wordt gewacht' }
   }

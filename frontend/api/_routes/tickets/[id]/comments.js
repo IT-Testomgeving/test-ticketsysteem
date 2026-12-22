@@ -40,7 +40,9 @@ export default async function handler(req, res) {
     if (error) return dbError(res, error)
 
     // Ticket krijgt een nieuwe "laatst gewijzigd", zodat het bovenaan komt bij sorteren.
-    await supabase.from('tickets').update({ updated_by: user.id, updated_at: now }).eq('id', id)
+    // De eerste opmerking geldt als eerste reactie (voor de reactietijd uit het contract).
+    const firstResponse = 'first_response_at' in ticket && !ticket.first_response_at ? { first_response_at: now } : {}
+    await supabase.from('tickets').update({ updated_by: user.id, updated_at: now, ...firstResponse }).eq('id', id)
     await Promise.all([
       notifyChange(id, 'comment'),
       notifyTicket('comment', { req, actor: user, ticket, extra: { body: text, internal: data.internal } })

@@ -1,6 +1,7 @@
 import { getSupabase, readBody, methodNotAllowed, dbError } from '../../_lib/supabase.js'
 import { requireUser } from '../../_lib/auth.js'
 import { parseClient } from '../../_lib/clients.js'
+import { fetchContracts } from '../../_lib/contracts.js'
 
 // GET  /api/clients -> alle klanten met hun contactpersonen
 // POST /api/clients -> klant toevoegen
@@ -25,7 +26,17 @@ export default async function handler(req, res) {
         if (!byClient.has(c.client_id)) byClient.set(c.client_id, [])
         byClient.get(c.client_id).push(c)
       }
-      return res.status(200).json(clients.data.map(c => ({ ...c, contacts: byClient.get(c.id) || [] })))
+      const { contracts } = await fetchContracts()
+      const contractsByClient = new Map()
+      for (const c of contracts) {
+        if (!contractsByClient.has(c.client_id)) contractsByClient.set(c.client_id, [])
+        contractsByClient.get(c.client_id).push(c)
+      }
+      return res.status(200).json(clients.data.map(c => ({
+        ...c,
+        contacts: byClient.get(c.id) || [],
+        contracts: (contractsByClient.get(c.id) || []).sort((a, b) => (a.start_date < b.start_date ? 1 : -1))
+      })))
     }
 
     const parsed = parseClient(readBody(req))
@@ -42,7 +53,7 @@ export default async function handler(req, res) {
 
     const { data, error } = await supabase.from('clients').insert(parsed.value).select('*').single()
     if (error) return dbError(res, error)
-    return res.status(201).json({ ...data, contacts: [] })
+    return res.status(201).json({ ...data, contacts: [], contracts: [] })
   } catch (err) {
     return dbError(res, err)
   }
