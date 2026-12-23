@@ -31,7 +31,7 @@ with server() as base:
 
     # Kaart toont klant, zoeken op klantnaam werkt
     page.get_by_role("button", name="Alle tickets").click()
-    page.locator("article").get_by_text("Bakkerij De Korrel").wait_for()
+    page.locator("[data-ticket-row]").get_by_text("Bakkerij De Korrel").wait_for()
     page.get_by_label("Zoek tickets").fill("korrel")
     page.get_by_text("Tickets (1)").wait_for()
     page.get_by_label("Zoek tickets").fill("")

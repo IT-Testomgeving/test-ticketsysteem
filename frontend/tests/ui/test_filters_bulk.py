@@ -37,7 +37,7 @@ with server() as base:
     page.get_by_text("Tickets (3)").wait_for()
     page.get_by_role("button", name="Filters wissen (1)").click()
     page.get_by_label("Sorteren").select_option("prioriteit")
-    titles = page.locator("article h4").all_inner_texts()
+    titles = page.locator("[data-ticket-row] .ticket-title").all_inner_texts()
     assert titles[0] == "VPN valt weg" and titles[-1] == "Printer vast", titles
 
     # Export

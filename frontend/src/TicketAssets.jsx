@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { apiFetch, readError } from './auth.js'
-import { TYPE_ICONS, warrantyBadge, assetLabel } from './assets.js'
+import { warrantyBadge, assetLabel } from './assets.js'
+import TypeIcon from './TypeIcon.jsx'
 
 export default function TicketAssets({ ticket, linked, assets, onChanged }) {
   const [choice, setChoice] = useState('')
@@ -30,8 +31,8 @@ export default function TicketAssets({ ticket, linked, assets, onChanged }) {
   }
 
   return (
-    <section className="bg-white rounded-xl shadow p-5">
-      <h3 className="text-lg font-bold mb-3">Apparaten ({linked.length})</h3>
+    <section className="bg-white rounded-xl shadow p-4">
+      <h3 className="text-[15px] font-semibold mb-3">Apparaten ({linked.length})</h3>
       {error && <p role="alert" className="bg-red-100 text-red-800 p-2 rounded text-sm mb-3">{error}</p>}
       {linked.length > 0 && (
         <ul className="divide-y border rounded-lg mb-3 text-sm">
@@ -39,7 +40,7 @@ export default function TicketAssets({ ticket, linked, assets, onChanged }) {
             const badge = warrantyBadge(a)
             return (
               <li key={a.id} className="flex items-center gap-3 p-2">
-                <span aria-hidden="true">{TYPE_ICONS[a.type]}</span>
+                <TypeIcon type={a.type} />
                 <span className="flex-1">
                   <b>{assetLabel(a)}</b>
                   <span className="block text-xs text-slate-500">
@@ -55,7 +56,7 @@ export default function TicketAssets({ ticket, linked, assets, onChanged }) {
         </ul>
       )}
       <form onSubmit={add} className="flex gap-2">
-        <select className="border rounded-lg p-2 text-sm flex-1" aria-label="Apparaat koppelen" value={choice} onChange={e => setChoice(e.target.value)}>
+        <select className="border rounded-md px-2.5 py-1.5 text-sm flex-1" aria-label="Apparaat koppelen" value={choice} onChange={e => setChoice(e.target.value)}>
           <option value="">{options.length ? (ticket.client_id ? 'Apparaat van deze klant kiezen...' : 'Apparaat kiezen...') : 'Geen apparaten beschikbaar'}</option>
           {options.map(a => <option key={a.id} value={a.id}>{a.type} – {assetLabel(a)}{a.serial_number ? ` – SN ${a.serial_number}` : ''}</option>)}
         </select>

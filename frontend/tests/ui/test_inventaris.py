@@ -48,7 +48,7 @@ with server() as base:
 
     # Historie bij het apparaat
     page.get_by_role("button", name="Inventaris").click()
-    page.get_by_role("button", name="💻 Dell Latitude 5440 (BK-001)").click()
+    page.get_by_role("button", name="Dell Latitude 5440 (BK-001)").click()
     page.get_by_text("Tickethistorie (1)").wait_for()
     page.get_by_role("button", name="#1 Laptop start niet", exact=False).click()
     page.get_by_role("dialog").get_by_role("heading", name="Laptop start niet").wait_for()

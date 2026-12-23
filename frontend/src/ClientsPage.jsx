@@ -20,7 +20,7 @@ function Field({ label, children, wide }) {
   )
 }
 
-const input = 'w-full border rounded-lg p-2 mt-1'
+const input = 'w-full border rounded-md px-2.5 py-1.5 mt-1'
 
 function ClientForm({ initial, onSubmit, submitLabel, onCancel }) {
   const [form, setForm] = useState({ ...EMPTY_CLIENT, ...initial })
@@ -40,8 +40,8 @@ function ClientForm({ initial, onSubmit, submitLabel, onCancel }) {
         <textarea className={input} rows={3} maxLength={5000} value={form.notes || ''} onChange={set('notes')} />
       </Field>
       <div className="sm:col-span-2 flex gap-2">
-        <button className="bg-blue-600 text-white rounded-lg px-4 py-2 font-bold cursor-pointer">{submitLabel}</button>
-        {onCancel && <button type="button" onClick={onCancel} className="border rounded-lg px-4 py-2 cursor-pointer">Annuleren</button>}
+        <button className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-bold cursor-pointer">{submitLabel}</button>
+        {onCancel && <button type="button" onClick={onCancel} className="border rounded-md px-3 py-1.5 cursor-pointer">Annuleren</button>}
       </div>
     </form>
   )
@@ -59,13 +59,13 @@ function ContactRow({ contact, onSave, onDelete }) {
           onSubmit={async e => { e.preventDefault(); if (await onSave(contact, form)) setEditing(false) }}
           className="grid sm:grid-cols-2 gap-2"
         >
-          <input className="border rounded-lg p-2" aria-label="Naam contactpersoon" required maxLength={120} value={form.name} onChange={set('name')} />
-          <input className="border rounded-lg p-2" aria-label="Functie" placeholder="Functie" maxLength={80} value={form.role || ''} onChange={set('role')} />
-          <input className="border rounded-lg p-2" aria-label="E-mail contactpersoon" type="email" placeholder="E-mail" maxLength={254} value={form.email || ''} onChange={set('email')} />
-          <input className="border rounded-lg p-2" aria-label="Telefoon contactpersoon" placeholder="Telefoon" maxLength={40} value={form.phone || ''} onChange={set('phone')} />
+          <input className="border rounded-md px-2.5 py-1.5" aria-label="Naam contactpersoon" required maxLength={120} value={form.name} onChange={set('name')} />
+          <input className="border rounded-md px-2.5 py-1.5" aria-label="Functie" placeholder="Functie" maxLength={80} value={form.role || ''} onChange={set('role')} />
+          <input className="border rounded-md px-2.5 py-1.5" aria-label="E-mail contactpersoon" type="email" placeholder="E-mail" maxLength={254} value={form.email || ''} onChange={set('email')} />
+          <input className="border rounded-md px-2.5 py-1.5" aria-label="Telefoon contactpersoon" placeholder="Telefoon" maxLength={40} value={form.phone || ''} onChange={set('phone')} />
           <div className="sm:col-span-2 flex gap-2">
-            <button className="bg-blue-600 text-white rounded-lg px-3 py-1 font-semibold cursor-pointer">Opslaan</button>
-            <button type="button" onClick={() => setEditing(false)} className="border rounded-lg px-3 py-1 cursor-pointer">Annuleren</button>
+            <button className="bg-blue-600 text-white rounded-md px-2.5 py-1 font-semibold cursor-pointer">Opslaan</button>
+            <button type="button" onClick={() => setEditing(false)} className="border rounded-md px-2.5 py-1 cursor-pointer">Annuleren</button>
           </div>
         </form>
       </li>
@@ -82,8 +82,8 @@ function ContactRow({ contact, onSave, onDelete }) {
         </div>
       </div>
       <div className="flex gap-2 text-sm">
-        <button type="button" onClick={() => setEditing(true)} className="border rounded-lg px-3 py-1 cursor-pointer">Bewerken</button>
-        <button type="button" onClick={() => onDelete(contact)} className="text-red-700 rounded-lg px-3 py-1 hover:bg-red-50 cursor-pointer">Verwijderen</button>
+        <button type="button" onClick={() => setEditing(true)} className="border rounded-md px-2.5 py-1 cursor-pointer">Bewerken</button>
+        <button type="button" onClick={() => onDelete(contact)} className="text-red-700 rounded-md px-2.5 py-1 hover:bg-red-50 cursor-pointer">Verwijderen</button>
       </div>
     </li>
   )
@@ -160,19 +160,19 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
 
   return (
     <div className="grid lg:grid-cols-5 gap-6">
-      <section className="lg:col-span-2 bg-white rounded-xl shadow p-5 h-fit">
+      <section className="lg:col-span-2 bg-white rounded-xl shadow p-4 h-fit">
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h3 className="text-xl font-bold">Klanten ({visible.length})</h3>
+          <h3 className="text-base font-semibold">Klanten ({visible.length})</h3>
           <button
             type="button"
             onClick={() => { setMode('new'); setSelectedId(null); setMessage(null) }}
-            className="bg-blue-600 text-white rounded-lg px-3 py-2 text-sm font-bold cursor-pointer"
+            className="bg-blue-600 text-white rounded-md px-3 py-1.5 text-sm font-bold cursor-pointer"
           >
             Nieuwe klant
           </button>
         </div>
         <input
-          className="w-full border rounded-lg p-2 mb-3"
+          className="w-full border rounded-md px-2.5 py-1.5 mb-3"
           placeholder="Zoek op naam, klantnummer of contactpersoon..."
           aria-label="Zoek klanten"
           value={search}
@@ -202,7 +202,7 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
                   {c.bundle && <BalanceBadge bundle={c.bundle} className="mt-1 inline-block" />}
                 </span>
                 {openCount.get(c.id) > 0 && (
-                  <span className="text-xs font-bold rounded-full bg-[#101D35] text-white px-2 py-0.5 shrink-0" title="Openstaande tickets">
+                  <span className="text-xs font-bold rounded-full bg-blue-600 text-white px-2 py-0.5 shrink-0" title="Openstaande tickets">
                     {openCount.get(c.id)}
                   </span>
                 )}
@@ -224,36 +224,36 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
         )}
 
         {mode === 'new' && (
-          <section className="bg-white rounded-xl shadow p-5">
-            <h3 className="text-xl font-bold mb-4">Nieuwe klant</h3>
+          <section className="bg-white rounded-xl shadow p-4">
+            <h3 className="text-base font-semibold mb-4">Nieuwe klant</h3>
             <ClientForm initial={EMPTY_CLIENT} onSubmit={createClient} submitLabel="Klant toevoegen" onCancel={() => setMode('view')} />
           </section>
         )}
 
         {mode !== 'new' && !selected && (
-          <p className="bg-white rounded-xl shadow p-5 text-slate-500">Kies een klant of voeg een nieuwe klant toe.</p>
+          <p className="bg-white rounded-xl shadow p-4 text-slate-500">Kies een klant of voeg een nieuwe klant toe.</p>
         )}
 
         {mode !== 'new' && selected && (
           <>
-            <section className="bg-white rounded-xl shadow p-5">
+            <section className="bg-white rounded-xl shadow p-4">
               <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
                 <div>
                   <h3 className="text-2xl font-bold">{selected.name}</h3>
                   {!selected.active && <span className="text-xs font-bold rounded bg-slate-200 px-2 py-0.5">Gearchiveerd</span>}
                 </div>
                 <div className="flex flex-wrap gap-2 text-sm">
-                  <button type="button" onClick={() => onNewTicket(selected.id)} className="bg-[#D4DF00] text-[#101D35] rounded-lg px-3 py-2 font-bold cursor-pointer">
+                  <button type="button" onClick={() => onNewTicket(selected.id)} className="bg-[#D4DF00] text-[#101D35] rounded-md px-3 py-1.5 font-bold cursor-pointer">
                     Nieuw ticket voor deze klant
                   </button>
                   {mode === 'view' && (
-                    <button type="button" onClick={() => setMode('edit')} className="border rounded-lg px-3 py-2 cursor-pointer">Bewerken</button>
+                    <button type="button" onClick={() => setMode('edit')} className="border rounded-md px-3 py-1.5 cursor-pointer">Bewerken</button>
                   )}
                   <button
                     type="button"
                     onClick={() => request(`/api/clients/${selected.id}`, 'PATCH', { active: !selected.active },
                       selected.active ? `${selected.name} is gearchiveerd.` : `${selected.name} is weer actief.`)}
-                    className="border rounded-lg px-3 py-2 cursor-pointer"
+                    className="border rounded-md px-3 py-1.5 cursor-pointer"
                   >
                     {selected.active ? 'Archiveren' : 'Terugzetten'}
                   </button>
@@ -273,8 +273,8 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
               )}
             </section>
 
-            <section className="bg-white rounded-xl shadow p-5" aria-label="Maandoverzicht">
-              <h3 className="text-lg font-bold mb-1">Maandoverzicht</h3>
+            <section className="bg-white rounded-xl shadow p-4" aria-label="Maandoverzicht">
+              <h3 className="text-[15px] font-semibold mb-1">Maandoverzicht</h3>
               <p className="text-sm text-slate-500 mb-3">Alle urenregels van een maand met bedragen en strippenkaart, als PDF met logo.</p>
               <MonthReportButton key={`report-${selected.id}`} clientId={selected.id} />
             </section>
@@ -284,8 +284,8 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
               <BundlesSection key={`bundles-${selected.id}`} client={selected} isAdmin={isAdmin} request={request} />
             )}
 
-            <section className="bg-white rounded-xl shadow p-5">
-              <h3 className="text-lg font-bold mb-3">Contactpersonen ({selected.contacts.length})</h3>
+            <section className="bg-white rounded-xl shadow p-4">
+              <h3 className="text-[15px] font-semibold mb-3">Contactpersonen ({selected.contacts.length})</h3>
               {selected.contacts.length > 0 && (
                 <ul className="divide-y border rounded-lg mb-4">
                   {selected.contacts.map(c => (
@@ -301,13 +301,13 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
                 </ul>
               )}
               <form onSubmit={addContact} className="grid sm:grid-cols-4 gap-2">
-                <input className="border rounded-lg p-2" aria-label="Naam nieuwe contactpersoon" placeholder="Naam *" required maxLength={120}
+                <input className="border rounded-md px-2.5 py-1.5" aria-label="Naam nieuwe contactpersoon" placeholder="Naam *" required maxLength={120}
                   value={contact.name} onChange={e => setContact({ ...contact, name: e.target.value })} />
-                <input className="border rounded-lg p-2" aria-label="Functie nieuwe contactpersoon" placeholder="Functie" maxLength={80}
+                <input className="border rounded-md px-2.5 py-1.5" aria-label="Functie nieuwe contactpersoon" placeholder="Functie" maxLength={80}
                   value={contact.role} onChange={e => setContact({ ...contact, role: e.target.value })} />
-                <input className="border rounded-lg p-2" aria-label="E-mail nieuwe contactpersoon" type="email" placeholder="E-mail" maxLength={254}
+                <input className="border rounded-md px-2.5 py-1.5" aria-label="E-mail nieuwe contactpersoon" type="email" placeholder="E-mail" maxLength={254}
                   value={contact.email} onChange={e => setContact({ ...contact, email: e.target.value })} />
-                <input className="border rounded-lg p-2" aria-label="Telefoon nieuwe contactpersoon" placeholder="Telefoon" maxLength={40}
+                <input className="border rounded-md px-2.5 py-1.5" aria-label="Telefoon nieuwe contactpersoon" placeholder="Telefoon" maxLength={40}
                   value={contact.phone} onChange={e => setContact({ ...contact, phone: e.target.value })} />
                 <button className="sm:col-span-4 bg-blue-600 text-white rounded-lg p-2 font-semibold cursor-pointer">Contactpersoon toevoegen</button>
               </form>
@@ -316,9 +316,9 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
             <LicensesSection key={`lic-${selected.id}`} clientId={selected.id} />
             <DomainsSection key={`dom-${selected.id}`} clientId={selected.id} />
 
-            <section className="bg-white rounded-xl shadow p-5">
+            <section className="bg-white rounded-xl shadow p-4">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="text-lg font-bold">
+                <h3 className="text-[15px] font-semibold">
                   Apparaten ({assets.filter(a => a.client_id === selected.id && a.status !== 'Afgeschreven').length})
                 </h3>
                 <button type="button" onClick={() => onOpenAssets?.(selected.id)} className="text-sm text-blue-700 underline cursor-pointer">
@@ -327,8 +327,8 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
               </div>
             </section>
 
-            <section className="bg-white rounded-xl shadow p-5">
-              <h3 className="text-lg font-bold mb-3">
+            <section className="bg-white rounded-xl shadow p-4">
+              <h3 className="text-[15px] font-semibold mb-3">
                 Tickets ({clientTickets.length}, waarvan {clientTickets.filter(t => !CLOSED_STATUSES.includes(t.status)).length} open)
               </h3>
               {clientTickets.length ? (

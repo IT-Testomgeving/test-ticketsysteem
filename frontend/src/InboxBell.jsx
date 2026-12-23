@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { formatDate } from './format.js'
+import { Bell, MessageSquare, UserPlus } from './icons.js'
 
 // Belletje in de kop met @vermeldingen en toewijzingen.
 export default function InboxBell({ items, unread, onOpen, onReadAll }) {
@@ -22,27 +23,34 @@ export default function InboxBell({ items, unread, onOpen, onReadAll }) {
         aria-label={`Meldingen${unread ? ` (${unread} ongelezen)` : ''}`}
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        className="relative border border-slate-500 text-slate-200 rounded-lg w-10 h-10 flex items-center justify-center hover:bg-slate-700 cursor-pointer"
+        className="relative rounded-md w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-100 cursor-pointer"
       >
-        🔔
-        {unread > 0 && <span className="absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[11px] font-bold rounded-full min-w-5 h-5 px-1 flex items-center justify-center">{unread > 99 ? '99+' : unread}</span>}
+        <Bell size={17} aria-hidden="true" />
+        {unread > 0 && <span className="absolute top-0.5 right-0.5 bg-red-600 text-white text-[10px] font-semibold rounded-full min-w-4 h-4 px-1 flex items-center justify-center">{unread > 99 ? '99+' : unread}</span>}
       </button>
       {open && (
-        <div role="dialog" aria-label="Meldingen" className="absolute right-0 mt-2 w-96 max-w-[90vw] bg-white text-slate-900 rounded-xl shadow-2xl z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b">
-            <b>Meldingen</b>
-            {unread > 0 && <button type="button" onClick={onReadAll} className="text-sm text-blue-700 underline cursor-pointer">Alles gelezen</button>}
+        <div role="dialog" aria-label="Meldingen" className="absolute right-0 mt-2 w-96 max-w-[90vw] bg-white rounded-lg border shadow-xl z-50 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-2.5 border-b">
+            <span className="font-semibold">Meldingen</span>
+            {unread > 0 && <button type="button" onClick={onReadAll} className="text-[13px] text-blue-700 hover:underline cursor-pointer">Alles gelezen</button>}
           </div>
           <ul className="max-h-96 overflow-y-auto divide-y">
-            {items.length === 0 && <li className="px-4 py-6 text-sm text-slate-500 text-center">Geen meldingen. Je krijgt er een als iemand je @noemt of een ticket aan je toewijst.</li>}
-            {items.map(n => (
-              <li key={n.id}>
-                <button type="button" onClick={() => { setOpen(false); onOpen(n) }} className={`w-full text-left px-4 py-3 text-sm hover:bg-slate-50 cursor-pointer ${n.read_at ? 'text-slate-500' : 'font-semibold'}`}>
-                  <span className="mr-1">{n.kind === 'vermelding' ? '💬' : '👤'}</span>{n.text}
-                  <span className="block text-xs font-normal text-slate-500 mt-0.5">{formatDate(n.created_at)}</span>
-                </button>
-              </li>
-            ))}
+            {items.length === 0 && <li className="px-4 py-6 text-[13px] text-slate-500 text-center">Geen meldingen. Je krijgt er een als iemand je @noemt of een ticket aan je toewijst.</li>}
+            {items.map(n => {
+              const KindIcon = n.kind === 'vermelding' ? MessageSquare : UserPlus
+              return (
+                <li key={n.id}>
+                  <button type="button" onClick={() => { setOpen(false); onOpen(n) }} className={`w-full text-left px-4 py-2.5 text-[13px] flex gap-2.5 hover:bg-slate-50 cursor-pointer ${n.read_at ? 'text-slate-500' : ''}`}>
+                    <KindIcon size={15} className="mt-0.5 shrink-0 text-slate-400" aria-hidden="true" />
+                    <span>
+                      <span className={n.read_at ? '' : 'font-medium'}>{n.text}</span>
+                      <span className="block text-xs text-slate-500 mt-0.5">{formatDate(n.created_at)}</span>
+                    </span>
+                    {!n.read_at && <span className="ml-auto mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue-500" aria-label="Ongelezen" />}
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         </div>
       )}

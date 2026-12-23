@@ -33,7 +33,7 @@ with server() as base:
     page.get_by_role("button", name="Details & reacties").click()
     d = page.get_by_role("dialog")
     d.get_by_text("Uit de kennisbank").wait_for()
-    d.get_by_role("button", name="📘 Outlook vraagt steeds om wachtwoord").click()
+    d.get_by_role("button", name="Outlook vraagt steeds om wachtwoord").click()
     page.locator("article").get_by_role("heading", name="Outlook vraagt steeds om wachtwoord").wait_for()
     assert page.get_by_role("dialog").count() == 0
     # Zoeken

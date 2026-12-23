@@ -4,7 +4,7 @@ import {
   formatMinutes, minutesToClock, clockToMinutes, euro
 } from './contracts.js'
 
-const input = 'w-full border rounded-lg p-2 mt-1'
+const input = 'w-full border rounded-md px-2.5 py-1.5 mt-1'
 
 // Uren (decimaal, bijv. 0.5) <-> minuten voor de tijdenvelden.
 const toHours = m => (m ? String(Math.round((m / 60) * 100) / 100) : '')
@@ -149,8 +149,8 @@ function ContractForm({ initial, submitLabel, onSubmit, onCancel }) {
       </label>
       {error && <p role="alert" className="sm:col-span-2 text-sm text-red-700">{error}</p>}
       <div className="sm:col-span-2 flex gap-2">
-        <button className="bg-blue-600 text-white rounded-lg px-4 py-2 font-bold cursor-pointer">{submitLabel}</button>
-        <button type="button" onClick={onCancel} className="border rounded-lg px-4 py-2 cursor-pointer">Annuleren</button>
+        <button className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-bold cursor-pointer">{submitLabel}</button>
+        <button type="button" onClick={onCancel} className="border rounded-md px-3 py-1.5 cursor-pointer">Annuleren</button>
       </div>
     </form>
   )
@@ -170,11 +170,11 @@ export default function ContractsSection({ client, isAdmin, request }) {
   }
 
   return (
-    <section className="bg-white rounded-xl shadow p-5">
+    <section className="bg-white rounded-xl shadow p-4">
       <div className="flex items-center justify-between gap-3 mb-3">
-        <h3 className="text-lg font-bold">Contracten ({contracts.length})</h3>
+        <h3 className="text-[15px] font-semibold">Contracten ({contracts.length})</h3>
         {isAdmin && editing === null && (
-          <button type="button" onClick={() => setEditing('new')} className="border rounded-lg px-3 py-1 text-sm font-semibold cursor-pointer">
+          <button type="button" onClick={() => setEditing('new')} className="border rounded-md px-2.5 py-1 text-sm font-semibold cursor-pointer">
             Contract toevoegen
           </button>
         )}
@@ -195,7 +195,7 @@ export default function ContractsSection({ client, isAdmin, request }) {
         {contracts.map(c => editing === c.id ? (
           <li key={c.id}><ContractForm initial={formFrom(c)} submitLabel="Opslaan" onSubmit={save} onCancel={() => setEditing(null)} /></li>
         ) : (
-          <li key={c.id} className="border rounded-lg p-3 text-sm">
+          <li key={c.id} className="border rounded-md px-3 py-2 text-sm">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <span className="font-bold text-base">{c.name}</span>
@@ -208,12 +208,12 @@ export default function ContractsSection({ client, isAdmin, request }) {
               </div>
               {isAdmin && (
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setEditing(c.id)} className="border rounded-lg px-3 py-1 cursor-pointer">Bewerken</button>
+                  <button type="button" onClick={() => setEditing(c.id)} className="border rounded-md px-2.5 py-1 cursor-pointer">Bewerken</button>
                   <button
                     type="button"
                     onClick={() => window.confirm(`Contract "${c.name}" verwijderen? Open tickets krijgen opnieuw berekende deadlines.`) &&
                       request(`/api/contracts/${c.id}`, 'DELETE', null, `Contract "${c.name}" verwijderd.`)}
-                    className="text-red-700 rounded-lg px-3 py-1 hover:bg-red-50 cursor-pointer"
+                    className="text-red-700 rounded-md px-2.5 py-1 hover:bg-red-50 cursor-pointer"
                   >Verwijderen</button>
                 </div>
               )}

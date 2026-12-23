@@ -13,7 +13,7 @@ with server() as base:
     api(page, "POST", f"/api/tickets/{b}/time", {"work_date": "2026-12-20", "minutes": 45})
     page.reload()
     page.get_by_role("button", name="Alle tickets").click()
-    page.locator("article", has_text="Printer doet niks").get_by_role("button", name="Details & reacties").click()
+    page.locator("[data-ticket-row]", has_text="Printer doet niks").get_by_role("button", name="Details & reacties").click()
     d = page.get_by_role("dialog")
     m = d.get_by_role("region", name="Samenvoegen")
     m.get_by_role("button", name="Dit ticket is dubbel? Samenvoegen met een ander ticket").click()
@@ -27,7 +27,7 @@ with server() as base:
     d.get_by_text("hierin samen").wait_for()
     page.screenshot(path=SHOTS + "samenvoegen.png")
     page.keyboard.press("Escape")
-    card = page.locator("article", has_text="Printer doet niks")
+    card = page.locator("[data-ticket-row]", has_text="Printer doet niks")
     card.get_by_text(f"dubbel van #{a}").wait_for()
     assert card.get_by_label(f"Status ticket {b}").input_value() == "Gesloten"
     card.get_by_role("button", name="Details & reacties").click()

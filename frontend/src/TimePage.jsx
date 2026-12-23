@@ -72,7 +72,7 @@ export default function TimePage({ clients, users, nameOf, clientName, onOpenTic
       <div className="flex flex-wrap items-end gap-3 bg-white rounded-xl shadow p-4">
         <label className="flex flex-col text-xs text-slate-500 gap-1">
           Periode
-          <select className="border rounded-lg p-2 text-sm text-slate-800" value={preset} onChange={e => choosePreset(e.target.value)} aria-label="Periode">
+          <select className="border rounded-md px-2.5 py-1.5 text-sm text-slate-800" value={preset} onChange={e => choosePreset(e.target.value)} aria-label="Periode">
             <option value="deze">Deze maand</option>
             <option value="vorige">Vorige maand</option>
             <option value="jaar">Dit jaar</option>
@@ -81,15 +81,15 @@ export default function TimePage({ clients, users, nameOf, clientName, onOpenTic
         </label>
         {preset === 'eigen' && (
           <>
-            <input type="date" aria-label="Vanaf" className="border rounded-lg p-2 text-sm" value={range.from}
+            <input type="date" aria-label="Vanaf" className="border rounded-md px-2.5 py-1.5 text-sm" value={range.from}
               onChange={e => e.target.value && setRange({ ...range, from: e.target.value })} />
-            <input type="date" aria-label="Tot en met" className="border rounded-lg p-2 text-sm" value={range.to}
+            <input type="date" aria-label="Tot en met" className="border rounded-md px-2.5 py-1.5 text-sm" value={range.to}
               onChange={e => e.target.value && setRange({ ...range, to: e.target.value })} />
           </>
         )}
         <label className="flex flex-col text-xs text-slate-500 gap-1">
           Klant
-          <select className="border rounded-lg p-2 text-sm text-slate-800" value={clientFilter} onChange={e => setClientFilter(e.target.value)} aria-label="Klant (uren)">
+          <select className="border rounded-md px-2.5 py-1.5 text-sm text-slate-800" value={clientFilter} onChange={e => setClientFilter(e.target.value)} aria-label="Klant (uren)">
             <option value="">Alle klanten</option>
             <option value="__geen__">Zonder klant</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -100,7 +100,7 @@ export default function TimePage({ clients, users, nameOf, clientName, onOpenTic
           Alleen factureerbaar
         </label>
         <button type="button" onClick={exportCsv} disabled={!visible.length}
-          className="ml-auto border rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50 cursor-pointer">
+          className="ml-auto border rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-50 cursor-pointer">
           Exporteren ({visible.length})
         </button>
       </div>
@@ -108,17 +108,17 @@ export default function TimePage({ clients, users, nameOf, clientName, onOpenTic
       {error && <p role="alert" className="bg-red-100 text-red-800 p-3 rounded">{error}</p>}
 
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl shadow p-5">
+        <div className="bg-white rounded-xl shadow p-4">
           <div className="text-sm text-slate-500">Totaal</div>
           <div className="text-3xl font-bold">{formatMinutes(total)}</div>
           <div className="text-xs text-slate-500">{decimalHours(total)} uur</div>
         </div>
-        <div className="bg-white rounded-xl shadow p-5">
+        <div className="bg-white rounded-xl shadow p-4">
           <div className="text-sm text-slate-500">Factureerbaar</div>
           <div className="text-3xl font-bold">{formatMinutes(billable)}</div>
           <div className="text-xs text-slate-500">{decimalHours(billable)} uur</div>
         </div>
-        <div className="bg-white rounded-xl shadow p-5">
+        <div className="bg-white rounded-xl shadow p-4">
           <div className="text-sm text-slate-500">Urenregels</div>
           <div className="text-3xl font-bold">{visible.length}</div>
           <div className="text-xs text-slate-500">{range.from} t/m {range.to}</div>
@@ -126,11 +126,11 @@ export default function TimePage({ clients, users, nameOf, clientName, onOpenTic
       </div>
 
       <div className="grid lg:grid-cols-5 gap-6">
-        <section className="lg:col-span-2 bg-white rounded-xl shadow p-5 h-fit">
+        <section className="lg:col-span-2 bg-white rounded-xl shadow p-4 h-fit">
           <div className="flex gap-2 mb-4" role="tablist" aria-label="Groeperen">
             {GROUPS.map(([id, label]) => (
               <button key={id} type="button" role="tab" aria-selected={group === id} onClick={() => setGroup(id)}
-                className={`rounded-full px-3 py-1 text-sm cursor-pointer ${group === id ? 'bg-[#101D35] text-white' : 'border'}`}>
+                className={`rounded-full px-3 py-1 text-sm cursor-pointer ${group === id ? 'bg-blue-600 text-white' : 'border'}`}>
                 {label}
               </button>
             ))}
@@ -158,7 +158,7 @@ export default function TimePage({ clients, users, nameOf, clientName, onOpenTic
           </table>
         </section>
 
-        <section className="lg:col-span-3 bg-white rounded-xl shadow p-5">
+        <section className="lg:col-span-3 bg-white rounded-xl shadow p-4">
           <h3 className="font-bold text-lg mb-3">Urenregels</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">

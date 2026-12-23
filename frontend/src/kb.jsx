@@ -50,7 +50,7 @@ export function renderArticle(body) {
       const code = []
       i++
       while (i < lines.length && !lines[i].trim().startsWith('```')) code.push(lines[i++])
-      out.push(<pre key={`c${out.length}`} className="mb-3 bg-slate-900 text-slate-100 rounded-lg p-3 overflow-x-auto text-sm"><code>{code.join('\n')}</code></pre>)
+      out.push(<pre key={`c${out.length}`} className="mb-3 bg-slate-900 text-slate-100 rounded-md px-3 py-2 overflow-x-auto text-sm"><code>{code.join('\n')}</code></pre>)
       continue
     }
 
@@ -58,7 +58,7 @@ export function renderArticle(body) {
     if (heading) {
       flushParagraph(); flushList()
       const level = heading[1].length
-      const cls = level === 1 ? 'text-xl font-bold mt-4 mb-2' : 'text-lg font-semibold mt-3 mb-2'
+      const cls = level === 1 ? 'text-base font-semibold mt-4 mb-2' : 'text-lg font-semibold mt-3 mb-2'
       out.push(level === 1
         ? <h3 key={`h${out.length}`} className={cls}>{inline(heading[2], `h${out.length}`)}</h3>
         : <h4 key={`h${out.length}`} className={cls}>{inline(heading[2], `h${out.length}`)}</h4>)

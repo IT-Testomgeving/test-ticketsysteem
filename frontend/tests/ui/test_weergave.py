@@ -9,19 +9,19 @@ with server() as base:
     api(page, "POST", "/api/tickets", {"title": "Printer doet het niet", "description": "Papier loopt vast", "priority": "Kritiek", "client_id": cid})
     api(page, "POST", "/api/tickets", {"title": "Wifi valt weg", "description": "Vooral in de middag", "priority": "Normaal"})
     page.reload()
-    page.locator("article").first.wait_for()
+    page.locator("[data-ticket-row]").first.wait_for()
     is_dark = lambda: page.evaluate("document.documentElement.classList.contains('dark')")
     assert not is_dark()
 
     # Knop in de kop
     page.get_by_role("button", name="Donkere modus").click()
     assert is_dark()
-    bg = page.evaluate("getComputedStyle(document.querySelector('article').closest('.bg-white')).backgroundColor")
-    assert bg == "rgb(21, 32, 51)", bg
+    bg = page.evaluate("getComputedStyle(document.querySelector('[data-ticket-row]').closest('.bg-white')).backgroundColor")
+    assert bg == "rgb(18, 28, 46)", bg
     page.screenshot(path=SHOTS + "donker_dashboard.png", full_page=True)
     page.get_by_role("button", name="Alle tickets").click()
     page.screenshot(path=SHOTS + "donker_tickets.png", full_page=True)
-    page.locator("article", has_text="Printer doet het niet").get_by_role("button", name="Details & reacties").click()
+    page.locator("[data-ticket-row]", has_text="Printer doet het niet").get_by_role("button", name="Details & reacties").click()
     page.get_by_role("dialog").get_by_role("region", name="Checklist").wait_for()
     page.screenshot(path=SHOTS + "donker_ticket.png")
     page.keyboard.press("Escape")
@@ -53,13 +53,13 @@ with server() as base:
 
     # Lettergrootte en compact
     page.get_by_label("Lettergrootte").select_option("groot")
-    assert page.evaluate("getComputedStyle(document.documentElement).fontSize") == "18px"
+    assert page.evaluate("getComputedStyle(document.documentElement).fontSize") == "16px"
     page.get_by_label("Lettergrootte").select_option("normaal")
     page.get_by_text("Compacte weergave").click()
     page.get_by_role("button", name="Alle tickets").click()
-    assert not page.locator("article .ticket-desc").first.is_visible()
-    pad = page.evaluate("getComputedStyle(document.querySelector('.ticket-card')).paddingTop")
-    assert pad == "8px", pad
+    assert not page.locator("[data-ticket-row] .ticket-sub").first.is_visible()
+    pad = page.evaluate("getComputedStyle(document.querySelector('.ticket-row td')).paddingTop")
+    assert pad == "3.5px", pad
     page.screenshot(path=SHOTS + "compact.png", full_page=True)
     print("weergave ok, paginafouten:", errors)
 browser.close(); p.stop()

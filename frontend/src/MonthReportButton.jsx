@@ -32,7 +32,7 @@ export default function MonthReportButton({ clientId, clients }) {
       {clientId === undefined && (
         <label className="text-sm">
           <span className="block font-semibold">Klant</span>
-          <select aria-label="Klant voor maandoverzicht" className="border rounded-lg p-2" value={chosen} onChange={e => setChosen(e.target.value)}>
+          <select aria-label="Klant voor maandoverzicht" className="border rounded-md px-2.5 py-1.5" value={chosen} onChange={e => setChosen(e.target.value)}>
             <option value="">Kies een klant...</option>
             {(clients || []).filter(c => c.active).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
@@ -40,13 +40,13 @@ export default function MonthReportButton({ clientId, clients }) {
       )}
       <label className="text-sm">
         <span className="block font-semibold">Maand</span>
-        <input aria-label="Maand voor overzicht" type="month" className="border rounded-lg p-2" value={month} onChange={e => setMonth(e.target.value)} />
+        <input aria-label="Maand voor overzicht" type="month" className="border rounded-md px-2.5 py-1.5" value={month} onChange={e => setMonth(e.target.value)} />
       </label>
       <button
         type="button"
         disabled={busy || !id || !/^\d{4}-\d{2}$/.test(month)}
         onClick={download}
-        className="bg-[#101D35] text-white rounded-lg px-4 py-2 font-semibold disabled:opacity-50 cursor-pointer"
+        className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-semibold disabled:opacity-50 cursor-pointer"
       >
         {busy ? 'PDF maken...' : 'Maandoverzicht (PDF)'}
       </button>

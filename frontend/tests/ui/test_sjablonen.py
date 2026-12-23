@@ -46,11 +46,12 @@ with server() as base:
     page.get_by_role("button", name="Ticket aanmaken").click()
     page.wait_for_timeout(700)
     assert len(db(base)["ticket_checklist_items"]) == 3
+    page.get_by_role("navigation", name="Hoofdmenu").get_by_role("button", name="Nieuw ticket").click()
     assert page.get_by_label("Sjabloon").input_value() == ""
 
     page.get_by_role("button", name="Alle tickets").click()
-    card = page.locator("article", has_text="Onboarding Jan Jansen")
-    card.get_by_text("☑ 0/3").wait_for()
+    card = page.locator("[data-ticket-row]", has_text="Onboarding Jan Jansen")
+    card.get_by_text("0/3", exact=True).wait_for()
     card.get_by_role("button", name="Details & reacties").click()
     d = page.get_by_role("dialog")
     c = d.get_by_role("region", name="Checklist")
@@ -70,7 +71,7 @@ with server() as base:
     d.locator("li", has_text="Tijdelijk wachtwoord per sms").first.wait_for()
     page.screenshot(path=SHOTS + "checklist.png")
     page.keyboard.press("Escape")
-    card.get_by_text("☑ 1/3").wait_for()
+    card.get_by_text("1/3", exact=True).wait_for()
 
     # Sjabloon bewerken en verwijderen
     page.get_by_role("button", name="Instellingen").click()

@@ -29,8 +29,8 @@ with server() as base:
     d.get_by_text("Totaal 1u 45m, factureerbaar 1u 15m").wait_for()
     page.screenshot(path=SHOTS + "uren_ticket.png")
     page.keyboard.press("Escape")
-    page.locator("article").get_by_title("Bestede tijd").wait_for()
-    assert "1u 45m" in page.locator("article").inner_text()
+    page.locator("[data-ticket-row]").get_by_title("Bestede tijd").wait_for()
+    assert "1u 45m" in page.locator("[data-ticket-row]").inner_text()
 
     page.get_by_role("button", name="Uren").click()
     page.get_by_text("Urenregels").first.wait_for()

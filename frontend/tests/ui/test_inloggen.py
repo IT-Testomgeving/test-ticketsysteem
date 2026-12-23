@@ -69,7 +69,7 @@ with sync_playwright() as p:
     assert pg.get_by_text("E-mailadres of wachtwoord klopt niet.").is_visible()
     pg.get_by_label("Wachtwoord").fill("goedwachtwoord1"); pg.get_by_role("button", name="Inloggen").click(); pg.wait_for_timeout(1200)
     assert pg.locator("header").get_by_text("Thijn Vennink").is_visible(); assert pg.get_by_text("Printer kapot").is_visible()
-    assert pg.get_by_text("door Piet Jansen").is_visible(), pg.locator("article").inner_text()
+    assert pg.get_by_text("door Piet Jansen").is_visible(), pg.locator("[data-ticket-row]").inner_text()
     pg.get_by_label("Toegewezen aan, ticket 1").select_option(ICT["id"]); pg.wait_for_timeout(500)
     assert st["assign"][-1] == {"assigned_to": ICT["id"]}
     pg.screenshot(path=SHOTS + "dashboard_ingelogd.png")

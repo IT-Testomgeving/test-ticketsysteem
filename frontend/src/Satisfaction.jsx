@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
+import { ThumbsUp, ThumbsDown } from './icons.js'
 
 export default function Satisfaction({ ticket, nameOf, onChanged }) {
   const [rating, setRating] = useState(null)
@@ -34,14 +35,14 @@ export default function Satisfaction({ ticket, nameOf, onChanged }) {
   const recorded = ticket.satisfaction && !editing
 
   return (
-    <section className="bg-white rounded-xl shadow p-5">
-      <h3 className="text-lg font-bold mb-1">Klanttevredenheid</h3>
+    <section className="bg-white rounded-xl shadow p-4">
+      <h3 className="text-[15px] font-semibold mb-1">Klanttevredenheid</h3>
       {error && <p role="alert" className="bg-red-100 text-red-800 p-2 rounded text-sm my-2">{error}</p>}
 
       {recorded ? (
         <div className="text-sm">
-          <p className="text-base">
-            <span aria-hidden="true">{ticket.satisfaction === 'positief' ? '👍' : '👎'}</span>{' '}
+          <p>
+            {ticket.satisfaction === 'positief' ? <ThumbsUp size={15} className="inline text-green-700 align-[-2px]" aria-hidden="true" /> : <ThumbsDown size={15} className="inline text-red-700 align-[-2px]" aria-hidden="true" />}{' '}
             <b>{ticket.satisfaction === 'positief' ? 'Klant is tevreden' : 'Klant is niet tevreden'}</b>
           </p>
           {ticket.satisfaction_comment && <p className="mt-1 whitespace-pre-wrap text-slate-700">“{ticket.satisfaction_comment}”</p>}
@@ -57,7 +58,7 @@ export default function Satisfaction({ ticket, nameOf, onChanged }) {
         <>
           <p className="text-sm text-slate-500 mb-3">Hoe reageerde de klant op de oplossing?</p>
           <div className="flex gap-2 mb-3" role="radiogroup" aria-label="Tevredenheid">
-            {[['positief', '👍', 'Tevreden'], ['negatief', '👎', 'Niet tevreden']].map(([value, icon, label]) => (
+            {[['positief', 'Tevreden'], ['negatief', 'Niet tevreden']].map(([value, label]) => (
               <button
                 key={value}
                 type="button"
@@ -70,14 +71,14 @@ export default function Satisfaction({ ticket, nameOf, onChanged }) {
                     : 'bg-white'
                 }`}
               >
-                <span aria-hidden="true">{icon}</span> {label}
+                {value === 'positief' ? <ThumbsUp size={15} className="inline align-[-2px]" aria-hidden="true" /> : <ThumbsDown size={15} className="inline align-[-2px]" aria-hidden="true" />} {label}
               </button>
             ))}
           </div>
           {rating && (
             <div className="space-y-2">
               <textarea
-                className="w-full border rounded-lg p-2 text-sm"
+                className="w-full border rounded-md px-2.5 py-1.5 text-sm"
                 rows={2}
                 maxLength={2000}
                 aria-label="Opmerking van de klant"
@@ -93,10 +94,10 @@ export default function Satisfaction({ ticket, nameOf, onChanged }) {
               )}
               <div className="flex gap-2">
                 <button type="button" disabled={busy} onClick={() => save(rating)}
-                  className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold disabled:opacity-50 cursor-pointer">
+                  className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-semibold disabled:opacity-50 cursor-pointer">
                   Vastleggen
                 </button>
-                {editing && <button type="button" onClick={() => setEditing(false)} className="border rounded-lg px-4 py-2 cursor-pointer">Annuleren</button>}
+                {editing && <button type="button" onClick={() => setEditing(false)} className="border rounded-md px-3 py-1.5 cursor-pointer">Annuleren</button>}
               </div>
             </div>
           )}

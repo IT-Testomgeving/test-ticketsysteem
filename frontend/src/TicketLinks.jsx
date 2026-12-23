@@ -54,8 +54,8 @@ export default function TicketLinks({ ticket, links, tickets, onOpenTicket, onCh
   const isDuplicate = links.some(l => l.relation === 'dubbel_van')
 
   return (
-    <section className="bg-white rounded-xl shadow p-5">
-      <h3 className="text-lg font-bold mb-3">Gekoppelde tickets ({links.length})</h3>
+    <section className="bg-white rounded-xl shadow p-4">
+      <h3 className="text-[15px] font-semibold mb-3">Gekoppelde tickets ({links.length})</h3>
       {error && <p role="alert" className="bg-red-100 text-red-800 p-2 rounded text-sm mb-3">{error}</p>}
 
       {links.length > 0 && (
@@ -84,19 +84,19 @@ export default function TicketLinks({ ticket, links, tickets, onOpenTicket, onCh
           {[['gerelateerd', 'Gerelateerd'], ['dubbel', 'Dit ticket is een dubbel']].map(([value, label]) => (
             <button key={value} type="button" role="radio" aria-checked={kind === value} disabled={value === 'dubbel' && isDuplicate}
               onClick={() => setKind(value)}
-              className={`rounded-full px-3 py-1 text-sm border cursor-pointer disabled:opacity-40 ${kind === value ? 'bg-[#101D35] text-white border-[#101D35]' : ''}`}>
+              className={`rounded-full px-3 py-1 text-sm border cursor-pointer disabled:opacity-40 ${kind === value ? 'bg-blue-600 text-white border-[#101D35]' : ''}`}>
               {label}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap gap-2">
-          <input className="border rounded-lg p-2 text-sm w-40" placeholder="Zoek #nummer of titel" aria-label="Zoek ticket om te koppelen"
+          <input className="border rounded-md px-2.5 py-1.5 text-sm w-40" placeholder="Zoek #nummer of titel" aria-label="Zoek ticket om te koppelen"
             value={search} onChange={e => setSearch(e.target.value)} />
-          <select className="border rounded-lg p-2 text-sm flex-1 min-w-48" aria-label="Ticket om te koppelen" value={target} onChange={e => setTarget(e.target.value)}>
+          <select className="border rounded-md px-2.5 py-1.5 text-sm flex-1 min-w-48" aria-label="Ticket om te koppelen" value={target} onChange={e => setTarget(e.target.value)}>
             <option value="">{kind === 'dubbel' ? 'Origineel ticket kiezen...' : 'Ticket kiezen...'}</option>
             {candidates.map(t => <option key={t.id} value={t.id}>#{t.id} {t.title}</option>)}
           </select>
-          <button disabled={busy} className="bg-blue-600 text-white rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50 cursor-pointer">Koppelen</button>
+          <button disabled={busy} className="bg-blue-600 text-white rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-50 cursor-pointer">Koppelen</button>
         </div>
         {kind === 'dubbel' && (
           <label className="flex items-center gap-2 text-sm cursor-pointer">

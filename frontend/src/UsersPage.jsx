@@ -96,8 +96,8 @@ export default function UsersPage({ currentUser, users, onReload }) {
   return (
     <div className="grid lg:grid-cols-3 gap-6">
 
-      <section className="bg-white rounded-xl shadow p-6 h-fit">
-        <h3 className="text-xl font-bold mb-1">Collega uitnodigen</h3>
+      <section className="bg-white rounded-xl shadow p-5 h-fit">
+        <h3 className="text-base font-semibold mb-1">Collega uitnodigen</h3>
         <p className="text-sm text-slate-500 mb-5">
           De collega krijgt een e-mail met een link en kiest zelf een wachtwoord.
         </p>
@@ -106,7 +106,7 @@ export default function UsersPage({ currentUser, users, onReload }) {
           <label className="block">
             <span className="font-semibold">Naam</span>
             <input
-              className="w-full border rounded-lg p-3 mt-1"
+              className="w-full border rounded-md px-3 py-2 mt-1"
               required
               maxLength={100}
               value={fullName}
@@ -118,7 +118,7 @@ export default function UsersPage({ currentUser, users, onReload }) {
             <span className="font-semibold">E-mailadres</span>
             <input
               type="email"
-              className="w-full border rounded-lg p-3 mt-1"
+              className="w-full border rounded-md px-3 py-2 mt-1"
               required
               value={email}
               onChange={e => setEmail(e.target.value)}
@@ -128,7 +128,7 @@ export default function UsersPage({ currentUser, users, onReload }) {
           <label className="block">
             <span className="font-semibold">Rol</span>
             <select
-              className="w-full border rounded-lg p-3 mt-1"
+              className="w-full border rounded-md px-3 py-2 mt-1"
               value={role}
               onChange={e => setRole(e.target.value)}
             >
@@ -139,7 +139,7 @@ export default function UsersPage({ currentUser, users, onReload }) {
 
           <button
             disabled={busy}
-            className="w-full bg-blue-600 text-white rounded-lg p-3 font-bold disabled:opacity-50 cursor-pointer"
+            className="w-full bg-blue-600 text-white rounded-lg p-2.5 font-semibold disabled:opacity-50 cursor-pointer"
           >
             {busy ? 'Versturen...' : 'Uitnodiging versturen'}
           </button>
@@ -151,8 +151,8 @@ export default function UsersPage({ currentUser, users, onReload }) {
         </div>
       </section>
 
-      <section className="lg:col-span-2 bg-white rounded-xl shadow p-6">
-        <h3 className="text-xl font-bold mb-5">Accounts ({users.length})</h3>
+      <section className="lg:col-span-2 bg-white rounded-xl shadow p-5">
+        <h3 className="text-base font-semibold mb-5">Accounts ({users.length})</h3>
 
         {message && (
           <p
@@ -200,7 +200,7 @@ export default function UsersPage({ currentUser, users, onReload }) {
 
                 <div className="flex flex-wrap gap-3 mt-4">
                   <select
-                    className="border rounded-lg p-2"
+                    className="border rounded-md px-2.5 py-1.5"
                     aria-label={`Rol van ${user.full_name || user.email}`}
                     value={user.role}
                     disabled={isSelf}
@@ -219,7 +219,7 @@ export default function UsersPage({ currentUser, users, onReload }) {
                     <button
                       type="button"
                       onClick={() => toggleActive(user)}
-                      className={`rounded-lg px-4 py-2 font-semibold cursor-pointer ${
+                      className={`rounded-md px-3 py-1.5 font-semibold cursor-pointer ${
                         user.active ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-800'
                       }`}
                     >
@@ -231,7 +231,7 @@ export default function UsersPage({ currentUser, users, onReload }) {
                     <button
                       type="button"
                       onClick={() => resendInvite(user)}
-                      className="border rounded-lg px-4 py-2 font-semibold cursor-pointer"
+                      className="border rounded-md px-3 py-1.5 font-semibold cursor-pointer"
                     >
                       Uitnodiging opnieuw sturen
                     </button>

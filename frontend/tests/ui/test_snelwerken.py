@@ -10,7 +10,7 @@ with server() as base:
         api(page, "POST", "/api/tickets", {"title": t, "client_id": cid})
     page.reload()
     page.get_by_role("button", name="Alle tickets").click()
-    card = lambda title: page.locator("article", has_text=title)
+    card = lambda title: page.locator("[data-ticket-row]", has_text=title)
     toast = page.get_by_role("status", name="Ongedaan maken")
     ticket = lambda tid: next(t for t in db(base)["tickets"] if t["id"] == tid)
 

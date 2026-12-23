@@ -18,7 +18,7 @@ export default function UndoToast({ toast, onUndo, onExpire }) {
   return (
     <div role="status" aria-label="Ongedaan maken" className="fixed bottom-5 right-5 z-[70] bg-[#101D35] text-white rounded-xl shadow-2xl px-4 py-3 flex items-center gap-4 max-w-[90vw]">
       <span className="text-sm">{toast.text}</span>
-      <button type="button" onClick={() => onUndo(toast)} className="bg-[#D4DF00] text-[#101D35] rounded-lg px-3 py-1 text-sm font-bold cursor-pointer whitespace-nowrap">
+      <button type="button" onClick={() => onUndo(toast)} className="bg-[#D4DF00] text-[#101D35] rounded-md px-2.5 py-1 text-sm font-bold cursor-pointer whitespace-nowrap">
         Ongedaan maken ({left})
       </button>
     </div>

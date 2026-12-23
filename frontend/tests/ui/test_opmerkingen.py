@@ -5,6 +5,7 @@ errors = []
 with server() as base:
     page = new_page(browser, errors)
     login(page, base, "ict")
+    page.get_by_role("navigation", name="Hoofdmenu").get_by_role("button", name="Nieuw ticket").click()
     page.get_by_label("Titel").fill("Monitor flikkert")
     page.get_by_label("Omschrijving").fill("Bureau 12, sinds vanochtend")
     page.get_by_role("button", name="Ticket aanmaken").click()

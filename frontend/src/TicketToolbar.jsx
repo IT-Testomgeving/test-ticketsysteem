@@ -10,7 +10,7 @@ function Select({ label, value, onChange, children }) {
       <label htmlFor={id} className="text-xs text-slate-500">{label}</label>
       <select
         id={id}
-        className="border rounded-lg p-2 text-sm text-slate-800 bg-white min-w-36"
+        className="border rounded-md px-2.5 py-1.5 text-sm text-slate-800 bg-white min-w-36"
         value={value}
         onChange={e => onChange(e.target.value)}
       >
@@ -95,7 +95,7 @@ export default function TicketToolbar({
         type="button"
         onClick={onExport}
         disabled={!exportCount}
-        className="ml-auto border rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50 cursor-pointer"
+        className="ml-auto border rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
         title="Exporteert de tickets die je nu ziet, met filters"
       >
         Exporteren ({exportCount})

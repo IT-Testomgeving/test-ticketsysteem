@@ -57,7 +57,7 @@ with server() as base:
     t = db(base)["tickets"][0]
     assert t["contract_id"] == c["id"] and t["response_due_at"], t
     page.get_by_role("button", name="Alle tickets").click()
-    page.locator("article", has_text="Server plat").get_by_role("button", name="Details & reacties").click()
+    page.locator("[data-ticket-row]", has_text="Server plat").get_by_role("button", name="Details & reacties").click()
     d = page.get_by_role("dialog")
     d.get_by_text("Contract:").wait_for()
     d.get_by_text("Beheer 2027", exact=True).wait_for()
@@ -74,7 +74,7 @@ with server() as base:
         "due_at": "2099-01-01T09:00:00Z", "created_at": "2026-01-01T08:00:00Z", "updated_at": "2026-01-01T08:00:00Z"}])
     page.reload()
     page.get_by_role("button", name="Alle tickets").click()
-    page.locator("article", has_text="Te laat").get_by_text("Reactie te laat").first.wait_for()
+    page.locator("[data-ticket-row]", has_text="Te laat").get_by_text("Reactie te laat").first.wait_for()
 
     # ICT ziet contracten maar kan ze niet beheren
     page2 = new_page(browser, errors)

@@ -20,7 +20,7 @@ function weekLabel(date) {
 
 function StatTile({ label, value, hint, tone = '' }) {
   return (
-    <div className={`rounded-xl shadow p-5 bg-white ${tone}`}>
+    <div className={`rounded-xl shadow p-4 bg-white ${tone}`}>
       <div className="text-sm text-slate-500">{label}</div>
       <div className="text-3xl font-bold mt-1 text-slate-900">{value}</div>
       {hint && <div className="text-xs text-slate-500 mt-1">{hint}</div>}
@@ -32,7 +32,7 @@ function ChartCard({ title, subtitle, table, children, className = '' }) {
   const [showTable, setShowTable] = useState(false)
 
   return (
-    <section className={`bg-white rounded-xl shadow p-5 ${className}`}>
+    <section className={`bg-white rounded-xl shadow p-4 ${className}`}>
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
           <h3 className="font-bold text-lg text-slate-900">{title}</h3>
@@ -187,7 +187,7 @@ function WeekChart({ weeks }) {
 
       {hover !== null && (
         <div
-          className="pointer-events-none absolute top-8 z-10 rounded-lg bg-[#101D35] text-white text-sm px-3 py-2 shadow-lg"
+          className="pointer-events-none absolute top-8 z-10 rounded-lg bg-blue-600 text-white text-sm px-3 py-2 shadow-lg"
           style={{ left: `${tipLeft}%`, transform: tipLeft > 60 ? 'translateX(-105%)' : 'translateX(8px)' }}
         >
           <div className="font-semibold mb-1">
@@ -260,7 +260,7 @@ export default function StatsPage({ tickets, categories, nameOf, clientName }) {
         <label htmlFor="stats-period" className="text-sm text-slate-600">Periode</label>
         <select
           id="stats-period"
-          className="border rounded-lg p-2 bg-white"
+          className="border rounded-md px-2.5 py-1.5 bg-white"
           value={days}
           onChange={e => setDays(Number(e.target.value))}
         >
@@ -316,7 +316,7 @@ export default function StatsPage({ tickets, categories, nameOf, clientName }) {
           title="Klanttevredenheid per klant"
           subtitle={`% tevreden, ${periodLabel}; laagste eerst`}
           table={{
-            columns: ['Klant', '% tevreden', '👍', '👎'],
+            columns: ['Klant', '% tevreden', 'Tevreden', 'Niet tevreden'],
             rows: stats.satisfactionByClient.map(r => [r.label, `${r.value}%`, r.positive, r.negative])
           }}
         >

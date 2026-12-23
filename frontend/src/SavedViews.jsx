@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Users } from './icons.js'
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
 
@@ -22,9 +23,9 @@ export default function SavedViews({ views, current, isAdmin, onApply, onSave, o
     <div className="mb-4" role="region" aria-label="Opgeslagen weergaven">
       <div className="flex flex-wrap items-center gap-2">
         {views.map(v => (
-          <span key={v.id} className={`inline-flex items-center rounded-full border text-sm ${activeId === v.id ? 'bg-[#101D35] text-white border-[#101D35]' : ''}`}>
+          <span key={v.id} className={`inline-flex items-center rounded-full border text-sm ${activeId === v.id ? 'bg-blue-600 text-white border-[#101D35]' : ''}`}>
             <button type="button" onClick={() => onApply(v)} className="pl-3 pr-2 py-1 cursor-pointer" title={v.shared ? 'Gedeeld met het team' : 'Alleen voor jou'}>
-              {v.shared ? '👥 ' : ''}{v.name}
+              {v.shared && <Users size={13} className="inline align-[-2px] mr-1" aria-hidden="true" />}{v.name}{v.shared && <span className="sr-only"> (gedeeld)</span>}
             </button>
             {(v.shared ? isAdmin : v.mine) && (
               <button type="button" aria-label={`Weergave ${v.name} verwijderen`} onClick={() => window.confirm(`Weergave "${v.name}" verwijderen?`) && onDelete(v)}
@@ -40,12 +41,12 @@ export default function SavedViews({ views, current, isAdmin, onApply, onSave, o
       </div>
       {saving && (
         <form onSubmit={submit} className="flex flex-wrap items-center gap-2 mt-2 text-sm">
-          <input autoFocus className="border rounded-lg p-2" aria-label="Naam weergave" placeholder="Naam, bijv. Kritiek van mij" maxLength={60} required value={name} onChange={e => setName(e.target.value)} />
+          <input autoFocus className="border rounded-md px-2.5 py-1.5" aria-label="Naam weergave" placeholder="Naam, bijv. Kritiek van mij" maxLength={60} required value={name} onChange={e => setName(e.target.value)} />
           {isAdmin && (
             <label className="flex items-center gap-1 cursor-pointer"><input type="checkbox" checked={shared} onChange={e => setShared(e.target.checked)} /> Delen met het team</label>
           )}
-          <button className="bg-blue-600 text-white rounded-lg px-3 py-2 font-semibold cursor-pointer">Opslaan</button>
-          <button type="button" onClick={() => { setSaving(false); setError('') }} className="border rounded-lg px-3 py-2 cursor-pointer">Annuleren</button>
+          <button className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-semibold cursor-pointer">Opslaan</button>
+          <button type="button" onClick={() => { setSaving(false); setError('') }} className="border rounded-md px-3 py-1.5 cursor-pointer">Annuleren</button>
           {error && <span role="alert" className="text-red-700">{error}</span>}
         </form>
       )}

@@ -35,10 +35,10 @@ export default function TicketVisits({ ticket, tickets, users, clients, user, na
 
   const now = Date.now()
   return (
-    <section className="bg-white rounded-xl shadow p-5" aria-label="Bezoeken">
+    <section className="bg-white rounded-xl shadow p-4" aria-label="Bezoeken">
       <div className="flex items-center justify-between gap-3 mb-2">
-        <h3 className="text-lg font-bold">Bezoeken ({visits.length})</h3>
-        {!editing && <button type="button" onClick={() => setEditing('new')} className="border rounded-lg px-3 py-1 text-sm font-semibold cursor-pointer">Bezoek plannen</button>}
+        <h3 className="text-[15px] font-semibold">Bezoeken ({visits.length})</h3>
+        {!editing && <button type="button" onClick={() => setEditing('new')} className="border rounded-md px-2.5 py-1 text-sm font-semibold cursor-pointer">Bezoek plannen</button>}
       </div>
       {message && <p role="status" className="p-2 rounded text-sm mb-2 bg-amber-100 text-amber-900">{message.text}</p>}
       {editing && (
@@ -64,7 +64,7 @@ export default function TicketVisits({ ticket, tickets, users, clients, user, na
               <b>{formatDay(localParts(v.starts_at).date)} {formatVisitTime(v)}</b> · {nameOf(v.user_id)}
               {v.location && <span className="block text-xs">{v.location}</span>}
             </span>
-            <button type="button" onClick={() => setEditing(v)} className="border rounded-lg px-3 py-1 cursor-pointer">Wijzigen</button>
+            <button type="button" onClick={() => setEditing(v)} className="border rounded-md px-2.5 py-1 cursor-pointer">Wijzigen</button>
           </li>
         ))}
       </ul>

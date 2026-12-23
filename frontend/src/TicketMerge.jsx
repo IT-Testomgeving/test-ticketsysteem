@@ -27,24 +27,24 @@ export default function TicketMerge({ ticket, tickets, clientName, onMerged }) {
 
   if (CLOSED_STATUSES.includes(ticket.status) && !open) return null
   return (
-    <section className="bg-white rounded-xl shadow p-5" aria-label="Samenvoegen">
+    <section className="bg-white rounded-xl shadow p-4" aria-label="Samenvoegen">
       {!open ? (
         <button type="button" onClick={() => setOpen(true)} className="text-sm text-blue-700 underline cursor-pointer">
           Dit ticket is dubbel? Samenvoegen met een ander ticket
         </button>
       ) : (
         <form onSubmit={merge} className="space-y-2">
-          <h3 className="text-lg font-bold">Samenvoegen</h3>
+          <h3 className="text-[15px] font-semibold">Samenvoegen</h3>
           <p className="text-sm text-slate-600">Kies het ticket dat blijft. Alles van #{ticket.id} gaat daarheen en #{ticket.id} wordt gesloten met een verwijzing.</p>
-          <select className="w-full border rounded-lg p-2" aria-label="Samenvoegen in" required value={target} onChange={e => setTarget(e.target.value)}>
+          <select className="w-full border rounded-md px-2.5 py-1.5" aria-label="Samenvoegen in" required value={target} onChange={e => setTarget(e.target.value)}>
             <option value="">Kies een ticket...</option>
             {options.map(t => (
               <option key={t.id} value={t.id}>#{t.id} {t.title}{t.client_id ? ` – ${clientName(t.client_id)}` : ''}</option>
             ))}
           </select>
           <div className="flex gap-2">
-            <button disabled={busy || !target} className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold disabled:opacity-50 cursor-pointer">{busy ? 'Bezig...' : 'Samenvoegen'}</button>
-            <button type="button" onClick={() => { setOpen(false); setError('') }} className="border rounded-lg px-4 py-2 cursor-pointer">Annuleren</button>
+            <button disabled={busy || !target} className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-semibold disabled:opacity-50 cursor-pointer">{busy ? 'Bezig...' : 'Samenvoegen'}</button>
+            <button type="button" onClick={() => { setOpen(false); setError('') }} className="border rounded-md px-3 py-1.5 cursor-pointer">Annuleren</button>
           </div>
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         </form>

@@ -49,7 +49,7 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(800)
     assert pg.locator("h2").inner_text() == "Dashboard"
     pg.set_viewport_size({"width": 390, "height": 844})
-    pg.get_by_role("button", name="☰ Menu").click()
+    pg.get_by_role("button", name="Menu", exact=True).click()
     pg.get_by_role("button", name="Instellingen").click(); pg.wait_for_timeout(300)
     pg.screenshot(path="/tmp/ticket-shots/settings_mobile.png", full_page=True)
     print("errors:", errors); print("ALLES OK")

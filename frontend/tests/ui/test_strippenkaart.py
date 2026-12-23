@@ -29,7 +29,7 @@ with server() as base:
     page.get_by_role("button", name="Ticket aanmaken").click()
     page.wait_for_timeout(500)
     page.get_by_role("button", name="Alle tickets").click()
-    page.locator("article", has_text="Nieuwe pc").get_by_role("button", name="Details & reacties").click()
+    page.locator("[data-ticket-row]", has_text="Nieuwe pc").get_by_role("button", name="Details & reacties").click()
     d = page.get_by_role("dialog")
     d.get_by_text("Strippenkaart · Saldo: 2 uur").wait_for()
     d.get_by_placeholder("1:30").fill("2:30")

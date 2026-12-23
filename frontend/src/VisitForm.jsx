@@ -41,10 +41,10 @@ export default function VisitForm({ visit, ticketId, tickets, users, clients, cu
   }
 
   return (
-    <form onSubmit={submit} className="grid sm:grid-cols-2 gap-2 border rounded-lg p-3 bg-slate-50" aria-label="Bezoek">
+    <form onSubmit={submit} className="grid sm:grid-cols-2 gap-2 border rounded-md px-3 py-2 bg-slate-50" aria-label="Bezoek">
       {!ticketId && (
         <label className="text-sm sm:col-span-2">Ticket *
-          <select className="w-full border rounded-lg p-2 mt-1" aria-label="Ticket voor bezoek" required value={form.ticket_id}
+          <select className="w-full border rounded-md px-2.5 py-1.5 mt-1" aria-label="Ticket voor bezoek" required value={form.ticket_id}
             onChange={e => setForm({ ...form, ticket_id: e.target.value, location: form.location || addressFor(e.target.value) })}>
             <option value="">Kies een ticket...</option>
             {openTickets.map(t => (
@@ -54,32 +54,32 @@ export default function VisitForm({ visit, ticketId, tickets, users, clients, cu
         </label>
       )}
       <label className="text-sm">Collega *
-        <select className="w-full border rounded-lg p-2 mt-1" aria-label="Collega" required value={form.user_id} onChange={set('user_id')}>
+        <select className="w-full border rounded-md px-2.5 py-1.5 mt-1" aria-label="Collega" required value={form.user_id} onChange={set('user_id')}>
           <option value="">Kies...</option>
           {users.filter(u => u.active !== false).map(u => <option key={u.id} value={u.id}>{u.full_name || u.email}</option>)}
         </select>
       </label>
       <label className="text-sm">Datum *
-        <input type="date" className="w-full border rounded-lg p-2 mt-1" aria-label="Datum bezoek" required value={form.date} onChange={set('date')} />
+        <input type="date" className="w-full border rounded-md px-2.5 py-1.5 mt-1" aria-label="Datum bezoek" required value={form.date} onChange={set('date')} />
       </label>
       <label className="text-sm">Van *
-        <input type="time" className="w-full border rounded-lg p-2 mt-1" aria-label="Van" required value={form.from} onChange={set('from')} />
+        <input type="time" className="w-full border rounded-md px-2.5 py-1.5 mt-1" aria-label="Van" required value={form.from} onChange={set('from')} />
       </label>
       <label className="text-sm">Tot *
-        <input type="time" className="w-full border rounded-lg p-2 mt-1" aria-label="Tot" required value={form.to} onChange={set('to')} />
+        <input type="time" className="w-full border rounded-md px-2.5 py-1.5 mt-1" aria-label="Tot" required value={form.to} onChange={set('to')} />
       </label>
       <label className="text-sm sm:col-span-2">Locatie
-        <input className="w-full border rounded-lg p-2 mt-1" aria-label="Locatie" maxLength={300} value={form.location} onChange={set('location')} />
+        <input className="w-full border rounded-md px-2.5 py-1.5 mt-1" aria-label="Locatie" maxLength={300} value={form.location} onChange={set('location')} />
       </label>
       <label className="text-sm sm:col-span-2">Notitie
-        <textarea className="w-full border rounded-lg p-2 mt-1" aria-label="Notitie bezoek" rows={2} maxLength={2000} value={form.notes} onChange={set('notes')} />
+        <textarea className="w-full border rounded-md px-2.5 py-1.5 mt-1" aria-label="Notitie bezoek" rows={2} maxLength={2000} value={form.notes} onChange={set('notes')} />
       </label>
       {error && <p role="alert" className="sm:col-span-2 text-sm text-red-700">{error}</p>}
       <div className="sm:col-span-2 flex flex-wrap gap-2">
-        <button className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold cursor-pointer">{visit ? 'Opslaan' : 'Bezoek plannen'}</button>
-        <button type="button" onClick={onCancel} className="border rounded-lg px-4 py-2 cursor-pointer">Annuleren</button>
+        <button className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-semibold cursor-pointer">{visit ? 'Opslaan' : 'Bezoek plannen'}</button>
+        <button type="button" onClick={onCancel} className="border rounded-md px-3 py-1.5 cursor-pointer">Annuleren</button>
         {visit && onDelete && (
-          <button type="button" onClick={onDelete} className="ml-auto text-red-700 rounded-lg px-4 py-2 hover:bg-red-50 cursor-pointer">Bezoek verwijderen</button>
+          <button type="button" onClick={onDelete} className="ml-auto text-red-700 rounded-md px-3 py-1.5 hover:bg-red-50 cursor-pointer">Bezoek verwijderen</button>
         )}
       </div>
     </form>

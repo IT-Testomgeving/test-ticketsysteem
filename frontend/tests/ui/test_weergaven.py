@@ -37,7 +37,7 @@ with server() as base:
     views.get_by_role("button", name="Annuleren").click()
 
     # Wisselen tussen weergaven
-    views.get_by_role("button", name="👥 Alle kritieke", exact=True).click()
+    views.get_by_role("button", name="Alle kritieke (gedeeld)", exact=True).click()
     page.get_by_text("Tickets (2)").wait_for()
     assert page.get_by_label("Zoek tickets").input_value() == ""
     page.get_by_text("Alles selecteren (2)").wait_for()  # lijst
@@ -51,7 +51,7 @@ with server() as base:
     login(page2, base, "ict")
     page2.get_by_role("button", name="Alle tickets").click()
     v2 = page2.get_by_role("region", name="Opgeslagen weergaven")
-    v2.get_by_role("button", name="👥 Alle kritieke", exact=True).wait_for()
+    v2.get_by_role("button", name="Alle kritieke (gedeeld)", exact=True).wait_for()
     assert v2.get_by_role("button", name="Wifi op bord", exact=True).count() == 0
     assert v2.get_by_role("button", name="Weergave Alle kritieke verwijderen").count() == 0
 

@@ -3,6 +3,7 @@ import { apiFetch, readError } from './auth.js'
 import VisitForm from './VisitForm.jsx'
 import { saveVisit, deleteVisit } from './visitApi.js'
 import { addDays, weekStart, todayLocal, localParts, formatDay, formatVisitTime, weekNumber, toIso } from './visits.js'
+import { ChevronRight, ChevronLeft } from './icons.js'
 
 function CalendarLink() {
   const [status, setStatus] = useState(null)
@@ -33,8 +34,8 @@ function CalendarLink() {
 
   if (status && !status.available) return null
   return (
-    <section className="bg-white rounded-xl shadow p-5" aria-label="Agenda in Outlook">
-      <h3 className="text-lg font-bold mb-1">Jouw bezoeken in Outlook</h3>
+    <section className="bg-white rounded-xl shadow p-4" aria-label="Agenda in Outlook">
+      <h3 className="text-[15px] font-semibold mb-1">Jouw bezoeken in Outlook</h3>
       <p className="text-sm text-slate-600 mb-3">
         Maak een persoonlijke link en voeg die in Outlook toe via <b>Agenda toevoegen → Abonneren vanaf internet</b>.
         Outlook ververst de agenda zelf (meestal binnen een paar uur). Iedereen met de link kan je bezoeken zien: deel hem niet.
@@ -44,17 +45,17 @@ function CalendarLink() {
           <p className="font-semibold mb-1">Je nieuwe link (wordt maar één keer getoond):</p>
           <div className="flex gap-2">
             <input readOnly aria-label="Agendalink" className="flex-1 border rounded p-2 font-mono text-xs" value={link.url} onFocus={e => e.target.select()} />
-            <button type="button" onClick={() => navigator.clipboard?.writeText(link.url)} className="border rounded-lg px-3 py-1 bg-white cursor-pointer">Kopiëren</button>
+            <button type="button" onClick={() => navigator.clipboard?.writeText(link.url)} className="border rounded-md px-2.5 py-1 bg-white cursor-pointer">Kopiëren</button>
           </div>
           <a className="text-blue-700 underline mt-2 inline-block" href={link.webcal}>Direct openen in je agenda-app</a>
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {status?.active && !link && <span className="text-slate-600">Je hebt een actieve link.</span>}
-        <button type="button" onClick={create} className="bg-[#101D35] text-white rounded-lg px-3 py-2 font-semibold cursor-pointer">
+        <button type="button" onClick={create} className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-semibold cursor-pointer">
           {status?.active ? 'Nieuwe link maken' : 'Link maken'}
         </button>
-        {status?.active && <button type="button" onClick={revoke} className="border rounded-lg px-3 py-2 cursor-pointer">Link uitzetten</button>}
+        {status?.active && <button type="button" onClick={revoke} className="border rounded-md px-3 py-1.5 cursor-pointer">Link uitzetten</button>}
       </div>
       {error && <p role="alert" className="text-sm text-red-700 mt-2">{error}</p>}
     </section>
@@ -104,20 +105,20 @@ export default function AgendaPage({ user, users, tickets, clients, onOpenTicket
 
   return (
     <div className="space-y-6">
-      <section className="bg-white rounded-xl shadow p-5">
+      <section className="bg-white rounded-xl shadow p-4">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div className="flex items-center gap-2">
-            <button type="button" aria-label="Vorige week" onClick={() => setMonday(addDays(monday, -7))} className="border rounded-lg px-3 py-2 cursor-pointer">←</button>
-            <button type="button" onClick={() => setMonday(weekStart(today))} className="border rounded-lg px-3 py-2 text-sm cursor-pointer">Deze week</button>
-            <button type="button" aria-label="Volgende week" onClick={() => setMonday(addDays(monday, 7))} className="border rounded-lg px-3 py-2 cursor-pointer">→</button>
-            <h3 className="text-lg font-bold ml-2">Week {weekNumber(monday)} <span className="font-normal text-slate-500 text-sm">{formatDay(monday)} – {formatDay(addDays(monday, 6))}</span></h3>
+            <button type="button" aria-label="Vorige week" onClick={() => setMonday(addDays(monday, -7))} className="border rounded-md px-2 py-1.5 cursor-pointer"><ChevronLeft size={16} aria-hidden="true" /></button>
+            <button type="button" onClick={() => setMonday(weekStart(today))} className="border rounded-md px-3 py-1.5 text-sm cursor-pointer">Deze week</button>
+            <button type="button" aria-label="Volgende week" onClick={() => setMonday(addDays(monday, 7))} className="border rounded-md px-2 py-1.5 cursor-pointer"><ChevronRight size={16} aria-hidden="true" /></button>
+            <h3 className="text-[15px] font-semibold ml-2">Week {weekNumber(monday)} <span className="font-normal text-slate-500 text-sm">{formatDay(monday)} – {formatDay(addDays(monday, 6))}</span></h3>
           </div>
           <div className="flex items-center gap-2">
-            <select aria-label="Agenda van" className="border rounded-lg p-2 text-sm" value={who} onChange={e => setWho(e.target.value)}>
+            <select aria-label="Agenda van" className="border rounded-md px-2.5 py-1.5 text-sm" value={who} onChange={e => setWho(e.target.value)}>
               <option value="">Iedereen</option>
               {users.filter(u => u.active !== false).map(u => <option key={u.id} value={u.id}>{u.id === user?.id ? 'Mijn agenda' : u.full_name || u.email}</option>)}
             </select>
-            <button type="button" onClick={() => setEditing('new')} className="bg-blue-600 text-white rounded-lg px-3 py-2 text-sm font-bold cursor-pointer">Bezoek plannen</button>
+            <button type="button" onClick={() => setEditing('new')} className="bg-blue-600 text-white rounded-md px-3 py-1.5 text-sm font-bold cursor-pointer">Bezoek plannen</button>
           </div>
         </div>
 
@@ -148,7 +149,7 @@ export default function AgendaPage({ user, users, tickets, clients, onOpenTicket
                 <ul className="space-y-1">
                   {list.map(v => (
                     <li key={v.id}>
-                      <button type="button" onClick={() => setEditing(v)} className="w-full text-left rounded bg-[#101D35] text-white p-2 text-xs hover:opacity-90 cursor-pointer">
+                      <button type="button" onClick={() => setEditing(v)} className="w-full text-left rounded bg-blue-600 text-white p-2 text-xs hover:opacity-90 cursor-pointer">
                         <div className="font-semibold">{formatVisitTime(v)}</div>
                         <div className="truncate">{v.client_name || 'Geen klant'}</div>
                         <div className="truncate opacity-80">#{v.ticket_id} {v.ticket_title}</div>

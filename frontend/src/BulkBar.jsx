@@ -8,7 +8,7 @@ export default function BulkBar({ count, statuses, users, user, busy, onStatus, 
     <div
       role="region"
       aria-label="Bulkacties"
-      className="sticky top-2 z-30 mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-[#101D35] text-white p-3 shadow-lg"
+      className="sticky top-2 z-30 mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-blue-600 text-white p-3 shadow-lg"
     >
       <span className="font-bold px-2">{count} geselecteerd</span>
 
@@ -26,7 +26,7 @@ export default function BulkBar({ count, statuses, users, user, busy, onStatus, 
         type="button"
         disabled={!status || busy}
         onClick={() => { onStatus(status); setStatus('') }}
-        className="bg-[#D4DF00] text-[#101D35] rounded-lg px-3 py-2 font-semibold disabled:opacity-50 cursor-pointer"
+        className="bg-[#D4DF00] text-[#101D35] rounded-md px-3 py-1.5 font-semibold disabled:opacity-50 cursor-pointer"
       >
         Toepassen
       </button>
@@ -50,7 +50,7 @@ export default function BulkBar({ count, statuses, users, user, busy, onStatus, 
             type="button"
             disabled={!assignee || busy}
             onClick={() => { onAssign(assignee === '__niemand__' ? null : assignee); setAssignee('') }}
-            className="bg-[#D4DF00] text-[#101D35] rounded-lg px-3 py-2 font-semibold disabled:opacity-50 cursor-pointer"
+            className="bg-[#D4DF00] text-[#101D35] rounded-md px-3 py-1.5 font-semibold disabled:opacity-50 cursor-pointer"
           >
             Toewijzen
           </button>
@@ -61,7 +61,7 @@ export default function BulkBar({ count, statuses, users, user, busy, onStatus, 
         type="button"
         disabled={busy}
         onClick={onDelete}
-        className="bg-red-600 rounded-lg px-3 py-2 font-semibold disabled:opacity-50 cursor-pointer"
+        className="bg-red-600 rounded-md px-3 py-1.5 font-semibold disabled:opacity-50 cursor-pointer"
       >
         Verwijderen
       </button>
