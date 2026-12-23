@@ -33,7 +33,8 @@ export const DEFAULT_SETTINGS = {
   defaultSort: 'nieuwste',
   theme: 'systeem',
   compact: false,
-  fontSize: 'normaal'
+  fontSize: 'normaal',
+  ticketView: 'lijst'
 }
 
 function isValid(key, value, statuses) {
@@ -52,6 +53,8 @@ function isValid(key, value, statuses) {
       return THEMES.some(([id]) => id === value)
     case 'fontSize':
       return FONT_SIZES.some(([id]) => id === value)
+    case 'ticketView':
+      return ['lijst', 'bord'].includes(value)
     case 'compact':
       return typeof value === 'boolean'
     case 'refreshSeconds':
