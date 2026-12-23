@@ -3,6 +3,14 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.21.0 – 23 december 2026
+
+- Opgeslagen weergaven boven de ticketlijst: status, zoekterm, filters, sortering en lijst/bord in één klik
+- "+ Huidige filters opslaan": persoonlijk, of (beheerder) gedeeld met het team (👥)
+- Eigen weergaven verwijder je zelf; gedeelde alleen een beheerder
+- Back-up bevat ook opgeslagen weergaven
+- supabase/22-weergaven.sql (nog uitvoeren in Supabase)
+
 ## 1.20.0 – 23 december 2026
 
 - Nieuwe pagina "Bord": kolommen per status, kaartjes met prioriteitskleur, klant en SLA

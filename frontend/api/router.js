@@ -61,6 +61,8 @@ import calendarFeed from './_routes/calendar/[token].js'
 import teamsStatus from './_routes/teams/status.js'
 import teamsTest from './_routes/teams/test.js'
 import teamsSummary from './_routes/teams/summary.js'
+import views from './_routes/views/index.js'
+import view from './_routes/views/[id].js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -124,7 +126,9 @@ export const ROUTES = [
   ['calendar/:token', calendarFeed],
   ['teams/status', teamsStatus],
   ['teams/test', teamsTest],
-  ['teams/summary', teamsSummary]
+  ['teams/summary', teamsSummary],
+  ['views', views],
+  ['views/:id', view]
 ].map(([pattern, handler]) => [pattern.split('/'), handler])
 
 export function match(path) {
