@@ -3,6 +3,7 @@ import { requireUser, isStaff } from '../../../_lib/auth.js'
 import { getTicket } from '../../../_lib/events.js'
 import { notifyChange } from '../../../_lib/realtime.js'
 import { notifyTicket } from '../../../_lib/notify.js'
+import { notifyMentions } from '../../../_lib/inbox.js'
 
 const COMMENT_KINDS = ['notitie', 'gebeld', 'gemaild', 'bezoek']
 
@@ -45,7 +46,8 @@ export default async function handler(req, res) {
     await supabase.from('tickets').update({ updated_by: user.id, updated_at: now, ...firstResponse }).eq('id', id)
     await Promise.all([
       notifyChange(id, 'comment'),
-      notifyTicket('comment', { req, actor: user, ticket, extra: { body: text, internal: data.internal } })
+      notifyTicket('comment', { req, actor: user, ticket, extra: { body: text, internal: data.internal } }),
+      text.includes('@') ? notifyMentions({ text, ticket, actor: user }) : null
     ])
 
     return res.status(201).json(data)

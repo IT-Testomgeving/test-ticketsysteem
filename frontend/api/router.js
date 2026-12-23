@@ -65,6 +65,7 @@ import views from './_routes/views/index.js'
 import view from './_routes/views/[id].js'
 import timer from './_routes/timer/index.js'
 import timerStop from './_routes/timer/stop.js'
+import inbox from './_routes/inbox.js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -132,7 +133,8 @@ export const ROUTES = [
   ['views', views],
   ['views/:id', view],
   ['timer', timer],
-  ['timer/stop', timerStop]
+  ['timer/stop', timerStop],
+  ['inbox', inbox]
 ].map(([pattern, handler]) => [pattern.split('/'), handler])
 
 export function match(path) {

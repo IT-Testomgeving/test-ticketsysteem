@@ -34,7 +34,8 @@ export const DEFAULT_SETTINGS = {
   theme: 'systeem',
   compact: false,
   fontSize: 'normaal',
-  ticketView: 'lijst'
+  ticketView: 'lijst',
+  desktopNotify: false
 }
 
 function isValid(key, value, statuses) {
@@ -53,6 +54,8 @@ function isValid(key, value, statuses) {
       return THEMES.some(([id]) => id === value)
     case 'fontSize':
       return FONT_SIZES.some(([id]) => id === value)
+    case 'desktopNotify':
+      return typeof value === 'boolean'
     case 'ticketView':
       return ['lijst', 'bord'].includes(value)
     case 'compact':
