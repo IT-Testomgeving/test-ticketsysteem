@@ -3,6 +3,14 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.22.0 – 23 december 2026
+
+- Timer in elk ticket: ▶ starten, ■ stoppen en boeken (met omschrijving en factureerbaar); minimaal 1 minuut, maximaal 24 uur
+- Eén timer per persoon, ook na sluiten van de browser; starten op een ander ticket stopt en boekt de vorige; op de ticketkaart staat "⏱ timer loopt"
+- Screenshot plakken (Ctrl+V) in het notitieveld voegt hem toe als bijlage (screenshot-datum-tijd.png)
+- Concept: een halve notitie blijft bewaard als je het ticket sluit of de pagina herlaadt (per ticket, in deze browser)
+- supabase/23-timer.sql (nog uitvoeren in Supabase)
+
 ## 1.21.0 – 23 december 2026
 
 - Opgeslagen weergaven boven de ticketlijst: status, zoekterm, filters, sortering en lijst/bord in één klik
