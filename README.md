@@ -30,6 +30,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - "Pak op", 10 seconden ongedaan maken (status, toewijzen, bulk, verwijderen), vastgepinde en recent bekeken tickets
 - Kanban-bord: kolommen per status, slepen, rijen per collega (pagina Bord of wisselknop Lijst/Bord)
 - Opgeslagen weergaven (filters) voor jezelf of gedeeld met het team
+- Timer per persoon, screenshot plakken als bijlage, concepten van notities bewaren
 - Terugkerende taken (werkdag/week/maand/jaar) via een dagelijkse Vercel Cron
 - Dagelijkse back-up (JSON) naar een aparte privé GitHub-repository, plus export-knop voor beheerders
 - Statistieken met grafieken
@@ -62,6 +63,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 21. `supabase/20-agenda.sql`
 22. `supabase/21-teams.sql`
 23. `supabase/22-weergaven.sql`
+24. `supabase/23-timer.sql`
 
 Stand op 23-12-2026: bestanden 1 t/m 22 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
 

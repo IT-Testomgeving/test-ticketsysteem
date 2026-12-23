@@ -9,6 +9,8 @@ import Satisfaction from './Satisfaction.jsx'
 import TimeEntries from './TimeEntries.jsx'
 import Checklist from './Checklist.jsx'
 import TicketVisits from './TicketVisits.jsx'
+import TicketTimer from './TicketTimer.jsx'
+import { uploadAttachment, screenshotName } from './upload.js'
 import TicketLinks from './TicketLinks.jsx'
 import TicketAssets from './TicketAssets.jsx'
 import { suggestArticles } from './kbSearch.js'
@@ -92,10 +94,44 @@ function initials(name) {
     .join('')
 }
 
-export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], templates = [], onOpenArticle, onOpenTicket, onClose, onChanged, children }) {
+export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], templates = [], timer = null, onTimerChanged, onOpenArticle, onOpenTicket, onClose, onChanged, children }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [text, setText] = useState('')
+  // Concept: een halve notitie blijft bewaard (per persoon, per ticket, in deze browser).
+  const draftKey = `ictmyday-concept-${user?.id || 'anoniem'}-${ticketId}`
+  const [text, setTextState] = useState(() => {
+    try { return window.localStorage.getItem(draftKey) || '' } catch { return '' }
+  })
+  const [draftRestored] = useState(() => Boolean(text))
+  const setText = value => {
+    setTextState(prev => {
+      const next = typeof value === 'function' ? value(prev) : value
+      try {
+        if (next.trim()) window.localStorage.setItem(draftKey, next)
+        else window.localStorage.removeItem(draftKey)
+      } catch {
+        // Geen opslag beschikbaar: dan geen concept.
+      }
+      return next
+    })
+  }
+  const [pasteMessage, setPasteMessage] = useState('')
+
+  // Afbeelding plakken in het notitieveld = bijlage toevoegen.
+  async function onPaste(e) {
+    const files = [...(e.clipboardData?.items || [])].filter(i => i.kind === 'file' && i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean)
+    if (!files.length) return
+    e.preventDefault()
+    setPasteMessage('Screenshot uploaden...')
+    let ok = 0
+    for (const f of files) {
+      const named = new File([f], screenshotName(f.type), { type: f.type })
+      if ((await uploadAttachment(ticketId, named)).ok) ok++
+    }
+    setPasteMessage(ok === files.length ? `${ok === 1 ? 'Screenshot' : `${ok} screenshots`} toegevoegd als bijlage.` : 'Screenshot uploaden mislukt.')
+    load()
+    onChanged?.()
+  }
   const [kind, setKind] = useState('notitie')
   const [sending, setSending] = useState(false)
 
@@ -331,6 +367,10 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
             />
           )}
 
+          {data && user && (
+            <TicketTimer ticketId={ticketId} timer={timer} onChanged={() => { onTimerChanged?.(); load(); onChanged?.() }} />
+          )}
+
           {data && (
             <TimeEntries
               ticketId={ticketId}
@@ -453,8 +493,12 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                     aria-label="Reageren"
                     value={text}
                     onChange={e => setText(e.target.value)}
+                    onPaste={onPaste}
                   />
                 </label>
+                <p className="text-xs text-slate-500">
+                  {pasteMessage || (draftRestored && text ? 'Concept van de vorige keer teruggezet. ' : '')}Plak een screenshot met Ctrl+V om hem als bijlage toe te voegen.
+                </p>
 
                 <div className="flex justify-end">
                   <button

@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
-import { apiFetch, readError, getAuthClient } from './auth.js'
+import { apiFetch, readError } from './auth.js'
+import { uploadAttachment } from './upload.js'
 import { formatDate } from './format.js'
 
-const MAX_BYTES = 10 * 1024 * 1024
 const ACCEPT = '.png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.txt,.log,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.eml,.msg'
 
 export function formatSize(bytes) {
@@ -34,36 +34,10 @@ export default function Attachments({ ticketId, attachments, user, nameOf, onCha
   async function uploadOne(file) {
     const key = `${file.name}-${file.size}-${Math.random()}`
     setUploads(list => [...list, { key, name: file.name, state: 'bezig' }])
-
-    try {
-      if (file.size > MAX_BYTES) throw new Error('groter dan 10 MB')
-
-      const start = await apiFetch(`/api/tickets/${ticketId}/attachments`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ file_name: file.name, size: file.size })
-      })
-      if (!start.ok) throw new Error(await readError(start, 'uploaden niet toegestaan'))
-      const { bucket, path, token, file_name: fileName } = await start.json()
-
-      const { error: uploadError } = await getAuthClient()
-        .storage.from(bucket)
-        .uploadToSignedUrl(path, token, file, { contentType: file.type || 'application/octet-stream' })
-      if (uploadError) throw new Error('uploaden mislukt')
-
-      const confirm = await apiFetch(`/api/tickets/${ticketId}/attachments/confirm`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path, file_name: fileName })
-      })
-      if (!confirm.ok) throw new Error(await readError(confirm, 'vastleggen mislukt'))
-
-      setUploads(list => list.filter(u => u.key !== key))
-      return true
-    } catch (err) {
-      setUpload(key, { state: 'fout', message: err.message })
-      return false
-    }
+    const result = await uploadAttachment(ticketId, file)
+    if (result.ok) setUploads(list => list.filter(u => u.key !== key))
+    else setUpload(key, { state: 'fout', message: result.error })
+    return result.ok
   }
 
   async function handleFiles(fileList) {

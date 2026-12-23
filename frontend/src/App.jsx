@@ -72,6 +72,7 @@ export default function App({ user = null, onSignOut }) {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [pins, setPins] = useState([])
   const [savedViews, setSavedViews] = useState([])
+  const [timer, setTimer] = useState(null)
   const [recent, setRecent] = useState([])
   const [undoToast, setUndoToast] = useState(null)
   const [pendingDeletes, setPendingDeletes] = useState(() => new Set())
@@ -172,6 +173,17 @@ export default function App({ user = null, onSignOut }) {
     } catch {
       // Inventaris nog niet beschikbaar (SQL niet uitgevoerd): de rest werkt gewoon door.
       setAssets([])
+    }
+  }
+
+  async function loadTimer() {
+    if (!user) return
+    try {
+      const response = await apiFetch('/api/timer')
+      const data = response.ok ? await response.json() : null
+      setTimer(data?.timer ?? null)
+    } catch {
+      setTimer(null)
     }
   }
 
@@ -400,6 +412,7 @@ export default function App({ user = null, onSignOut }) {
     loadArticles()
     loadTemplates()
     loadViews()
+    loadTimer()
     if (user) loadExpiring()
   }, [])
 
@@ -1308,6 +1321,7 @@ export default function App({ user = null, onSignOut }) {
                         )}
                         {ticket.time_minutes > 0 && <> · <span title="Bestede tijd">⏱ {formatMinutes(ticket.time_minutes)}</span></>}
                         {ticket.checklist?.total > 0 && <> · <span title="Checklist">☑ {ticket.checklist.done}/{ticket.checklist.total}</span></>}
+                        {timer?.ticket_id === ticket.id && <> · <span className="font-semibold text-green-700">⏱ timer loopt</span></>}
                         {ticket.duplicate_of && (
                           <> · <button type="button" onClick={() => setOpenTicketId(ticket.duplicate_of)} className="text-blue-700 hover:underline cursor-pointer">
                             dubbel van #{ticket.duplicate_of}
@@ -1436,6 +1450,8 @@ export default function App({ user = null, onSignOut }) {
         <TicketDetail
           articles={articles}
           templates={templates}
+          timer={timer}
+          onTimerChanged={loadTimer}
           onOpenArticle={id => { setOpenTicketId(null); setOpenArticle(id); setPage('kennisbank') }}
           assets={assets}
           clients={clients}
