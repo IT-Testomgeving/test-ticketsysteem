@@ -17,20 +17,6 @@ Nieuwe, zakelijke vormgeving.
 - Nieuw ticket heeft een eigen pagina; na aanmaken ga je naar de ticketlijst.
 - Donkere modus en compacte weergave aangepast aan het nieuwe ontwerp.
 
-## 1.27.0 – 23 december 2026
-
-Nieuwe, zakelijke vormgeving.
-
-- Lettertype IBM Plex Sans, basis 14px, cijfers in vaste breedte.
-- Iconen (lucide) in plaats van emoji, overal in de app.
-- Tickets als compacte tabel met rijen; tickets die aan jou zijn toegewezen hebben een limoen streep.
-- Witte bovenbalk met zoeken (Ctrl K), meldingen, thema en account.
-- Zijbalk in groepen (Werk, Klanten, Overzicht, Beheer) met iconen en een limoen markering voor de actieve pagina.
-- Kleuren: navy als hoofdkleur, limoen alleen als signaal; panelen met een dunne rand in plaats van schaduw.
-- Dashboard: status als compacte strook.
-- Nieuw ticket heeft een eigen pagina; na aanmaken ga je naar de ticketlijst.
-- Donkere modus en compacte weergave aangepast aan het nieuwe ontwerp.
-
 ## 1.26.0 – 23 december 2026
 
 - "Ingelogd blijven op dit apparaat" bij het inloggen (standaard aan): je blijft ingelogd, ook na het sluiten van de browser of de app
