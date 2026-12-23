@@ -3,6 +3,19 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.29.0 – 23 december 2026
+
+Projecten.
+
+- Nieuwe pagina "Projecten" (onder Werk) voor grotere klussen, zoals een migratie of verhuizing.
+- Een project heeft een klant (of is intern), projectleider, status (Gepland, Actief, On hold, Afgerond), startdatum, deadline en urenbudget.
+- Deeltaken zijn gewone tickets: SLA, uren, timer, checklist en toewijzing werken zoals altijd.
+- Fasen met eigen deadline; een fase is afgerond als alle tickets erin klaar zijn of als je hem afvinkt.
+- Voortgangsbalk (taken klaar) en budgetbalk (geboekte uren). Vanaf 80% wordt het oranje, boven het budget rood met een melding.
+- Projectsjablonen met fasen en taken; een nieuw project uit een sjabloon maakt alle tickets meteen aan. Twee voorbeelden staan klaar: "Nieuwe werkplek" en "Kantoorverhuizing".
+- In een ticket kies je het project en de fase; de ticketlijst toont de projectnaam.
+- SQL: `supabase/26-projecten.sql`.
+
 ## 1.28.0 – 23 december 2026
 
 IT-documentatie per klant.

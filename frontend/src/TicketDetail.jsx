@@ -1,3 +1,4 @@
+import TicketProject from './TicketProject.jsx'
 import { TicketClientDocs } from './ClientDocs.jsx'
 import { useRef, useEffect, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
@@ -82,6 +83,8 @@ function eventText(event, nameOf, clientName, contactName) {
       return <>maakte dit ticket aan als terugkerende taak (<b>{to}</b>)</>
     case 'asset_added':
       return <>koppelde apparaat <b>{to}</b></>
+    case 'project':
+      return to ? <>koppelde het ticket aan een project</> : <>haalde het ticket uit het project</>
     case 'asset_removed':
       return <>ontkoppelde apparaat <b>{from}</b></>
     case 'attachment_added':
@@ -102,7 +105,7 @@ function initials(name) {
     .join('')
 }
 
-export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], templates = [], timer = null, onTimerChanged, onOpenArticle, onOpenTicket, onOpenClient, onClose, onChanged, children }) {
+export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], templates = [], timer = null, onTimerChanged, onOpenArticle, onOpenTicket, onOpenClient, onOpenProject, projects = [], onClose, onChanged, children }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   // Concept: een halve notitie blijft bewaard (per persoon, per ticket, in deze browser).
@@ -370,6 +373,12 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {data && ticket && user && (projects.length > 0 || ticket.project_id) && (
+            <section className="bg-white rounded-xl shadow px-4 py-3" aria-label="Project van dit ticket">
+              <TicketProject ticket={ticket} projects={projects} onOpenProject={onOpenProject} onChanged={() => { load(); onChanged?.() }} />
             </section>
           )}
 

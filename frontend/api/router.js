@@ -74,6 +74,14 @@ import clientSuppliers from './_routes/clients/[id]/suppliers.js'
 import supplier from './_routes/suppliers/[id].js'
 import clientPasswordRefs from './_routes/clients/[id]/password-refs.js'
 import passwordRef from './_routes/password-refs/[id].js'
+import projectsRoute from './_routes/projects/index.js'
+import projectRoute from './_routes/projects/[id]/index.js'
+import projectPhases from './_routes/projects/[id]/phases.js'
+import projectTickets from './_routes/projects/[id]/tickets.js'
+import phaseRoute from './_routes/phases/[id].js'
+import ticketProject from './_routes/tickets/[id]/project.js'
+import projectTemplates from './_routes/project-templates/index.js'
+import projectTemplate from './_routes/project-templates/[id].js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -131,6 +139,14 @@ export const ROUTES = [
   ['suppliers/:id', supplier],
   ['clients/:id/password-refs', clientPasswordRefs],
   ['password-refs/:id', passwordRef],
+  ['projects', projectsRoute],
+  ['projects/:id', projectRoute],
+  ['projects/:id/phases', projectPhases],
+  ['projects/:id/tickets', projectTickets],
+  ['phases/:id', phaseRoute],
+  ['tickets/:id/project', ticketProject],
+  ['project-templates', projectTemplates],
+  ['project-templates/:id', projectTemplate],
   ['domains/:id', domain],
   ['domains/:id/check', domainCheck],
   ['expiring', expiring],
