@@ -9,6 +9,7 @@ import { isOverdue, slaBadge, CLOSED_STATUSES } from './sla.js'
 import UndoToast from './UndoToast.jsx'
 import QuickLists from './QuickLists.jsx'
 import KanbanBoard from './KanbanBoard.jsx'
+import SavedViews from './SavedViews.jsx'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
@@ -70,6 +71,7 @@ export default function App({ user = null, onSignOut }) {
   const [templates, setTemplates] = useState([])
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [pins, setPins] = useState([])
+  const [savedViews, setSavedViews] = useState([])
   const [recent, setRecent] = useState([])
   const [undoToast, setUndoToast] = useState(null)
   const [pendingDeletes, setPendingDeletes] = useState(() => new Set())
@@ -171,6 +173,41 @@ export default function App({ user = null, onSignOut }) {
       // Inventaris nog niet beschikbaar (SQL niet uitgevoerd): de rest werkt gewoon door.
       setAssets([])
     }
+  }
+
+  async function loadViews() {
+    if (!user) return
+    try {
+      const response = await apiFetch('/api/views')
+      const data = response.ok ? await response.json() : []
+      setSavedViews(Array.isArray(data) ? data : [])
+    } catch {
+      setSavedViews([])
+    }
+  }
+
+  function applyView(v) {
+    const c = v.config || {}
+    setFilter(c.status || 'Alle')
+    setSearch(c.search || '')
+    setSort(c.sort || settings.defaultSort)
+    setFilters({ ...EMPTY_FILTERS, ...(c.filters || {}) })
+    if (c.layout && ['tickets', 'mijn'].includes(page)) updateSettings({ ticketView: c.layout })
+  }
+
+  async function saveView(name, shared) {
+    const config = { status: filter, search, sort, filters, ...(['tickets', 'mijn'].includes(page) ? { layout: settings.ticketView } : {}) }
+    const response = await apiFetch('/api/views', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, config, shared }) })
+    if (!response.ok) return (await response.json().catch(() => ({}))).error || 'Opslaan mislukt.'
+    await loadViews()
+    setNotice(`Weergave "${name.trim()}" opgeslagen.`)
+    return null
+  }
+
+  async function deleteView(v) {
+    const response = await apiFetch(`/api/views/${v.id}`, { method: 'DELETE' })
+    if (!response.ok) return setError('Weergave verwijderen mislukt.')
+    await loadViews()
   }
 
   async function loadTemplates() {
@@ -362,6 +399,7 @@ export default function App({ user = null, onSignOut }) {
     loadAssets()
     loadArticles()
     loadTemplates()
+    loadViews()
     if (user) loadExpiring()
   }, [])
 
@@ -1137,6 +1175,17 @@ export default function App({ user = null, onSignOut }) {
                 </button>
               )}
             </div>
+
+            {user && page !== 'dashboard' && (
+              <SavedViews
+                views={savedViews}
+                current={{ status: filter, search, sort, filters, ...(['tickets', 'mijn'].includes(page) ? { layout: settings.ticketView } : {}) }}
+                isAdmin={isAdmin}
+                onApply={applyView}
+                onSave={saveView}
+                onDelete={deleteView}
+              />
+            )}
 
             <input
               className="w-full border rounded-lg p-3 mb-4"
