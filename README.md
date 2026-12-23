@@ -26,6 +26,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Overal zoeken met Ctrl+K (tickets, klanten, contactpersonen, apparaten, kennisbank, pagina's) en sneltoetsen (? voor de lijst)
 - Agenda: klantbezoeken plannen bij tickets (weekweergave per collega) en een persoonlijke iCal-link voor Outlook
 - Microsoft Teams: berichten bij kritieke tickets, (bijna) verlopen SLA en een lege strippenkaart, plus elke werkdag een ochtendsamenvatting
+- Donkere modus (volgt Windows/telefoon of zelf kiezen, knop in de kop), compacte weergave en lettergrootte
 - Terugkerende taken (werkdag/week/maand/jaar) via een dagelijkse Vercel Cron
 - Dagelijkse back-up (JSON) naar een aparte privé GitHub-repository, plus export-knop voor beheerders
 - Statistieken met grafieken
