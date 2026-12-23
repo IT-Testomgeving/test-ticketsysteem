@@ -13,6 +13,7 @@ import SavedViews from './SavedViews.jsx'
 import InboxBell from './InboxBell.jsx'
 import * as Icon from './icons.js'
 import ProjectsPage from './ProjectsPage.jsx'
+import BillingPage from './BillingPage.jsx'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
@@ -55,7 +56,8 @@ const pageTitles = {
   statistieken: 'Statistieken',
   instellingen: 'Instellingen',
   gebruikers: 'Gebruikers',
-  projecten: 'Projecten'
+  projecten: 'Projecten',
+  facturatie: 'Facturatie'
 }
 
 // user is null op CT 101 (geen accountsysteem; daar regelt Nginx de toegang).
@@ -63,13 +65,13 @@ const PRIORITY_DOT = { Kritiek: 'bg-red-600', Hoog: 'bg-amber-500', Normaal: 'bg
 const NAV_GROUPS = [
   { label: 'Werk', ids: ['dashboard', 'tickets', 'mijn', 'bord', 'projecten', 'nieuw'] },
   { label: 'Klanten', ids: ['klanten', 'agenda', 'inventaris', 'verloopt'] },
-  { label: 'Overzicht', ids: ['uren', 'kennisbank', 'terugkerend', 'statistieken'] },
+  { label: 'Overzicht', ids: ['uren', 'facturatie', 'kennisbank', 'terugkerend', 'statistieken'] },
   { label: 'Beheer', ids: ['instellingen', 'gebruikers'] }
 ]
 const NAV_ICONS = {
   dashboard: Icon.LayoutDashboard, tickets: Icon.Inbox, mijn: Icon.UserRound, bord: Icon.Columns3, projecten: Icon.FolderKanban, nieuw: Icon.PlusCircle,
   klanten: Icon.Building2, agenda: Icon.CalendarDays, inventaris: Icon.Monitor, verloopt: Icon.CalendarClock,
-  uren: Icon.Clock, kennisbank: Icon.BookOpen, terugkerend: Icon.Repeat, statistieken: Icon.BarChart3,
+  uren: Icon.Clock, facturatie: Icon.Receipt, kennisbank: Icon.BookOpen, terugkerend: Icon.Repeat, statistieken: Icon.BarChart3,
   instellingen: Icon.Settings, gebruikers: Icon.Users
 }
 const initials = name => name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')
@@ -656,7 +658,7 @@ export default function App({ user = null, onSignOut }) {
     ['tickets', 'Alle tickets'],
     ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['bord', 'Bord'], ['projecten', 'Projecten'], ['klanten', 'Klanten'], ['agenda', 'Agenda'], ['inventaris', 'Inventaris'], ['verloopt', 'Verloopt'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
     ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
-    ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
+    ...(user && user.role !== 'medewerker' ? [['facturatie', 'Facturatie'], ['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
     ...(isAdmin ? [['gebruikers', 'Gebruikers']] : [])
   ]
@@ -1126,6 +1128,8 @@ export default function App({ user = null, onSignOut }) {
           <RecurringPage clients={clients} categories={categories} users={users} nameOf={nameOf}
             onTicketsChanged={loadTickets} onOpenTicket={setOpenTicketId} />
         )}
+
+        {page === 'facturatie' && user && user.role !== 'medewerker' && <BillingPage user={user} />}
 
         {page === 'projecten' && user && (
           <ProjectsPage

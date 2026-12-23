@@ -3,6 +3,17 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.30.0 – 23 december 2026
+
+Facturatie.
+
+- Nieuwe pagina "Facturatie" (onder Overzicht): alle factureerbare uren van een maand per klant, met afrekenwijze, open uren en open bedrag. Standaard staat de vorige maand open.
+- Het tarief komt uit het contract dat op die dag gold; strippenkaart-uren hebben geen bedrag.
+- CSV voor het boekhoudpakket: alle open regels van de maand in één bestand, of per klant een eigen bestand (puntkomma, decimale komma).
+- Beheerders markeren de uren van een klant als gefactureerd, met een optioneel factuurnummer. Terugzetten kan ook.
+- Gefactureerde uren staan op slot: ze kunnen niet meer worden gewijzigd of verwijderd, zodat er niets dubbel of anders op een factuur komt.
+- SQL: `supabase/27-facturatie.sql`.
+
 ## 1.29.0 – 23 december 2026
 
 Projecten.

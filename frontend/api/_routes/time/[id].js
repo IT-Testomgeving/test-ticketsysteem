@@ -19,6 +19,7 @@ export default async function handler(req, res) {
     if (findError) return dbError(res, findError)
     if (!entry) return res.status(404).json({ error: 'Urenregel niet gevonden' })
     if (!canEditEntry(user, entry)) return res.status(403).json({ error: 'Je kunt alleen je eigen uren wijzigen' })
+    if (entry.invoiced_at) return res.status(409).json({ error: 'Deze uren zijn al gefactureerd. Een beheerder kan ze bij Facturatie terugzetten.' })
 
     if (req.method === 'DELETE') {
       const { error } = await supabase.from('time_entries').delete().eq('id', id)

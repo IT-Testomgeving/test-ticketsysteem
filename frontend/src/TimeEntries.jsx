@@ -53,7 +53,7 @@ export default function TimeEntries({ ticketId, entries, user, nameOf, onChanged
     onChanged()
   }
 
-  const canEdit = entry => user.role === 'beheerder' || entry.user_id === user.id
+  const canEdit = entry => !entry.invoiced_at && (user.role === 'beheerder' || entry.user_id === user.id)
 
   return (
     <section className="bg-white rounded-xl shadow p-4">
@@ -84,7 +84,7 @@ export default function TimeEntries({ ticketId, entries, user, nameOf, onChanged
                 </button>
               ) : (
                 <span className={`text-xs rounded-full px-2 py-0.5 ${entry.billable ? 'bg-green-100 text-green-800' : 'bg-slate-100 text-slate-600'}`}>
-                  {entry.billable ? 'factureerbaar' : 'intern'}
+                  {entry.invoiced_at ? `gefactureerd${entry.invoice_ref ? ` (${entry.invoice_ref})` : ''}` : entry.billable ? 'factureerbaar' : 'intern'}
                 </span>
               )}
               {canEdit(entry) && (
