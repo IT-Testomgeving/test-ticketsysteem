@@ -82,6 +82,8 @@ import phaseRoute from './_routes/phases/[id].js'
 import ticketProject from './_routes/tickets/[id]/project.js'
 import projectTemplates from './_routes/project-templates/index.js'
 import projectTemplate from './_routes/project-templates/[id].js'
+import billingRoute from './_routes/billing/index.js'
+import billingInvoice from './_routes/billing/invoice.js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -147,6 +149,8 @@ export const ROUTES = [
   ['tickets/:id/project', ticketProject],
   ['project-templates', projectTemplates],
   ['project-templates/:id', projectTemplate],
+  ['billing', billingRoute],
+  ['billing/invoice', billingInvoice],
   ['domains/:id', domain],
   ['domains/:id/check', domainCheck],
   ['expiring', expiring],

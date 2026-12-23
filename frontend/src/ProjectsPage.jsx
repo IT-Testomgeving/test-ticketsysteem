@@ -482,7 +482,7 @@ export default function ProjectsPage({ users, clients, tickets, nameOf, onOpenTi
         <section className="bg-white rounded-xl shadow p-4">
           {shown.length ? (
             <div className="overflow-x-auto">
-              <table className="data-table">
+              <table className="data-table w-full text-[13px]">
                 <thead>
                   <tr><th>Project</th><th className="w-28">Status</th><th className="w-36">Projectleider</th><th className="w-40">Deadline</th><th className="w-40">Voortgang</th><th className="w-36">Uren</th></tr>
                 </thead>
