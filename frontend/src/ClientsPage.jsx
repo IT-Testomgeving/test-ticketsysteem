@@ -7,6 +7,7 @@ import BundlesSection, { BalanceBadge } from './BundlesSection.jsx'
 import MonthReportButton from './MonthReportButton.jsx'
 import { LicensesSection, DomainsSection } from './ExpirySections.jsx'
 import { activeContract } from './contracts.js'
+import { ClientDocsSection } from './ClientDocs.jsx'
 
 const EMPTY_CLIENT = { name: '', client_number: '', email: '', phone: '', address: '', notes: '' }
 const EMPTY_CONTACT = { name: '', role: '', email: '', phone: '' }
@@ -312,6 +313,8 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
                 <button className="sm:col-span-4 bg-blue-600 text-white rounded-lg p-2 font-semibold cursor-pointer">Contactpersoon toevoegen</button>
               </form>
             </section>
+
+            <ClientDocsSection key={`docs-${selected.id}`} clientId={selected.id} />
 
             <LicensesSection key={`lic-${selected.id}`} clientId={selected.id} />
             <DomainsSection key={`dom-${selected.id}`} clientId={selected.id} />

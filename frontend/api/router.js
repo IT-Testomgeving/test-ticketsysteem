@@ -67,6 +67,13 @@ import timer from './_routes/timer/index.js'
 import timerStop from './_routes/timer/stop.js'
 import inbox from './_routes/inbox.js'
 import ticketMerge from './_routes/tickets/[id]/merge.js'
+import clientDocs from './_routes/clients/[id]/docs.js'
+import clientDocPages from './_routes/clients/[id]/doc-pages.js'
+import docPage from './_routes/doc-pages/[id].js'
+import clientSuppliers from './_routes/clients/[id]/suppliers.js'
+import supplier from './_routes/suppliers/[id].js'
+import clientPasswordRefs from './_routes/clients/[id]/password-refs.js'
+import passwordRef from './_routes/password-refs/[id].js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -117,6 +124,13 @@ export const ROUTES = [
   ['clients/:id/licenses', clientLicenses],
   ['licenses/:id', license],
   ['clients/:id/domains', clientDomains],
+  ['clients/:id/docs', clientDocs],
+  ['clients/:id/doc-pages', clientDocPages],
+  ['doc-pages/:id', docPage],
+  ['clients/:id/suppliers', clientSuppliers],
+  ['suppliers/:id', supplier],
+  ['clients/:id/password-refs', clientPasswordRefs],
+  ['password-refs/:id', passwordRef],
   ['domains/:id', domain],
   ['domains/:id/check', domainCheck],
   ['expiring', expiring],

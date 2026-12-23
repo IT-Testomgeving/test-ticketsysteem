@@ -3,6 +3,19 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.28.0 – 23 december 2026
+
+IT-documentatie per klant.
+
+- Nieuw blok "IT-documentatie" op de klantpagina met vier tabbladen:
+  - Netwerk & omgeving: internetprovider, verbinding, IP-reeks, gateway, router, wifi-netwerk, domein, DNS, mailomgeving, back-up, beheer op afstand en notities.
+  - Pagina's: vrije pagina's per klant, zoals een back-upprocedure of netwerkschema.
+  - Leveranciers: naam, wat ze leveren, contactpersoon, telefoon, e-mail, klantnummer en portaal.
+  - Wachtwoorden: alleen verwijzingen (kluis, map en link). Tekst die op een wachtwoord lijkt ("ww: …", "password=…") wordt geweigerd.
+- Bij een ticket met een klant staat de documentatie van die klant direct in het ticket, met een knop naar de klantpagina.
+- Nieuwe tabellen worden meegenomen in de dagelijkse back-up.
+- SQL: `supabase/25-documentatie.sql`.
+
 ## 1.27.0 – 23 december 2026
 
 Nieuwe, zakelijke vormgeving.

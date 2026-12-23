@@ -68,6 +68,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 23. `supabase/22-weergaven.sql`
 24. `supabase/23-timer.sql`
 25. `supabase/24-inbox.sql`
+26. `supabase/25-documentatie.sql`
 
 Stand op 23-12-2026: bestanden 1 t/m 25 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
 

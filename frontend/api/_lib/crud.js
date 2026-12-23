@@ -2,7 +2,7 @@ import { getSupabase, readBody, parseId, methodNotAllowed, dbError } from './sup
 import { requireUser } from './auth.js'
 
 // Routes voor gegevens per klant: GET/POST /api/clients/:id/<naam>.
-export function clientCollection({ table, parse, normalize, order, conflict, afterCreate }) {
+export function clientCollection({ table, parse, normalize, order, conflict, afterCreate, stampUser }) {
   return async function handler(req, res) {
     if (!['GET', 'POST'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST'])
     try {
@@ -26,7 +26,7 @@ export function clientCollection({ table, parse, normalize, order, conflict, aft
         const message = await conflict(parsed.value)
         if (message) return res.status(409).json({ error: message })
       }
-      const { data, error } = await supabase.from(table).insert({ ...parsed.value, client_id: clientId }).select('*').single()
+      const { data, error } = await supabase.from(table).insert({ ...parsed.value, client_id: clientId, ...(stampUser ? { updated_by: user.id } : {}) }).select('*').single()
       if (error) return dbError(res, error)
       const row = afterCreate ? await afterCreate(data) : data
       return res.status(201).json(normalize(row))
@@ -37,7 +37,7 @@ export function clientCollection({ table, parse, normalize, order, conflict, aft
 }
 
 // PATCH/DELETE /api/<naam>/:id
-export function itemRoute({ table, parse, normalize, conflict, notFound }) {
+export function itemRoute({ table, parse, normalize, conflict, notFound, stampUser }) {
   return async function handler(req, res) {
     if (!['PATCH', 'DELETE'].includes(req.method)) return methodNotAllowed(res, ['PATCH', 'DELETE'])
     try {
@@ -60,7 +60,7 @@ export function itemRoute({ table, parse, normalize, conflict, notFound }) {
         const message = await conflict(parsed.value, id)
         if (message) return res.status(409).json({ error: message })
       }
-      const { data, error } = await supabase.from(table).update({ ...parsed.value, updated_at: new Date().toISOString() }).eq('id', id).select('*')
+      const { data, error } = await supabase.from(table).update({ ...parsed.value, updated_at: new Date().toISOString(), ...(stampUser ? { updated_by: user.id } : {}) }).eq('id', id).select('*')
       if (error) return dbError(res, error)
       if (!data.length) return res.status(404).json({ error: notFound })
       return res.status(200).json(normalize(data[0]))

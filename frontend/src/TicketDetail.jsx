@@ -1,3 +1,4 @@
+import { TicketClientDocs } from './ClientDocs.jsx'
 import { useRef, useEffect, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
@@ -101,7 +102,7 @@ function initials(name) {
     .join('')
 }
 
-export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], templates = [], timer = null, onTimerChanged, onOpenArticle, onOpenTicket, onClose, onChanged, children }) {
+export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], templates = [], timer = null, onTimerChanged, onOpenArticle, onOpenTicket, onOpenClient, onClose, onChanged, children }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   // Concept: een halve notitie blijft bewaard (per persoon, per ticket, in deze browser).
@@ -370,6 +371,10 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                 ))}
               </ul>
             </section>
+          )}
+
+          {data && ticket && user && ticket.client_id && (
+            <TicketClientDocs key={`docs-${ticket.client_id}`} clientId={ticket.client_id} clientName={clientName(ticket.client_id) || ''} onOpenClient={onOpenClient} />
           )}
 
           {data && ticket && user && (
