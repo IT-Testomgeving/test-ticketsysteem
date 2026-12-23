@@ -58,7 +58,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 21. `supabase/20-agenda.sql`
 22. `supabase/21-teams.sql`
 
-Stand op 22-12-2026: bestanden 1 t/m 16 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
+Stand op 23-12-2026: bestanden 1 t/m 22 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
 
 ### Omgevingsvariabelen in Vercel
 
