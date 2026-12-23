@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useRef, useEffect, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
 import { slaBadge } from './sla.js'
@@ -11,6 +11,7 @@ import Checklist from './Checklist.jsx'
 import TicketVisits from './TicketVisits.jsx'
 import TicketTimer from './TicketTimer.jsx'
 import { uploadAttachment, screenshotName } from './upload.js'
+import { mentionQuery, mentionCandidates, splitMentions } from './mentions.js'
 import TicketLinks from './TicketLinks.jsx'
 import TicketAssets from './TicketAssets.jsx'
 import { suggestArticles } from './kbSearch.js'
@@ -116,6 +117,26 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
     })
   }
   const [pasteMessage, setPasteMessage] = useState('')
+  const [mention, setMention] = useState(null) // { start, query }
+  const textRef = useRef(null)
+  const candidates = mention ? mentionCandidates(mention.query, users) : []
+
+  function updateMention(e) {
+    setMention(mentionQuery(e.target.value, e.target.selectionStart ?? e.target.value.length))
+  }
+
+  function pickMention(u) {
+    const box = textRef.current
+    const caret = box?.selectionStart ?? text.length
+    const next = `${text.slice(0, mention.start)}@${u.full_name} ${text.slice(caret)}`
+    setText(next)
+    setMention(null)
+    requestAnimationFrame(() => {
+      const pos = mention.start + u.full_name.length + 2
+      box?.focus()
+      box?.setSelectionRange(pos, pos)
+    })
+  }
 
   // Afbeelding plakken in het notitieveld = bijlage toevoegen.
   async function onPaste(e) {
@@ -440,7 +461,11 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                           </span>
                         )}
                       </div>
-                      <p className="whitespace-pre-wrap text-slate-800">{c.body}</p>
+                      <p className="whitespace-pre-wrap text-slate-800">
+                        {splitMentions(c.body, users).map((part, i) => (typeof part === 'string'
+                          ? part
+                          : <span key={i} className={`font-semibold rounded px-0.5 ${part.mention.toLowerCase() === `@${(user?.full_name || '').toLowerCase()}` ? 'bg-amber-100 text-amber-900' : 'text-blue-700'}`}>{part.mention}</span>))}
+                      </p>
                     </li>
                   )
                 })}
@@ -491,11 +516,28 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                     maxLength={5000}
                     placeholder={kind === 'notitie' ? 'Schrijf een notitie...' : 'Wat is er besproken of afgesproken?'}
                     aria-label="Reageren"
+                    ref={textRef}
                     value={text}
-                    onChange={e => setText(e.target.value)}
+                    onChange={e => { setText(e.target.value); updateMention(e) }}
+                    onKeyDown={e => {
+                      if (candidates.length && (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey))) { e.preventDefault(); pickMention(candidates[0]) }
+                      if (e.key === 'Escape' && mention) { e.stopPropagation(); setMention(null) }
+                    }}
+                    onClick={updateMention}
                     onPaste={onPaste}
                   />
                 </label>
+                {candidates.length > 0 && (
+                  <ul role="listbox" aria-label="Collega noemen" className="border rounded-lg bg-white shadow -mt-1 text-sm overflow-hidden">
+                    {candidates.map((u, i) => (
+                      <li key={u.id} role="option" aria-selected={i === 0}>
+                        <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => pickMention(u)} className={`w-full text-left px-3 py-2 hover:bg-slate-50 cursor-pointer ${i === 0 ? 'bg-slate-50' : ''}`}>
+                          @{u.full_name} <span className="text-slate-500 text-xs">{u.email}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <p className="text-xs text-slate-500">
                   {pasteMessage || (draftRestored && text ? 'Concept van de vorige keer teruggezet. ' : '')}Plak een screenshot met Ctrl+V om hem als bijlage toe te voegen.
                 </p>

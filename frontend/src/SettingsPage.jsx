@@ -112,6 +112,28 @@ export default function SettingsPage({
             </label>
           </fieldset>
 
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              className="mt-1 h-5 w-5"
+              checked={settings.desktopNotify}
+              onChange={async e => {
+                const on = e.target.checked
+                if (on && 'Notification' in window && Notification.permission !== 'granted') {
+                  const answer = await Notification.requestPermission()
+                  if (answer !== 'granted') return window.alert('Je browser staat meldingen niet toe. Zet ze aan in de browserinstellingen van deze site.')
+                }
+                onChange({ desktopNotify: on })
+              }}
+            />
+            <span>
+              <span className="font-semibold block">Desktopmeldingen</span>
+              <span className="block text-sm text-slate-500">
+                Een melding van Windows als iemand je @noemt of een ticket aan je toewijst, zolang het ticketsysteem in een tabblad open staat.
+              </span>
+            </span>
+          </label>
+
           <label className="block">
             <span className="font-semibold">Startpagina</span>
             <span className="block text-sm text-slate-500">

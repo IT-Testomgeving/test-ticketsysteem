@@ -10,6 +10,7 @@ import UndoToast from './UndoToast.jsx'
 import QuickLists from './QuickLists.jsx'
 import KanbanBoard from './KanbanBoard.jsx'
 import SavedViews from './SavedViews.jsx'
+import InboxBell from './InboxBell.jsx'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
@@ -73,6 +74,8 @@ export default function App({ user = null, onSignOut }) {
   const [pins, setPins] = useState([])
   const [savedViews, setSavedViews] = useState([])
   const [timer, setTimer] = useState(null)
+  const [inbox, setInbox] = useState({ items: [], unread: 0 })
+  const lastNotified = useRef(null)
   const [recent, setRecent] = useState([])
   const [undoToast, setUndoToast] = useState(null)
   const [pendingDeletes, setPendingDeletes] = useState(() => new Set())
@@ -174,6 +177,40 @@ export default function App({ user = null, onSignOut }) {
       // Inventaris nog niet beschikbaar (SQL niet uitgevoerd): de rest werkt gewoon door.
       setAssets([])
     }
+  }
+
+  // Meldingen ophalen; nieuwe ongelezen meldingen ook als desktopmelding (als dat aan staat).
+  async function loadInbox() {
+    if (!user) return
+    try {
+      const response = await apiFetch('/api/inbox')
+      const data = response.ok ? await response.json() : null
+      if (!data || !Array.isArray(data.items)) return
+      setInbox({ items: data.items, unread: data.unread || 0 })
+      const maxId = data.items.reduce((m, n) => Math.max(m, n.id), 0)
+      if (lastNotified.current !== null && settingsRef.current.desktopNotify && 'Notification' in window && Notification.permission === 'granted') {
+        for (const n of data.items.filter(x => !x.read_at && x.id > lastNotified.current).reverse()) {
+          const note = new Notification('ICTmyday tickets', { body: n.text, tag: `melding-${n.id}`, icon: '/ictmyday-logo.png' })
+          note.onclick = () => { window.focus(); openNotification(n); note.close() }
+        }
+      }
+      lastNotified.current = Math.max(lastNotified.current ?? 0, maxId)
+    } catch {
+      // Niet kritiek.
+    }
+  }
+
+  async function openNotification(n) {
+    if (n.ticket_id) setOpenTicketId(n.ticket_id)
+    if (!n.read_at) {
+      await apiFetch('/api/inbox', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: [n.id] }) })
+      loadInbox()
+    }
+  }
+
+  async function readAllNotifications() {
+    await apiFetch('/api/inbox', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ all: true }) })
+    loadInbox()
   }
 
   async function loadTimer() {
@@ -413,6 +450,7 @@ export default function App({ user = null, onSignOut }) {
     loadTemplates()
     loadViews()
     loadTimer()
+    loadInbox()
     if (user) loadExpiring()
   }, [])
 
@@ -425,12 +463,16 @@ export default function App({ user = null, onSignOut }) {
         loadTickets()
         loadUsers()
         loadClients()
+        loadInbox()
         if (user) loadExpiring()
       }
     }, settings.refreshSeconds * 1000)
 
     return () => clearInterval(timer)
   }, [settings.refreshSeconds])
+
+  const settingsRef = useRef(settings)
+  settingsRef.current = settings
 
   // Thema, compact en lettergrootte toepassen; bij 'systeem' meebewegen met het apparaat.
   useEffect(() => {
@@ -884,6 +926,8 @@ export default function App({ user = null, onSignOut }) {
           {live ? 'Live' : 'Niet live'}
         </span>
       )}
+
+      {user && <InboxBell items={inbox.items} unread={inbox.unread} onOpen={openNotification} onReadAll={readAllNotifications} />}
 
       <button
         type="button"

@@ -3,6 +3,13 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.23.0 – 23 december 2026
+
+- @collega noemen in een notitie: typ @ en kies uit de suggesties (Tab of Enter); genoemde namen staan vet, jouw eigen naam gemarkeerd
+- Belletje in de kop met meldingen: als iemand je @noemt of een ticket aan je toewijst; klik opent het ticket, "Alles gelezen"
+- Desktopmeldingen (Instellingen): Windows-melding bij een nieuwe melding zolang het ticketsysteem in een tabblad open staat
+- supabase/24-inbox.sql (nog uitvoeren in Supabase)
+
 ## 1.22.0 – 23 december 2026
 
 - Timer in elk ticket: ▶ starten, ■ stoppen en boeken (met omschrijving en factureerbaar); minimaal 1 minuut, maximaal 24 uur
