@@ -15,6 +15,7 @@ import * as Icon from './icons.js'
 import ProjectsPage from './ProjectsPage.jsx'
 import BillingPage from './BillingPage.jsx'
 import WorkloadPage, { WorkloadSummary } from './WorkloadPage.jsx'
+import AuditPage from './AuditPage.jsx'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
@@ -59,7 +60,8 @@ const pageTitles = {
   gebruikers: 'Gebruikers',
   projecten: 'Projecten',
   facturatie: 'Facturatie',
-  werkdruk: 'Werkdruk'
+  werkdruk: 'Werkdruk',
+  auditlog: 'Auditlog'
 }
 
 // user is null op CT 101 (geen accountsysteem; daar regelt Nginx de toegang).
@@ -68,13 +70,13 @@ const NAV_GROUPS = [
   { label: 'Werk', ids: ['dashboard', 'tickets', 'mijn', 'bord', 'projecten', 'nieuw'] },
   { label: 'Klanten', ids: ['klanten', 'agenda', 'inventaris', 'verloopt'] },
   { label: 'Overzicht', ids: ['werkdruk', 'uren', 'facturatie', 'kennisbank', 'terugkerend', 'statistieken'] },
-  { label: 'Beheer', ids: ['instellingen', 'gebruikers'] }
+  { label: 'Beheer', ids: ['instellingen', 'gebruikers', 'auditlog'] }
 ]
 const NAV_ICONS = {
   dashboard: Icon.LayoutDashboard, tickets: Icon.Inbox, mijn: Icon.UserRound, bord: Icon.Columns3, projecten: Icon.FolderKanban, nieuw: Icon.PlusCircle,
   klanten: Icon.Building2, agenda: Icon.CalendarDays, inventaris: Icon.Monitor, verloopt: Icon.CalendarClock,
   werkdruk: Icon.Gauge, uren: Icon.Clock, facturatie: Icon.Receipt, kennisbank: Icon.BookOpen, terugkerend: Icon.Repeat, statistieken: Icon.BarChart3,
-  instellingen: Icon.Settings, gebruikers: Icon.Users
+  instellingen: Icon.Settings, gebruikers: Icon.Users, auditlog: Icon.History
 }
 const initials = name => name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')
 
@@ -662,7 +664,8 @@ export default function App({ user = null, onSignOut }) {
     ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
     ...(user && user.role !== 'medewerker' ? [['werkdruk', 'Werkdruk'], ['facturatie', 'Facturatie'], ['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
-    ...(isAdmin ? [['gebruikers', 'Gebruikers']] : [])
+    ...(isAdmin ? [['gebruikers', 'Gebruikers']] : []),
+    ...(user && user.role !== 'medewerker' ? [['auditlog', 'Auditlog']] : [])
   ]
 
   const visibleTickets = filterTickets(
@@ -1134,6 +1137,7 @@ export default function App({ user = null, onSignOut }) {
         )}
 
         {page === 'facturatie' && user && user.role !== 'medewerker' && <BillingPage user={user} />}
+        {page === 'auditlog' && user && user.role !== 'medewerker' && <AuditPage users={users} clients={clients} nameOf={nameOf} />}
         {page === 'werkdruk' && user && user.role !== 'medewerker' && <WorkloadPage user={user} users={users} nameOf={nameOf} />}
 
         {page === 'projecten' && user && (

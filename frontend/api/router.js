@@ -87,6 +87,8 @@ import billingInvoice from './_routes/billing/invoice.js'
 import absencesRoute from './_routes/absences/index.js'
 import absenceRoute from './_routes/absences/[id].js'
 import workloadRoute from './_routes/workload.js'
+import auditRoute from './_routes/audit.js'
+import { withAudit } from './_lib/audit.js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -157,6 +159,7 @@ export const ROUTES = [
   ['absences', absencesRoute],
   ['absences/:id', absenceRoute],
   ['workload', workloadRoute],
+  ['audit', auditRoute],
   ['domains/:id', domain],
   ['domains/:id/check', domainCheck],
   ['expiring', expiring],
@@ -191,7 +194,7 @@ export function match(path) {
       }
       return segment === parts[i]
     })
-    if (ok) return { handler, params }
+    if (ok) return { handler, params, pattern: pattern.join('/') }
   }
   return null
 }
@@ -205,5 +208,5 @@ export default async function router(req, res) {
 
   // Parameters uit het pad gaan voor (voorkomt ?id=... in de querystring).
   req.query = { ...query, ...found.params }
-  return found.handler(req, res)
+  return withAudit(found.pattern, found.handler, req, res)
 }

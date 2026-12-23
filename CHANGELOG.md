@@ -3,6 +3,17 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.32.0 – 23 december 2026
+
+Auditlog.
+
+- Nieuwe pagina "Auditlog" (onder Beheer), zichtbaar voor iedereen van ICT.
+- Legt vast wie wanneer iets heeft aangemaakt, gewijzigd of verwijderd in klanten, contactpersonen, contracten, strippenkaarten, licenties, domeinen, IT-documentatie, categorieën, gebruikers, vrije dagen, sjablonen, terugkerende taken en projectsjablonen.
+- Per wijziging zie je welke velden zijn veranderd, met de oude en de nieuwe waarde.
+- Filteren op onderdeel, collega en klant; oudere regels laad je met "Meer laden".
+- Tickets staan niet in het auditlog: die hebben hun eigen activiteit in het ticket.
+- SQL: `supabase/29-auditlog.sql`.
+
 ## 1.31.0 – 23 december 2026
 
 Werkdruk en afwezigheid.
