@@ -69,7 +69,9 @@ with server() as base:
     # Bulk verwijderen (dialog wordt geaccepteerd)
     page.get_by_label("Selecteer ticket 5").check()
     page.get_by_role("region", name="Bulkacties").get_by_role("button", name="Verwijderen").click()
-    page.get_by_text("Verwijderd: 1 ticket bijgewerkt.").wait_for()
+    page.get_by_role("status", name="Ongedaan maken").get_by_text("1 ticket verwijderd").wait_for()
+    assert len(db(base)["tickets"]) == 5  # pas na 10 seconden echt weg
+    page.wait_for_timeout(10800)
     assert len(db(base)["tickets"]) == 4
     assert len([e for e in db(base)["ticket_events"] if e["type"] == "assigned_to"]) == 3  # 2 waren al Piet
     print("f3 ok, paginafouten:", errors)

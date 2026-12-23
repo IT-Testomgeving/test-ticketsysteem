@@ -202,7 +202,7 @@ export default function SettingsPage({
             <span>
               <span className="font-semibold block">Bevestiging vragen bij verwijderen</span>
               <span className="block text-sm text-slate-500">
-                Aanbevolen: verwijderde tickets kun je niet terughalen.
+                Na het verwijderen kun je het nog 10 seconden ongedaan maken.
               </span>
             </span>
           </label>

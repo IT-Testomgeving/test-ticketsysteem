@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { formatDate } from './format.js'
 import { CLOSED_STATUSES } from './sla.js'
@@ -89,10 +89,12 @@ function ContactRow({ contact, onSave, onDelete }) {
   )
 }
 
-export default function ClientsPage({ clients, tickets, assets = [], onOpenAssets, onReload, onOpenTicket, onNewTicket, nameOf, isAdmin = false, initialSelected = null }) {
+export default function ClientsPage({ clients, tickets, assets = [], onOpenAssets, onReload, onOpenTicket, onNewTicket, nameOf, isAdmin = false, initialSelected = null, onViewClient }) {
   const [search, setSearch] = useState('')
   const [showArchived, setShowArchived] = useState(false)
   const [selectedId, setSelectedId] = useState(initialSelected)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (selectedId) onViewClient?.(selectedId) }, [selectedId])
   const [mode, setMode] = useState('view') // view | edit | new
   const [contact, setContact] = useState(EMPTY_CONTACT)
   const [message, setMessage] = useState(null)

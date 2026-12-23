@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import SettingsPage from './SettingsPage.jsx'
 import UsersPage from './UsersPage.jsx'
 import { ROLE_LABELS } from './roles.js'
 import { apiFetch, getAuthClient } from './auth.js'
 import TicketDetail from './TicketDetail.jsx'
 import { formatDate } from './format.js'
-import { isOverdue, slaBadge } from './sla.js'
+import { isOverdue, slaBadge, CLOSED_STATUSES } from './sla.js'
+import UndoToast from './UndoToast.jsx'
+import QuickLists from './QuickLists.jsx'
+import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
 import BulkBar from './BulkBar.jsx'
@@ -64,6 +67,10 @@ export default function App({ user = null, onSignOut }) {
   const [expiring, setExpiring] = useState([])
   const [templates, setTemplates] = useState([])
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [pins, setPins] = useState([])
+  const [recent, setRecent] = useState([])
+  const [undoToast, setUndoToast] = useState(null)
+  const [pendingDeletes, setPendingDeletes] = useState(() => new Set())
   const [helpOpen, setHelpOpen] = useState(false)
   const [templateId, setTemplateId] = useState('')
   const [checklistDraft, setChecklistDraft] = useState([])
@@ -285,19 +292,64 @@ export default function App({ user = null, onSignOut }) {
     return found ? (found.full_name || found.email) : 'onbekende collega'
   }
 
-  async function assignTicket(id, assignedTo) {
+  // Kale API-aanroepen (ook gebruikt voor ongedaan maken). Geven true terug bij succes.
+  async function sendJson(url, method, body) {
     try {
-      const response = await apiFetch(`/api/tickets/${id}/assign`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ assigned_to: assignedTo || null })
-      })
-
-      if (!response.ok) throw new Error()
-      await loadTickets()
+      const response = await apiFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+      return response.ok
     } catch {
-      setError('Toewijzen mislukt.')
+      return false
     }
+  }
+  const sendAssign = (id, assignedTo) => sendJson(`/api/tickets/${id}/assign`, 'PATCH', { assigned_to: assignedTo || null })
+  const sendStatus = (id, status) => sendJson(`/api/tickets/${id}/status`, 'PATCH', { status })
+
+  // Toont "Ongedaan maken". Een vorige melding met een uitgestelde actie (verwijderen) wordt eerst afgerond.
+  function showUndo(text, undo, commit) {
+    setUndoToast(previous => {
+      if (previous?.commit) previous.commit()
+      return { id: Date.now() + Math.random(), text, undo, commit, expiresAt: Date.now() + 10000 }
+    })
+  }
+  async function runUndo(toast) {
+    setUndoToast(current => (current?.id === toast.id ? null : current))
+    await toast.undo()
+    await loadTickets()
+    setNotice('Ongedaan gemaakt.')
+  }
+  const expireUndo = useCallback(toast => {
+    setUndoToast(current => {
+      if (current?.id !== toast.id) return current
+      toast.commit?.()
+      return null
+    })
+  }, [])
+
+  async function assignTicket(id, assignedTo) {
+    const before = tickets.find(t => t.id === id)?.assigned_to ?? null
+    if (!(await sendAssign(id, assignedTo))) return setError('Toewijzen mislukt.')
+    await loadTickets()
+    showUndo(`#${id} ${assignedTo ? `toegewezen aan ${nameOf(assignedTo)}` : 'niet meer toegewezen'}`, () => sendAssign(id, before))
+  }
+
+  // Pak op: aan mij toewijzen en (als hij nog Open is) In behandeling zetten.
+  async function pickUp(ticket) {
+    const before = { assigned_to: ticket.assigned_to ?? null, status: ticket.status }
+    const ok = (await sendAssign(ticket.id, user.id)) && (ticket.status !== 'Open' || await sendStatus(ticket.id, 'In behandeling'))
+    await loadTickets()
+    if (!ok) return setError('Oppakken mislukt.')
+    showUndo(`#${ticket.id} opgepakt`, async () => {
+      if (before.status !== 'Open' || ticket.status === 'Open') await sendStatus(ticket.id, before.status)
+      await sendAssign(ticket.id, before.assigned_to)
+    })
+  }
+
+  function togglePin(id) {
+    setPins(current => {
+      const next = current.includes(id) ? current.filter(x => x !== id) : [id, ...current]
+      savePins(user?.id, next)
+      return next
+    })
   }
 
   useEffect(() => {
@@ -383,18 +435,10 @@ export default function App({ user = null, onSignOut }) {
   }
 
   async function changeStatus(id, status) {
-    try {
-      const response = await apiFetch(`/api/tickets/${id}/status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status })
-      })
-
-      if (!response.ok) throw new Error()
-      await loadTickets()
-    } catch {
-      setError('Status wijzigen mislukt.')
-    }
+    const before = tickets.find(t => t.id === id)?.status
+    if (!(await sendStatus(id, status))) return setError('Status wijzigen mislukt.')
+    await loadTickets()
+    if (before && before !== status) showUndo(`#${id} → ${status}`, () => sendStatus(id, before))
   }
 
   
@@ -450,19 +494,32 @@ export default function App({ user = null, onSignOut }) {
     }
   }
 
-async function deleteTicket(id) {
-    if (settings.confirmDelete && !window.confirm('Dit ticket verwijderen?')) return
-
-    try {
-      const response = await apiFetch(`/api/tickets/${id}`, {
-        method: 'DELETE'
-      })
-
-      if (!response.ok) throw new Error()
+  // Verwijderen gebeurt pas na 10 seconden; tot dan kun je het ongedaan maken.
+  function deleteLater(ids, text) {
+    setPendingDeletes(current => new Set([...current, ...ids]))
+    const release = () => setPendingDeletes(current => new Set([...current].filter(x => !ids.includes(x))))
+    let done = false
+    showUndo(text, async () => { done = true; release() }, async () => {
+      if (done) return
+      done = true
+      let failed = 0
+      for (const id of ids) {
+        try {
+          const response = await apiFetch(`/api/tickets/${id}`, { method: 'DELETE', keepalive: true })
+          if (!response.ok) failed++
+        } catch {
+          failed++
+        }
+      }
       await loadTickets()
-    } catch {
-      setError('Ticket verwijderen mislukt.')
-    }
+      release()
+      if (failed) setError(`Verwijderen: ${failed} van ${ids.length} tickets mislukt.`)
+    })
+  }
+
+  function deleteTicket(id) {
+    if (settings.confirmDelete && !window.confirm('Dit ticket verwijderen? Je kunt het nog 10 seconden ongedaan maken.')) return
+    deleteLater([id], `Ticket #${id} verwijderd`)
   }
 
   const navItems = [
@@ -476,7 +533,7 @@ async function deleteTicket(id) {
   ]
 
   const visibleTickets = filterTickets(
-    tickets,
+    tickets.filter(t => !pendingDeletes.has(t.id)),
     {
       status: filter,
       search,
@@ -491,6 +548,24 @@ async function deleteTicket(id) {
     pages: navItems.map(([id, label]) => ({ id, label, keywords: [pageTitles[id]] }))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [tickets, clients, assets, articles, user])
+
+  // Persoonlijke lijstjes laden zodra bekend is wie er ingelogd is.
+  useEffect(() => {
+    if (!user) return
+    setPins(loadPins(user.id))
+    setRecent(loadRecent(user.id))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id])
+  useEffect(() => {
+    if (user && openTicketId) setRecent(pushRecent(user.id, { kind: 'ticket', id: openTicketId }))
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openTicketId, user?.id])
+  // Venster dicht met een openstaande verwijdering: dan meteen uitvoeren.
+  useEffect(() => {
+    const flush = () => undoToast?.commit?.()
+    window.addEventListener('pagehide', flush)
+    return () => window.removeEventListener('pagehide', flush)
+  }, [undoToast])
 
   function selectSearchResult(r) {
     setPaletteOpen(false)
@@ -580,7 +655,7 @@ async function deleteTicket(id) {
 
   // Voert een actie uit voor elk geselecteerd ticket (via de gewone API-routes,
   // zodat controles en het activiteitenlog hetzelfde blijven).
-  async function runBulk(label, makeRequest) {
+  async function runBulk(label, makeRequest, undo) {
     const ids = [...selected]
     if (!ids.length) return
     setBulkBusy(true)
@@ -605,29 +680,38 @@ async function deleteTicket(id) {
       setNotice(`${label}: ${ids.length} ${ids.length === 1 ? 'ticket' : 'tickets'} bijgewerkt.`)
       setSelected(new Set())
     }
+    if (undo && failed < ids.length) showUndo(`${label}: ${ids.length - failed} ${ids.length - failed === 1 ? 'ticket' : 'tickets'}`, undo)
+  }
+
+  // Oude waarden van de geselecteerde tickets, om bulkacties terug te draaien.
+  function snapshot(key) {
+    return [...selected].map(id => [id, tickets.find(t => t.id === id)?.[key] ?? null])
   }
 
   function bulkStatus(status) {
+    const before = snapshot('status')
     runBulk(`Status "${status}"`, id => [`/api/tickets/${id}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status })
-    }])
+    }], async () => { for (const [id, s] of before) if (s && s !== status) await sendStatus(id, s) })
   }
 
   function bulkAssign(assignedTo) {
+    const before = snapshot('assigned_to')
     runBulk(assignedTo ? `Toegewezen aan ${nameOf(assignedTo)}` : 'Toewijzing verwijderd', id => [
       `/api/tickets/${id}/assign`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ assigned_to: assignedTo })
-      }])
+      }], async () => { for (const [id, a] of before) if (a !== assignedTo) await sendAssign(id, a) })
   }
 
   function bulkDelete() {
-    const count = selected.size
-    if (!window.confirm(`${count} ${count === 1 ? 'ticket' : 'tickets'} verwijderen? Dit kan niet ongedaan worden gemaakt.`)) return
-    runBulk('Verwijderd', id => [`/api/tickets/${id}`, { method: 'DELETE' }])
+    const ids = [...selected]
+    if (!window.confirm(`${ids.length} ${ids.length === 1 ? 'ticket' : 'tickets'} verwijderen? Je kunt het nog 10 seconden ongedaan maken.`)) return
+    setSelected(new Set())
+    deleteLater(ids, `${ids.length} ${ids.length === 1 ? 'ticket' : 'tickets'} verwijderd`)
   }
 
   function exportCsv() {
@@ -775,6 +859,18 @@ async function deleteTicket(id) {
           {isPortal && page === 'mijn' ? 'Mijn meldingen' : isPortal && page === 'nieuw' ? 'Nieuwe melding' : pageTitles[page]}
         </h2>
 
+        {page === 'dashboard' && user && (
+          <QuickLists
+            pins={pins}
+            recent={recent}
+            tickets={tickets}
+            clients={clients}
+            onOpenTicket={setOpenTicketId}
+            onOpenClient={id => { setOpenClient({ id, n: Date.now() }); setPage('klanten') }}
+            onUnpin={togglePin}
+          />
+        )}
+
         {page === 'dashboard' && (
         <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 ${user ? 'lg:grid-cols-7' : 'lg:grid-cols-6'}`}>
           {['Alle', ...statuses, ...(user ? ['Te laat'] : [])].map(status => (
@@ -843,6 +939,7 @@ async function deleteTicket(id) {
           <ClientsPage
             key={openClient ? `open-${openClient.n}` : 'klanten'}
             initialSelected={openClient?.id ?? null}
+            onViewClient={id => user && setRecent(pushRecent(user.id, { kind: 'klant', id }))}
             assets={assets}
             onOpenAssets={id => { setAssetClient(String(id)); setPage('inventaris') }}
             clients={clients}
@@ -1077,6 +1174,15 @@ async function deleteTicket(id) {
                       <span className="text-sm text-slate-500">
                         #{ticket.id}
                       </span>
+                      {user && (
+                        <button
+                          type="button"
+                          aria-label={pins.includes(ticket.id) ? `Ticket ${ticket.id} losmaken` : `Ticket ${ticket.id} vastpinnen`}
+                          title={pins.includes(ticket.id) ? 'Losmaken' : 'Vastpinnen op het dashboard'}
+                          onClick={() => togglePin(ticket.id)}
+                          className={`ml-2 cursor-pointer ${pins.includes(ticket.id) ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'}`}
+                        >{pins.includes(ticket.id) ? '★' : '☆'}</button>
+                      )}
                       {user ? (
                         <h4 className="font-bold">
                           <button
@@ -1179,6 +1285,16 @@ async function deleteTicket(id) {
                       </select>
                     )}
 
+
+                    {user && canManage && ticket.assigned_to !== user.id && !CLOSED_STATUSES.includes(ticket.status) && (
+                      <button
+                        type="button"
+                        onClick={() => pickUp(ticket)}
+                        className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold cursor-pointer"
+                      >
+                        Pak op
+                      </button>
+                    )}
 
                     {user && (
                       <button
@@ -1373,6 +1489,7 @@ async function deleteTicket(id) {
 
       {paletteOpen && <CommandPalette data={searchData} onSelect={selectSearchResult} onClose={() => setPaletteOpen(false)} />}
       {helpOpen && <ShortcutHelp onClose={() => setHelpOpen(false)} />}
+      <UndoToast toast={undoToast} onUndo={runUndo} onExpire={expireUndo} />
 
     </div>
   )

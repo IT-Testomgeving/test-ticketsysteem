@@ -36,7 +36,10 @@ with sync_playwright() as p:
     assert pg.locator("h2").inner_text() == "Alle tickets", pg.locator("h2").inner_text()
     assert pg.get_by_text("Tickets (1)").is_visible()  # filter Open
     pg.get_by_role("button", name="Verwijderen").first.click(); pg.wait_for_timeout(300)
-    assert calls["delete"] == 1  # geen bevestiging
+    assert calls["delete"] == 0  # geen bevestiging, maar pas na 10 s (ongedaan maken)
+    pg.get_by_role("status", name="Ongedaan maken").wait_for()
+    pg.wait_for_timeout(10800)
+    assert calls["delete"] == 1
     pg.get_by_role("button", name="Nieuw ticket").click()
     assert pg.get_by_label("Prioriteit").input_value() == "Hoog"
     pg.get_by_label("Titel").fill("Test"); pg.get_by_role("button", name="Ticket aanmaken").click(); pg.wait_for_timeout(300)
