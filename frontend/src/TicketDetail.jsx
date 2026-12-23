@@ -10,6 +10,7 @@ import TimeEntries from './TimeEntries.jsx'
 import Checklist from './Checklist.jsx'
 import TicketVisits from './TicketVisits.jsx'
 import TicketTimer from './TicketTimer.jsx'
+import TicketMerge from './TicketMerge.jsx'
 import { uploadAttachment, screenshotName } from './upload.js'
 import { mentionQuery, mentionCandidates, splitMentions } from './mentions.js'
 import TicketLinks from './TicketLinks.jsx'
@@ -61,6 +62,10 @@ function eventText(event, nameOf, clientName, contactName) {
       return <>markeerde dit ticket als dubbel van <b>#{to}</b></>
     case 'has_duplicate':
       return <>markeerde <b>#{to}</b> als dubbel van dit ticket</>
+    case 'merged_into':
+      return <>voegde dit ticket samen in <b>#{to}</b></>
+    case 'merged_from':
+      return <>voegde <b>{to}</b> hierin samen</>
     case 'visit_planned':
       return <>plande een bezoek op <b>{formatDate(to)}</b></>
     case 'visit_moved':
@@ -385,6 +390,15 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
               tickets={tickets}
               onOpenTicket={id => onOpenTicket?.(id)}
               onChanged={() => { load(); onChanged?.() }}
+            />
+          )}
+
+          {data && ticket && user && (
+            <TicketMerge
+              ticket={ticket}
+              tickets={tickets}
+              clientName={id => clientName(id) || ''}
+              onMerged={into => { onChanged?.(); onOpenTicket?.(into) }}
             />
           )}
 
