@@ -3,7 +3,9 @@ import {
   DEFAULT_SETTINGS,
   PRIORITIES,
   REFRESH_OPTIONS,
-  START_PAGES
+  START_PAGES,
+  THEMES,
+  FONT_SIZES
 } from './settings.js'
 import CategoriesAdmin from './CategoriesAdmin.jsx'
 import SlaSettings from './SlaSettings.jsx'
@@ -81,6 +83,34 @@ export default function SettingsPage({
         )}
 
         <div className="space-y-5">
+
+          <fieldset className="rounded-lg border p-4 space-y-4" aria-label="Weergave">
+            <legend className="font-semibold px-1">Weergave</legend>
+            <div>
+              <span className="block text-sm text-slate-500 mb-2">Thema</span>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Thema">
+                {THEMES.map(([id, label]) => (
+                  <label key={id} className={`border rounded-lg px-3 py-2 cursor-pointer ${settings.theme === id ? 'ring-2 ring-blue-500 font-semibold' : ''}`}>
+                    <input type="radio" name="theme" className="sr-only" checked={settings.theme === id} onChange={() => onChange({ theme: id })} />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <label className="block">
+              <span className="block text-sm text-slate-500 mb-2">Lettergrootte</span>
+              <select className="w-full border rounded-lg p-3" value={settings.fontSize} onChange={e => onChange({ fontSize: e.target.value })}>
+                {FONT_SIZES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" className="mt-1 h-5 w-5" checked={settings.compact} onChange={e => onChange({ compact: e.target.checked })} />
+              <span>
+                <span className="font-semibold block">Compacte weergave</span>
+                <span className="block text-sm text-slate-500">Kleinere ticketkaarten zonder omschrijving, zodat er meer op het scherm passen.</span>
+              </span>
+            </label>
+          </fieldset>
 
           <label className="block">
             <span className="font-semibold">Startpagina</span>

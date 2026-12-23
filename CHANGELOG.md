@@ -3,6 +3,15 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.18.0 – 23 december 2026
+
+- Donkere modus: kies in Instellingen → Weergave tussen "Zoals Windows/telefoon", Licht en Donker; met de maan/zon-knop in de kop wissel je snel
+- Bij "Zoals Windows/telefoon" wisselt het mee zodra je apparaat wisselt; geen witte flits bij het laden
+- Compacte weergave: kleinere ticketkaarten zonder omschrijving
+- Lettergrootte: klein, normaal of groot (alles schaalt mee)
+- Instellingen gelden per browser
+- Geen nieuwe SQL nodig
+
 ## 1.17.0 – 22 december 2026
 
 - Microsoft Teams via een Workflows-webhook (TEAMS_WEBHOOK_URL, zelf instellen in Vercel)

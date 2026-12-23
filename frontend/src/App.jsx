@@ -20,7 +20,7 @@ import AssetsPage from './AssetsPage.jsx'
 import KnowledgePage from './KnowledgePage.jsx'
 import RecurringPage from './RecurringPage.jsx'
 import { formatMinutes } from './time.js'
-import { DEFAULT_SETTINGS, loadSettings, saveSettings } from './settings.js'
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, applyAppearance, isDark } from './settings.js'
 
 const statuses = [
   'Open',
@@ -326,6 +326,16 @@ export default function App({ user = null, onSignOut }) {
 
     return () => clearInterval(timer)
   }, [settings.refreshSeconds])
+
+  // Thema, compact en lettergrootte toepassen; bij 'systeem' meebewegen met het apparaat.
+  useEffect(() => {
+    applyAppearance(settings)
+    if (settings.theme !== 'systeem' || !window.matchMedia) return
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = () => applyAppearance(settings)
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
+  }, [settings])
 
   function updateSettings(changes) {
     const next = { ...settings, ...changes }
@@ -637,12 +647,12 @@ async function deleteTicket(id) {
     <div className="min-h-screen">
 
       {/* ICTmyday zijmenu */}
-      <aside className="bg-[#101D35] text-white
+      <aside className="app-sidebar bg-[#101D35] text-white
                         md:fixed md:inset-y-0 md:left-0
                         md:w-60 p-5 z-20 md:flex md:flex-col md:overflow-y-auto">
 
         <div className="mb-8">
-          <div className="bg-white rounded-xl p-3">
+          <div className="logo-box bg-white rounded-xl p-3">
             <img
               src="/ictmyday-logo.png"
               alt="ICTmyday"
@@ -684,10 +694,10 @@ async function deleteTicket(id) {
 
       </aside>
 
-      <header className="bg-[#101D35] px-6 py-5 shadow-lg md:ml-60">
+      <header className="app-header bg-[#101D35] px-6 py-5 shadow-lg md:ml-60">
   <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
     <div className="flex items-center gap-5">
-      <div className="bg-white rounded-lg p-3">
+      <div className="logo-box bg-white rounded-lg p-3">
         <img
           src="/ictmyday-logo.png"
           alt="ICTmyday"
@@ -715,6 +725,16 @@ async function deleteTicket(id) {
           {live ? 'Live' : 'Niet live'}
         </span>
       )}
+
+      <button
+        type="button"
+        aria-label={isDark(settings.theme) ? 'Lichte modus' : 'Donkere modus'}
+        title={isDark(settings.theme) ? 'Lichte modus' : 'Donkere modus'}
+        onClick={() => updateSettings({ theme: isDark(settings.theme) ? 'licht' : 'donker' })}
+        className="border border-slate-500 text-slate-200 rounded-lg w-10 h-10 flex items-center justify-center hover:bg-slate-700 cursor-pointer"
+      >
+        {isDark(settings.theme) ? '☀️' : '🌙'}
+      </button>
 
       <button
         type="button"
@@ -1041,7 +1061,7 @@ async function deleteTicket(id) {
               {visibleTickets.map(ticket => (
                 <article
                   key={ticket.id}
-                  className={`border rounded-xl p-4 ${selected.has(ticket.id) ? 'ring-2 ring-blue-500 bg-blue-50/40' : ''}`}
+                  className={`ticket-card border rounded-xl p-4 ${selected.has(ticket.id) ? 'ring-2 ring-blue-500 bg-blue-50/40' : ''}`}
                 >
                   <div className="flex justify-between gap-3">
                     {canManage && (
@@ -1078,7 +1098,7 @@ async function deleteTicket(id) {
                           )}
                         </p>
                       )}
-                      <p className="text-slate-600 text-sm mt-2 whitespace-pre-wrap">
+                      <p className="ticket-desc text-slate-600 text-sm mt-2 whitespace-pre-wrap">
                         {ticket.description}
                       </p>
                       <p className="text-xs text-slate-500 mt-2">

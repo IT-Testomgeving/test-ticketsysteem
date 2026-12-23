@@ -6,7 +6,7 @@ function AuthLayout({ title, children }) {
   return (
     <div className="min-h-screen bg-[#101D35] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <div className="bg-white rounded-xl p-4 mb-6 mx-auto w-56">
+        <div className="logo-box bg-white rounded-xl p-4 mb-6 mx-auto w-56">
           <img src="/ictmyday-logo.png" alt="ICTmyday" className="w-full h-auto" />
         </div>
 

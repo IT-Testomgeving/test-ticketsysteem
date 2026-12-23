@@ -21,13 +21,19 @@ export const REFRESH_OPTIONS = [
   [300, 'Elke 5 minuten']
 ]
 
+export const THEMES = [['systeem', 'Zoals Windows/telefoon'], ['licht', 'Licht'], ['donker', 'Donker']]
+export const FONT_SIZES = [['klein', 'Klein'], ['normaal', 'Normaal'], ['groot', 'Groot']]
+
 export const DEFAULT_SETTINGS = {
   startPage: 'dashboard',
   defaultFilter: 'Alle',
   defaultPriority: 'Normaal',
   confirmDelete: true,
   refreshSeconds: 30,
-  defaultSort: 'nieuwste'
+  defaultSort: 'nieuwste',
+  theme: 'systeem',
+  compact: false,
+  fontSize: 'normaal'
 }
 
 function isValid(key, value, statuses) {
@@ -42,6 +48,12 @@ function isValid(key, value, statuses) {
       return typeof value === 'boolean'
     case 'defaultSort':
       return SORT_IDS.includes(value)
+    case 'theme':
+      return THEMES.some(([id]) => id === value)
+    case 'fontSize':
+      return FONT_SIZES.some(([id]) => id === value)
+    case 'compact':
+      return typeof value === 'boolean'
     case 'refreshSeconds':
       return REFRESH_OPTIONS.some(([seconds]) => seconds === value)
     default:
@@ -64,6 +76,23 @@ export function loadSettings(statuses) {
   } catch {
     return { ...DEFAULT_SETTINGS }
   }
+}
+
+// Donker of licht, afhankelijk van de keuze en (bij 'systeem') de instelling van het apparaat.
+export function isDark(theme) {
+  if (theme === 'donker') return true
+  if (theme === 'licht') return false
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches === true
+}
+
+// Zet de klassen op <html>; ook vóór het eerste scherm (geen witte flits).
+export function applyAppearance(settings) {
+  const root = document.documentElement
+  root.classList.toggle('dark', isDark(settings.theme))
+  root.classList.toggle('compact', Boolean(settings.compact))
+  root.classList.toggle('text-klein', settings.fontSize === 'klein')
+  root.classList.toggle('text-groot', settings.fontSize === 'groot')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark(settings.theme) ? '#0b1220' : '#101D35')
 }
 
 export function saveSettings(settings) {
