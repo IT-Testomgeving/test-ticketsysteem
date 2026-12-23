@@ -3,6 +3,14 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.19.0 – 23 december 2026
+
+- "Pak op"-knop op elke ticketkaart: aan jou toewijzen en (als hij Open is) In behandeling zetten, in één klik
+- Ongedaan maken: na een statuswijziging, toewijzing, bulkactie of verwijderen staat er 10 seconden een knop "Ongedaan maken"
+- Verwijderen gebeurt pas na die 10 seconden; sluit je het venster eerder, dan wordt het meteen uitgevoerd
+- Vastpinnen met ☆ op een ticket; vastgepinde en recent bekeken tickets/klanten staan bovenaan het dashboard (per persoon, per browser)
+- Geen nieuwe SQL nodig
+
 ## 1.18.0 – 23 december 2026
 
 - Donkere modus: kies in Instellingen → Weergave tussen "Zoals Windows/telefoon", Licht en Donker; met de maan/zon-knop in de kop wissel je snel
