@@ -8,6 +8,7 @@ import { formatDate } from './format.js'
 import { isOverdue, slaBadge, CLOSED_STATUSES } from './sla.js'
 import UndoToast from './UndoToast.jsx'
 import QuickLists from './QuickLists.jsx'
+import KanbanBoard from './KanbanBoard.jsx'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
@@ -39,6 +40,7 @@ const pageTitles = {
   nieuw: 'Nieuw ticket',
   mijn: 'Mijn tickets',
   klanten: 'Klanten',
+  bord: 'Bord',
   agenda: 'Agenda',
   uren: 'Uren',
   inventaris: 'Inventaris',
@@ -525,7 +527,7 @@ export default function App({ user = null, onSignOut }) {
   const navItems = [
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
-    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['klanten', 'Klanten'], ['agenda', 'Agenda'], ['inventaris', 'Inventaris'], ['verloopt', 'Verloopt'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
+    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['bord', 'Bord'], ['klanten', 'Klanten'], ['agenda', 'Agenda'], ['inventaris', 'Inventaris'], ['verloopt', 'Verloopt'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
     ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
     ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
@@ -627,6 +629,28 @@ export default function App({ user = null, onSignOut }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
+
+  // Bord: eigen pagina, of de wisselknop Lijst/Bord op Alle tickets en Mijn tickets.
+  const showBoard = Boolean(user) && (page === 'bord' || (['tickets', 'mijn'].includes(page) && settings.ticketView === 'bord'))
+  const boardTickets = filterTickets(
+    tickets.filter(t => !pendingDeletes.has(t.id)),
+    { status: 'Alle', search, filters: page === 'mijn' ? { ...filters, view: 'mij' } : filters, sort: 'prioriteit' },
+    { userId: user?.id, now, clientName }
+  )
+
+  // Verplaatsen op het bord: status en/of toewijzing, met ongedaan maken.
+  async function moveTicket(ticket, status, assignedTo) {
+    const before = { status: ticket.status, assigned_to: ticket.assigned_to ?? null }
+    let ok = true
+    if ((ticket.assigned_to ?? null) !== assignedTo) ok = await sendAssign(ticket.id, assignedTo)
+    if (ok && ticket.status !== status) ok = await sendStatus(ticket.id, status)
+    await loadTickets()
+    if (!ok) return setError('Verplaatsen mislukt.')
+    showUndo(`#${ticket.id} → ${status}${before.assigned_to !== assignedTo ? ` (${assignedTo ? nameOf(assignedTo) : 'niet toegewezen'})` : ''}`, async () => {
+      if (ticket.status !== status) await sendStatus(ticket.id, before.status)
+      if (before.assigned_to !== assignedTo) await sendAssign(ticket.id, before.assigned_to)
+    })
+  }
 
   const myOpenCount = user
     ? tickets.filter(t =>
@@ -1089,12 +1113,20 @@ export default function App({ user = null, onSignOut }) {
 
           )}
 
-          {['dashboard', 'tickets', 'mijn'].includes(page) && (
+          {['dashboard', 'tickets', 'mijn', 'bord'].includes(page) && (
           <section id="tickets" className={`${page === 'dashboard' ? 'lg:col-span-2' : 'lg:col-span-3'} bg-white rounded-xl shadow p-6`}>
             <div className="flex items-center justify-between gap-3 mb-5">
               <h3 className="text-xl font-bold">
-                Tickets ({visibleTickets.length})
+                Tickets ({showBoard ? boardTickets.length : visibleTickets.length})
               </h3>
+              {user && ['tickets', 'mijn'].includes(page) && (
+                <div className="flex rounded-lg border overflow-hidden text-sm" role="group" aria-label="Weergave lijst of bord">
+                  {[['lijst', 'Lijst'], ['bord', 'Bord']].map(([id, label]) => (
+                    <button key={id} type="button" aria-pressed={settings.ticketView === id} onClick={() => updateSettings({ ticketView: id })}
+                      className={`px-3 py-1.5 cursor-pointer ${settings.ticketView === id ? 'bg-[#101D35] text-white' : ''}`}>{label}</button>
+                  ))}
+                </div>
+              )}
               {filter !== 'Alle' && (
                 <button
                   type="button"
@@ -1147,13 +1179,25 @@ export default function App({ user = null, onSignOut }) {
               />
             )}
 
-            {canManage && visibleTickets.length > 0 && (
+            {canManage && !showBoard && visibleTickets.length > 0 && (
               <label className="flex items-center gap-2 text-sm text-slate-600 mb-3 cursor-pointer w-fit">
                 <input type="checkbox" checked={allVisibleSelected} onChange={toggleAllVisible} />
                 Alles selecteren ({visibleTickets.length})
               </label>
             )}
 
+            {showBoard ? (
+              <KanbanBoard
+                tickets={boardTickets}
+                statuses={statuses}
+                users={users}
+                now={now}
+                clientName={clientName}
+                nameOf={nameOf}
+                onOpen={setOpenTicketId}
+                onMove={moveTicket}
+              />
+            ) : (
             <div className="space-y-4">
               {visibleTickets.map(ticket => (
                 <article
@@ -1332,6 +1376,7 @@ export default function App({ user = null, onSignOut }) {
                 <p className="text-slate-500">Geen tickets gevonden.</p>
               )}
             </div>
+            )}
           </section>
 
           )}

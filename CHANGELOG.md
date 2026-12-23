@@ -3,6 +3,16 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.20.0 – 23 december 2026
+
+- Nieuwe pagina "Bord": kolommen per status, kaartjes met prioriteitskleur, klant en SLA
+- Slepen naar een andere kolom wijzigt de status (met ongedaan maken); zonder muis via de keuzelijst op het kaartje
+- "Rijen per collega": slepen naar een andere rij wijst het ticket ook toe
+- Opgelost en Gesloten tonen standaard alleen de laatste 7 dagen
+- Op Alle tickets en Mijn tickets: wisselknop Lijst/Bord (wordt onthouden); filters en zoeken werken ook op het bord
+- De melding "Ongedaan maken" staat nu rechtsonder
+- Geen nieuwe SQL nodig
+
 ## 1.19.0 – 23 december 2026
 
 - "Pak op"-knop op elke ticketkaart: aan jou toewijzen en (als hij Open is) In behandeling zetten, in één klik

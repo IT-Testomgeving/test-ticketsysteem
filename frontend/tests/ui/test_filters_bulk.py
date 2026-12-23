@@ -33,7 +33,7 @@ with server() as base:
     page.get_by_label("Categorie", exact=True).select_option("__geen__")
     page.get_by_text("Tickets (1)").wait_for()
     page.get_by_role("button", name="Filters wissen (1)").click()
-    page.get_by_label("Weergave").select_option("niemand")
+    page.get_by_label("Weergave", exact=True).select_option("niemand")
     page.get_by_text("Tickets (3)").wait_for()
     page.get_by_role("button", name="Filters wissen (1)").click()
     page.get_by_label("Sorteren").select_option("prioriteit")
