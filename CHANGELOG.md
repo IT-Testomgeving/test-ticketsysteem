@@ -3,6 +3,13 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.24.0 – 23 december 2026
+
+- Tickets samenvoegen: in een ticket "Dit ticket is dubbel? Samenvoegen met een ander ticket"; tickets van dezelfde klant staan bovenaan
+- Notities, uren, bijlagen, checklist (achteraan), apparaten, bezoeken, koppelingen en een lopende timer gaan mee naar het ticket dat blijft
+- Het dubbele ticket wordt Gesloten, krijgt een interne notitie "Samengevoegd in #..." en staat als "dubbel van #..."; beide tijdlijnen tonen het samenvoegen
+- Geen nieuwe SQL nodig
+
 ## 1.23.0 – 23 december 2026
 
 - @collega noemen in een notitie: typ @ en kies uit de suggesties (Tab of Enter); genoemde namen staan vet, jouw eigen naam gemarkeerd

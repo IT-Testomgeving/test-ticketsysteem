@@ -32,6 +32,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 - Opgeslagen weergaven (filters) voor jezelf of gedeeld met het team
 - Timer per persoon, screenshot plakken als bijlage, concepten van notities bewaren
 - @collega noemen in notities, belletje met meldingen en desktopmeldingen
+- Tickets samenvoegen (dubbel ticket gaat op in het andere, met verwijzing)
 - Terugkerende taken (werkdag/week/maand/jaar) via een dagelijkse Vercel Cron
 - Dagelijkse back-up (JSON) naar een aparte privé GitHub-repository, plus export-knop voor beheerders
 - Statistieken met grafieken
