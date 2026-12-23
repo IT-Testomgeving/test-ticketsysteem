@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { getRemember, setRemember } from './auth.js'
 
 export const MIN_PASSWORD_LENGTH = 10
 
@@ -69,12 +70,14 @@ export function LoginScreen({ client, initialError }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(initialError || '')
   const [info, setInfo] = useState('')
+  const [remember, setRemember2] = useState(getRemember)
 
   async function login(e) {
     e.preventDefault()
     setBusy(true)
     setError('')
 
+    setRemember(remember)
     const { error: loginError } = await client.auth.signInWithPassword({
       email: email.trim(),
       password
@@ -171,6 +174,11 @@ export function LoginScreen({ client, initialError }) {
             value={password}
             onChange={e => setPassword(e.target.value)}
           />
+        </label>
+
+        <label className="flex items-center gap-2 text-sm cursor-pointer">
+          <input type="checkbox" className="h-4 w-4" checked={remember} onChange={e => setRemember2(e.target.checked)} />
+          Ingelogd blijven op dit apparaat
         </label>
 
         <button

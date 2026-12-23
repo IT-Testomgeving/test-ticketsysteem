@@ -57,12 +57,13 @@ function jwt(uid) {
   return `${b({ alg: 'HS256', typ: 'JWT' })}.${b({ sub: uid, exp: Math.floor(Date.now() / 1000) + 3600, role: 'authenticated', aud: 'authenticated' })}.sig`
 }
 for (const id of [ADMIN, ICT, MEDEWERKER]) sb.tokens[jwt(id)] = id
-function session(profile) {
-  const token = Object.keys(sb.tokens).find(t => sb.tokens[t] === profile.id && t.includes('.'))
-    || (() => { const t = jwt(profile.id); sb.tokens[t] = profile.id; return t })()
+function session(profile, fresh = false) {
+  // fresh: een nieuw token (zoals bij het verversen van een sessie)
+  const token = (!fresh && Object.keys(sb.tokens).find(t => sb.tokens[t] === profile.id && t.includes('.')))
+    || (() => { const t = `${jwt(profile.id)}${fresh ? Math.random().toString(36).slice(2) : ''}`; sb.tokens[t] = profile.id; return t })()
   return {
     access_token: token, token_type: 'bearer', expires_in: 3600,
-    expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r',
+    expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: `r-${profile.id}`,
     user: { id: profile.id, email: profile.email, aud: 'authenticated', role: 'authenticated' }
   }
 }
@@ -130,6 +131,11 @@ const server = http.createServer(async (req, nodeRes) => {
     const who = sb.db.profiles.find(p => p.id === sb.tokens[bearer])
     if (url.pathname === '/auth/v1/token') {
       const b = JSON.parse(raw || '{}')
+      if (url.searchParams.get('grant_type') === 'refresh_token') {
+        sb.log.refreshes = (sb.log.refreshes || 0) + 1
+        const p = sb.db.profiles.find(x => `r-${x.id}` === b.refresh_token)
+        return p ? send(200, session(p, true)) : send(400, { error: 'invalid_grant', msg: 'Invalid Refresh Token' })
+      }
       const p = sb.db.profiles.find(x => x.email === b.email)
       if (!p || b.password !== PASSWORD) return send(400, { error: 'invalid_grant', error_description: 'Invalid login credentials', msg: 'Invalid login credentials' })
       return send(200, session(p))
@@ -163,6 +169,11 @@ const server = http.createServer(async (req, nodeRes) => {
   if (url.pathname.startsWith('/dl/')) return send(200, 'bestand', 'application/octet-stream')
 
   // Testhulp: data inzien/aanpassen
+  if (url.pathname === '/__revoke') {
+    // Alle tokens van een gebruiker ongeldig maken (verlopen sessie nabootsen).
+    for (const t of Object.keys(sb.tokens)) if (sb.tokens[t] === url.searchParams.get('user')) delete sb.tokens[t]
+    return send(200, {})
+  }
   if (url.pathname === '/__db') return send(200, sb.db)
   if (url.pathname === '/__log') return send(200, { ...sb.log, objects: sb.objects })
   if (url.pathname === '/__patch') {
