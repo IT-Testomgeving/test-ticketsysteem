@@ -9,6 +9,31 @@ export const linkError = hashParams.get('error_description')
 let supabase = null
 let onUnauthorized = () => {}
 
+// "Ingelogd blijven": aan = sessie in localStorage (blijft na het sluiten van de browser),
+// uit = sessionStorage (weg zodra de browser dicht gaat). Standaard aan.
+const REMEMBER_KEY = 'ictmyday-ingelogd-blijven'
+function safe(fn, fallback = null) {
+  try { return fn() } catch { return fallback }
+}
+export function getRemember() {
+  return safe(() => window.localStorage.getItem(REMEMBER_KEY), null) !== '0'
+}
+export function setRemember(on) {
+  safe(() => window.localStorage.setItem(REMEMBER_KEY, on ? '1' : '0'))
+}
+const sessionStore = {
+  getItem: key => safe(() => window.sessionStorage.getItem(key)) ?? safe(() => window.localStorage.getItem(key)),
+  setItem: (key, value) => {
+    const [keep, drop] = getRemember() ? [window.localStorage, window.sessionStorage] : [window.sessionStorage, window.localStorage]
+    safe(() => keep.setItem(key, value))
+    safe(() => drop.removeItem(key))
+  },
+  removeItem: key => {
+    safe(() => window.localStorage.removeItem(key))
+    safe(() => window.sessionStorage.removeItem(key))
+  }
+}
+
 let initPromise = null
 
 // Haalt de instellingen op. Geeft null terug als de backend geen accounts kent
@@ -43,7 +68,7 @@ async function loadConfig() {
   if (!config?.auth) return null
 
   supabase = createClient(config.supabaseUrl, config.supabaseAnonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: sessionStore }
   })
 
   return supabase
@@ -73,13 +98,21 @@ export async function apiFetch(url, options = {}) {
   const signal = options.signal || AbortSignal.timeout(20000)
   if (!supabase) return fetch(url, { ...options, signal })
 
-  const { data } = await withTimeout(supabase.auth.getSession(), 10000)
-  const token = data?.session?.access_token
-  const headers = { ...(options.headers || {}) }
-  if (token) headers.Authorization = `Bearer ${token}`
+  const send = async () => {
+    const { data } = await withTimeout(supabase.auth.getSession(), 10000)
+    const token = data?.session?.access_token
+    const headers = { ...(options.headers || {}) }
+    if (token) headers.Authorization = `Bearer ${token}`
+    return fetch(url, { ...options, headers, signal })
+  }
 
-  const response = await fetch(url, { ...options, headers, signal })
-  if (response.status === 401) onUnauthorized()
+  let response = await send()
+  if (response.status === 401) {
+    // Eerst de sessie verversen en het nog één keer proberen; pas daarna uitloggen.
+    const { error } = await withTimeout(supabase.auth.refreshSession(), 10000).catch(err => ({ error: err }))
+    if (!error) response = await send()
+    if (response.status === 401) onUnauthorized()
+  }
   return response
 }
 

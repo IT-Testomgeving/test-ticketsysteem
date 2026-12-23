@@ -3,6 +3,13 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.26.0 – 23 december 2026
+
+- "Ingelogd blijven op dit apparaat" bij het inloggen (standaard aan): je blijft ingelogd, ook na het sluiten van de browser of de app
+- Uitgezet: je sessie geldt alleen voor dat tabblad en verdwijnt als de browser dicht gaat
+- Verlopen sessie: de app ververst hem eerst zelf en probeert het opnieuw, in plaats van je meteen uit te loggen
+- Geen nieuwe SQL nodig
+
 ## 1.25.0 – 23 december 2026
 
 - Installeren als app: in Chrome/Edge via het installatie-icoon in de adresbalk, op Android via "Toevoegen aan startscherm", op iPhone via Delen → "Zet op beginscherm"; met eigen ICTmyday-icoon en snelkoppelingen "Nieuw ticket" en "Mijn tickets"
