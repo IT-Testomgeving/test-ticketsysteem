@@ -71,6 +71,7 @@ export default function App({ user = null, onSignOut }) {
   const [expiring, setExpiring] = useState([])
   const [templates, setTemplates] = useState([])
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [pins, setPins] = useState([])
   const [savedViews, setSavedViews] = useState([])
   const [timer, setTimer] = useState(null)
@@ -359,8 +360,11 @@ export default function App({ user = null, onSignOut }) {
     if (!user) return
     function openFromHash() {
       const match = /^#ticket-(\d+)$/.exec(window.location.hash)
-      if (!match) return
-      setOpenTicketId(Number(match[1]))
+      // Snelkoppelingen van de geïnstalleerde app: #nieuw, #mijn, ...
+      const pageMatch = /^#([a-z]+)$/.exec(window.location.hash)
+      if (!match && !(pageMatch && pageTitles[pageMatch[1]])) return
+      if (match) setOpenTicketId(Number(match[1]))
+      else setPage(pageMatch[1])
       window.history.replaceState(null, '', window.location.pathname + window.location.search)
     }
     openFromHash()
@@ -852,7 +856,21 @@ export default function App({ user = null, onSignOut }) {
                         md:fixed md:inset-y-0 md:left-0
                         md:w-60 p-5 z-20 md:flex md:flex-col md:overflow-y-auto">
 
-        <div className="mb-8">
+        {/* Telefoon: menu inklapbaar */}
+        <div className="md:hidden flex items-center justify-between gap-3">
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-controls="hoofdmenu"
+            onClick={() => setMenuOpen(o => !o)}
+            className="flex items-center gap-2 rounded-lg border border-slate-500 px-4 py-2 font-semibold cursor-pointer"
+          >
+            {menuOpen ? '✕' : '☰'} Menu
+          </button>
+          <span className="font-semibold truncate">{pageTitles[page]}</span>
+        </div>
+
+        <div className="mb-8 hidden md:block">
           <div className="logo-box bg-white rounded-xl p-3">
             <img
               src="/ictmyday-logo.png"
@@ -865,14 +883,14 @@ export default function App({ user = null, onSignOut }) {
           </p>
         </div>
 
-        <nav className="flex flex-wrap md:flex-col gap-2">
+        <nav id="hoofdmenu" aria-label="Hoofdmenu" className={`${menuOpen ? 'flex' : 'hidden'} md:flex flex-col gap-1 md:gap-2 mt-4 md:mt-0`}>
 
   {navItems.map(([id, label]) => (
     <button
       key={id}
       type="button"
-      onClick={() => setPage(id)}
-      className={`flex items-center justify-between gap-2 text-left rounded-lg px-4 py-2.5 font-medium ${
+      onClick={() => { setPage(id); setMenuOpen(false) }}
+      className={`flex items-center justify-between gap-2 text-left rounded-lg px-4 py-3 md:py-2.5 font-medium ${
         page === id
           ? 'bg-[#D4DF00] text-[#101D35]'
           : 'text-white hover:bg-slate-700'
@@ -895,10 +913,10 @@ export default function App({ user = null, onSignOut }) {
 
       </aside>
 
-      <header className="app-header bg-[#101D35] px-6 py-5 shadow-lg md:ml-60">
+      <header className="app-header bg-[#101D35] px-4 md:px-6 py-3 md:py-5 shadow-lg md:ml-60">
   <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-    <div className="flex items-center gap-5">
-      <div className="logo-box bg-white rounded-lg p-3">
+    <div className="flex items-center gap-5 min-w-0">
+      <div className="logo-box bg-white rounded-lg p-3 hidden md:block">
         <img
           src="/ictmyday-logo.png"
           alt="ICTmyday"
@@ -907,16 +925,16 @@ export default function App({ user = null, onSignOut }) {
       </div>
 
       <div>
-        <h1 className="text-xl font-bold text-white">
+        <h1 className="text-lg md:text-xl font-bold text-white truncate">
           Ticketsysteem
         </h1>
-        <p className="text-sm text-slate-300">
+        <p className="text-sm text-slate-300 hidden md:block">
           ICTmyday | IT Support
         </p>
       </div>
     </div>
 
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-2 md:gap-4 shrink-0">
       {user && (
         <span
           className={`hidden sm:flex items-center gap-1.5 text-xs ${live ? 'text-green-300' : 'text-slate-400'}`}
@@ -942,14 +960,14 @@ export default function App({ user = null, onSignOut }) {
       <button
         type="button"
         onClick={() => setPaletteOpen(true)}
-        className="hidden sm:flex items-center gap-2 border border-slate-500 text-slate-200 rounded-lg px-3 py-2 text-sm hover:bg-slate-700 cursor-pointer"
+        className="flex items-center gap-2 border border-slate-500 text-slate-200 rounded-lg px-3 py-2 text-sm hover:bg-slate-700 cursor-pointer"
         title="Overal zoeken (Ctrl+K)"
       >
-        🔍 Zoeken <kbd className="rounded bg-slate-700 px-1.5 text-xs">Ctrl K</kbd>
+        🔍 <span className="hidden sm:inline">Zoeken</span> <kbd className="hidden sm:inline rounded bg-slate-700 px-1.5 text-xs">Ctrl K</kbd>
       </button>
 
       {user && (
-        <div className="text-right">
+        <div className="text-right hidden sm:block">
           <p className="text-sm font-semibold text-white">{user.full_name || user.email}</p>
           <p className="text-xs text-slate-300">{ROLE_LABELS[user.role]}</p>
         </div>

@@ -180,3 +180,23 @@ html.compact .ticket-card .ticket-desc {
 /* ---------- Lettergrootte (alles schaalt mee via rem) ---------- */
 html.text-klein { font-size: 14px; }
 html.text-groot { font-size: 18px; }
+
+/* ---------- Telefoon: grotere aanraakvlakken ---------- */
+@media (max-width: 767px) {
+  button, select, input[type="text"], input[type="date"], input[type="time"], input[type="month"], input:not([type]), textarea {
+    min-height: 44px;
+  }
+  input[type="checkbox"], input[type="radio"] {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  /* Ticketpaneel en dialogen vullen het scherm */
+  [role="dialog"][aria-modal="true"] {
+    max-width: 100%;
+  }
+}
+
+/* Geïnstalleerde app op iPhone: ruimte voor de notch */
+.app-header {
+  padding-top: max(1.25rem, env(safe-area-inset-top));
+}
