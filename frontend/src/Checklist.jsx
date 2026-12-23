@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
+import { X } from './icons.js'
 
 export default function Checklist({ ticketId, items, nameOf, onChanged }) {
   const [text, setText] = useState('')
@@ -37,9 +38,9 @@ export default function Checklist({ ticketId, items, nameOf, onChanged }) {
   }
 
   return (
-    <section className="bg-white rounded-xl shadow p-5" aria-label="Checklist">
+    <section className="bg-white rounded-xl shadow p-4" aria-label="Checklist">
       <div className="flex items-center justify-between gap-3 mb-2">
-        <h3 className="text-lg font-bold">Checklist</h3>
+        <h3 className="text-[15px] font-semibold">Checklist</h3>
         {items.length > 0 && <span className="text-sm text-slate-600">{done} van {items.length} klaar</span>}
       </div>
       {items.length > 0 && (
@@ -72,13 +73,13 @@ export default function Checklist({ ticketId, items, nameOf, onChanged }) {
               aria-label={`Regel "${i.text}" verwijderen`}
               onClick={() => call(`/api/checklist/${i.id}`, 'DELETE')}
               className="text-slate-400 hover:text-red-700 px-1 cursor-pointer opacity-60 group-hover:opacity-100"
-            >✕</button>
+            ><X size={14} aria-hidden="true" /></button>
           </li>
         ))}
       </ul>
       <form onSubmit={add} className="flex gap-2">
-        <input className="flex-1 border rounded-lg p-2" aria-label="Nieuwe checklistregel" placeholder="Stap toevoegen..." maxLength={300} value={text} onChange={e => setText(e.target.value)} />
-        <button disabled={busy || !text.trim()} className="border rounded-lg px-3 py-2 font-semibold disabled:opacity-50 cursor-pointer">Toevoegen</button>
+        <input className="flex-1 border rounded-md px-2.5 py-1.5" aria-label="Nieuwe checklistregel" placeholder="Stap toevoegen..." maxLength={300} value={text} onChange={e => setText(e.target.value)} />
+        <button disabled={busy || !text.trim()} className="border rounded-md px-3 py-1.5 font-semibold disabled:opacity-50 cursor-pointer">Toevoegen</button>
       </form>
       {error && <p role="alert" className="text-sm text-red-700 mt-2">{error}</p>}
     </section>

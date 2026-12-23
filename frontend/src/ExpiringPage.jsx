@@ -23,18 +23,18 @@ export default function ExpiringPage({ onOpenClient }) {
   const visible = (items || []).filter(i => !kind || i.kind === kind)
 
   return (
-    <section className="bg-white rounded-xl shadow p-5">
+    <section className="bg-white rounded-xl shadow p-4">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
-          <h3 className="text-xl font-bold">Verloopt binnenkort ({visible.length})</h3>
+          <h3 className="text-base font-semibold">Verloopt binnenkort ({visible.length})</h3>
           <p className="text-sm text-slate-500">Licenties, domeinen, SSL-certificaten en garantie van actieve klanten, inclusief wat al verlopen is.</p>
         </div>
         <div className="flex gap-2">
-          <select aria-label="Soort" className="border rounded-lg p-2 text-sm" value={kind} onChange={e => setKind(e.target.value)}>
+          <select aria-label="Soort" className="border rounded-md px-2.5 py-1.5 text-sm" value={kind} onChange={e => setKind(e.target.value)}>
             <option value="">Alles</option>
             {Object.entries(KIND_LABELS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
           </select>
-          <select aria-label="Vooruitkijken" className="border rounded-lg p-2 text-sm" value={days} onChange={e => setDays(Number(e.target.value))}>
+          <select aria-label="Vooruitkijken" className="border rounded-md px-2.5 py-1.5 text-sm" value={days} onChange={e => setDays(Number(e.target.value))}>
             <option value={30}>30 dagen vooruit</option>
             <option value={60}>60 dagen vooruit</option>
             <option value={90}>90 dagen vooruit</option>

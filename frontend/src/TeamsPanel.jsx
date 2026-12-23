@@ -26,8 +26,8 @@ export default function TeamsPanel() {
   }
 
   return (
-    <section className="bg-white rounded-xl shadow p-6" aria-label="Microsoft Teams">
-      <h3 className="text-xl font-bold mb-2">Microsoft Teams</h3>
+    <section className="bg-white rounded-xl shadow p-5" aria-label="Microsoft Teams">
+      <h3 className="text-base font-semibold mb-2">Microsoft Teams</h3>
       <p className="text-sm text-slate-600 mb-3">
         Berichten in een Teams-kanaal bij een nieuw kritiek ticket (of verhoogd naar Kritiek), een SLA die binnen een uur
         verloopt of verlopen is, een strippenkaart die op is, en elke werkdag een ochtendsamenvatting (open tickets, te laat,
@@ -48,11 +48,11 @@ export default function TeamsPanel() {
       )}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={!status?.configured || busy} onClick={() => run('/api/teams/test', 'Testbericht')}
-          className="border rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50 cursor-pointer">
+          className="border rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-50 cursor-pointer">
           {busy === '/api/teams/test' ? 'Bezig...' : 'Testbericht sturen'}
         </button>
         <button type="button" disabled={!status?.configured || busy} onClick={() => run('/api/teams/summary', 'Ochtendsamenvatting')}
-          className="border rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50 cursor-pointer">
+          className="border rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-50 cursor-pointer">
           {busy === '/api/teams/summary' ? 'Bezig...' : 'Samenvatting nu sturen'}
         </button>
       </div>

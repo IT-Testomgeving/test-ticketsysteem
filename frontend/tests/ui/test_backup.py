@@ -6,6 +6,7 @@ errors = []
 with server() as base:
     page = new_page(browser, errors)
     login(page, base, "admin")
+    page.get_by_role("navigation", name="Hoofdmenu").get_by_role("button", name="Nieuw ticket").click()
     page.get_by_label("Titel").fill("Testticket voor export")
     page.get_by_role("button", name="Ticket aanmaken").click()
     page.wait_for_timeout(500)

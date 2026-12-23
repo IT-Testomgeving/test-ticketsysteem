@@ -1,9 +1,12 @@
 export const ASSET_TYPES = ['Laptop', 'Desktop', 'Monitor', 'Printer', 'Telefoon', 'Tablet', 'Server', 'Netwerk', 'Overig']
 export const ASSET_STATUSES = ['In gebruik', 'Op voorraad', 'In reparatie', 'Afgeschreven']
 
+import { Laptop, Monitor, Printer, Smartphone, Tablet, Server, Network, Package } from './icons.js'
+
+// Icoon per apparaattype (component; gebruik als <TypeIcon type="Laptop" />).
 export const TYPE_ICONS = {
-  Laptop: '💻', Desktop: '🖥', Monitor: '🖵', Printer: '🖨', Telefoon: '📱',
-  Tablet: '📱', Server: '🗄', Netwerk: '🌐', Overig: '📦'
+  Laptop, Desktop: Monitor, Monitor, Printer, Telefoon: Smartphone,
+  Tablet, Server, Netwerk: Network, Overig: Package
 }
 
 const DAY = 24 * 60 * 60 * 1000

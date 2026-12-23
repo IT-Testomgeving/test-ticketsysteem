@@ -29,11 +29,11 @@ export default function BundlesSection({ client, isAdmin, request }) {
   }
 
   return (
-    <section className="bg-white rounded-xl shadow p-5" aria-label="Strippenkaart">
+    <section className="bg-white rounded-xl shadow p-4" aria-label="Strippenkaart">
       <div className="flex items-center justify-between gap-3 mb-3">
-        <h3 className="text-lg font-bold">Strippenkaart</h3>
+        <h3 className="text-[15px] font-semibold">Strippenkaart</h3>
         {isAdmin && !open && (
-          <button type="button" onClick={() => setOpen(true)} className="border rounded-lg px-3 py-1 text-sm font-semibold cursor-pointer">Uren bijkopen</button>
+          <button type="button" onClick={() => setOpen(true)} className="border rounded-md px-2.5 py-1 text-sm font-semibold cursor-pointer">Uren bijkopen</button>
         )}
       </div>
 
@@ -41,7 +41,7 @@ export default function BundlesSection({ client, isAdmin, request }) {
         <div className="grid grid-cols-3 gap-3 text-center mb-3">
           <div className="rounded-lg bg-slate-50 p-3"><div className="text-xs text-slate-500">Gekocht</div><div className="font-bold">{formatMinutes(bundle.purchased)}</div></div>
           <div className="rounded-lg bg-slate-50 p-3"><div className="text-xs text-slate-500">Verbruikt sinds {dmy(bundle.since)}</div><div className="font-bold">{formatMinutes(bundle.used)}</div></div>
-          <div className={`rounded-lg p-3 ${bundle.balance < 0 ? 'bg-red-50 text-red-800' : 'bg-green-50 text-green-900'}`}>
+          <div className={`rounded-md px-3 py-2 ${bundle.balance < 0 ? 'bg-red-50 text-red-800' : 'bg-green-50 text-green-900'}`}>
             <div className="text-xs">{bundle.balance < 0 ? 'Tekort' : 'Saldo'}</div>
             <div className="font-bold text-lg">{formatMinutes(Math.abs(bundle.balance))}</div>
           </div>
@@ -54,14 +54,14 @@ export default function BundlesSection({ client, isAdmin, request }) {
       {bundle && <p className="text-xs text-slate-500 mb-3">Alleen factureerbare uren op tickets van deze klant tellen mee. Het saldo mag negatief worden.</p>}
 
       {open && (
-        <form onSubmit={add} className="grid sm:grid-cols-4 gap-2 mb-3 border rounded-lg p-3 bg-slate-50">
-          <input className="border rounded-lg p-2" aria-label="Aantal uren" placeholder="Uren *" inputMode="decimal" required value={form.hours} onChange={e => setForm({ ...form, hours: e.target.value })} />
-          <input className="border rounded-lg p-2" aria-label="Aankoopdatum" type="date" required value={form.purchase_date} onChange={e => setForm({ ...form, purchase_date: e.target.value })} />
-          <input className="border rounded-lg p-2" aria-label="Prijs" placeholder="Prijs (€)" inputMode="decimal" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} />
-          <input className="border rounded-lg p-2" aria-label="Notitie bundel" placeholder="Notitie" maxLength={500} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} />
+        <form onSubmit={add} className="grid sm:grid-cols-4 gap-2 mb-3 border rounded-md px-3 py-2 bg-slate-50">
+          <input className="border rounded-md px-2.5 py-1.5" aria-label="Aantal uren" placeholder="Uren *" inputMode="decimal" required value={form.hours} onChange={e => setForm({ ...form, hours: e.target.value })} />
+          <input className="border rounded-md px-2.5 py-1.5" aria-label="Aankoopdatum" type="date" required value={form.purchase_date} onChange={e => setForm({ ...form, purchase_date: e.target.value })} />
+          <input className="border rounded-md px-2.5 py-1.5" aria-label="Prijs" placeholder="Prijs (€)" inputMode="decimal" value={form.price} onChange={e => setForm({ ...form, price: e.target.value })} />
+          <input className="border rounded-md px-2.5 py-1.5" aria-label="Notitie bundel" placeholder="Notitie" maxLength={500} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} />
           <div className="sm:col-span-4 flex gap-2">
-            <button className="bg-blue-600 text-white rounded-lg px-3 py-1 font-semibold cursor-pointer">Toevoegen</button>
-            <button type="button" onClick={() => setOpen(false)} className="border rounded-lg px-3 py-1 cursor-pointer">Annuleren</button>
+            <button className="bg-blue-600 text-white rounded-md px-2.5 py-1 font-semibold cursor-pointer">Toevoegen</button>
+            <button type="button" onClick={() => setOpen(false)} className="border rounded-md px-2.5 py-1 cursor-pointer">Annuleren</button>
           </div>
         </form>
       )}

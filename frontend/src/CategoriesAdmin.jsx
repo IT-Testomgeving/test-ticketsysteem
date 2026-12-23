@@ -44,8 +44,8 @@ export default function CategoriesAdmin({ categories, onReload }) {
   }
 
   return (
-    <section className="bg-white rounded-xl shadow p-6">
-      <h3 className="text-xl font-bold mb-1">Categorieën</h3>
+    <section className="bg-white rounded-xl shadow p-5">
+      <h3 className="text-base font-semibold mb-1">Categorieën</h3>
       <p className="text-sm text-slate-500 mb-5">
         Geldt voor iedereen. Uitgeschakelde categorieën blijven zichtbaar bij bestaande tickets,
         maar kunnen niet meer gekozen worden.
@@ -68,7 +68,7 @@ export default function CategoriesAdmin({ categories, onReload }) {
             {editing === category.id ? (
               <form onSubmit={e => rename(e, category)} className="flex flex-1 gap-2">
                 <input
-                  className="flex-1 border rounded-lg p-2"
+                  className="flex-1 border rounded-md px-2.5 py-1.5"
                   aria-label={`Nieuwe naam voor ${category.name}`}
                   maxLength={50}
                   required
@@ -89,7 +89,7 @@ export default function CategoriesAdmin({ categories, onReload }) {
                 <button
                   type="button"
                   onClick={() => { setEditing(category.id); setEditName(category.name) }}
-                  className="text-sm border rounded-lg px-3 py-1 cursor-pointer"
+                  className="text-sm border rounded-md px-2.5 py-1 cursor-pointer"
                 >
                   Hernoemen
                 </button>
@@ -97,7 +97,7 @@ export default function CategoriesAdmin({ categories, onReload }) {
                   type="button"
                   onClick={() => request(`/api/categories/${category.id}`, 'PATCH', { active: !category.active },
                     category.active ? `"${category.name}" is uitgeschakeld.` : `"${category.name}" is weer beschikbaar.`)}
-                  className={`text-sm rounded-lg px-3 py-1 cursor-pointer ${
+                  className={`text-sm rounded-md px-2.5 py-1 cursor-pointer ${
                     category.active ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-800'
                   }`}
                 >
@@ -112,7 +112,7 @@ export default function CategoriesAdmin({ categories, onReload }) {
 
       <form onSubmit={add} className="flex gap-2">
         <input
-          className="flex-1 border rounded-lg p-3"
+          className="flex-1 border rounded-md px-3 py-2"
           placeholder="Nieuwe categorie"
           aria-label="Nieuwe categorie"
           maxLength={50}

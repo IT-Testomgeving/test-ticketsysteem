@@ -9,6 +9,7 @@ with server() as base:
     b.locator("header").get_by_text("Live", exact=True).wait_for(timeout=8000)
 
     # Beheerder maakt ticket -> verschijnt direct bij ICT
+    a.get_by_role("navigation", name="Hoofdmenu").get_by_role("button", name="Nieuw ticket").click()
     a.get_by_label("Titel").fill("Live test")
     a.get_by_role("button", name="Ticket aanmaken").click()
     b.get_by_text("Live test").wait_for(timeout=3000)

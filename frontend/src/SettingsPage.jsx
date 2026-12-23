@@ -69,8 +69,8 @@ export default function SettingsPage({
   return (
     <div className="grid lg:grid-cols-3 gap-6">
 
-      <section className="lg:col-span-2 bg-white rounded-xl shadow p-6">
-        <h3 className="text-xl font-bold mb-1">Weergave en gedrag</h3>
+      <section className="lg:col-span-2 bg-white rounded-xl shadow p-5">
+        <h3 className="text-base font-semibold mb-1">Weergave en gedrag</h3>
         <p className="text-sm text-slate-500 mb-6">
           Wijzigingen worden direct opgeslagen in deze browser.
         </p>
@@ -90,7 +90,7 @@ export default function SettingsPage({
               <span className="block text-sm text-slate-500 mb-2">Thema</span>
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Thema">
                 {THEMES.map(([id, label]) => (
-                  <label key={id} className={`border rounded-lg px-3 py-2 cursor-pointer ${settings.theme === id ? 'ring-2 ring-blue-500 font-semibold' : ''}`}>
+                  <label key={id} className={`border rounded-md px-3 py-1.5 cursor-pointer ${settings.theme === id ? 'ring-2 ring-blue-500 font-semibold' : ''}`}>
                     <input type="radio" name="theme" className="sr-only" checked={settings.theme === id} onChange={() => onChange({ theme: id })} />
                     {label}
                   </label>
@@ -99,7 +99,7 @@ export default function SettingsPage({
             </div>
             <label className="block">
               <span className="block text-sm text-slate-500 mb-2">Lettergrootte</span>
-              <select className="w-full border rounded-lg p-3" value={settings.fontSize} onChange={e => onChange({ fontSize: e.target.value })}>
+              <select className="w-full border rounded-md px-3 py-2" value={settings.fontSize} onChange={e => onChange({ fontSize: e.target.value })}>
                 {FONT_SIZES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
               </select>
             </label>
@@ -140,7 +140,7 @@ export default function SettingsPage({
               Welke pagina je ziet als je het ticketsysteem opent.
             </span>
             <select
-              className="w-full border rounded-lg p-3 mt-2"
+              className="w-full border rounded-md px-3 py-2 mt-2"
               value={settings.startPage}
               onChange={e => onChange({ startPage: e.target.value })}
             >
@@ -156,7 +156,7 @@ export default function SettingsPage({
               Welke tickets je standaard te zien krijgt.
             </span>
             <select
-              className="w-full border rounded-lg p-3 mt-2"
+              className="w-full border rounded-md px-3 py-2 mt-2"
               value={settings.defaultFilter}
               onChange={e => onChange({ defaultFilter: e.target.value })}
             >
@@ -172,7 +172,7 @@ export default function SettingsPage({
               Hoe de ticketlijst standaard gesorteerd is.
             </span>
             <select
-              className="w-full border rounded-lg p-3 mt-2"
+              className="w-full border rounded-md px-3 py-2 mt-2"
               value={settings.defaultSort}
               onChange={e => onChange({ defaultSort: e.target.value })}
             >
@@ -188,7 +188,7 @@ export default function SettingsPage({
               Vooraf gekozen prioriteit bij het aanmaken van een ticket.
             </span>
             <select
-              className="w-full border rounded-lg p-3 mt-2"
+              className="w-full border rounded-md px-3 py-2 mt-2"
               value={settings.defaultPriority}
               onChange={e => onChange({ defaultPriority: e.target.value })}
             >
@@ -204,7 +204,7 @@ export default function SettingsPage({
               Haalt de ticketlijst opnieuw op, zodat je wijzigingen van collega's ziet.
             </span>
             <select
-              className="w-full border rounded-lg p-3 mt-2"
+              className="w-full border rounded-md px-3 py-2 mt-2"
               value={settings.refreshSeconds}
               onChange={e => onChange({ refreshSeconds: Number(e.target.value) })}
             >
@@ -236,15 +236,15 @@ export default function SettingsPage({
             type="button"
             disabled={isDefault}
             onClick={onReset}
-            className="border rounded-lg px-4 py-2 font-semibold disabled:opacity-50 cursor-pointer disabled:cursor-default"
+            className="border rounded-md px-3 py-1.5 font-semibold disabled:opacity-50 cursor-pointer disabled:cursor-default"
           >
             Standaardinstellingen herstellen
           </button>
         </div>
       </section>
 
-      <section className="bg-white rounded-xl shadow p-6 h-fit">
-        <h3 className="text-xl font-bold mb-5">Systeem</h3>
+      <section className="bg-white rounded-xl shadow p-5 h-fit">
+        <h3 className="text-base font-semibold mb-5">Systeem</h3>
 
         <dl className="space-y-4 text-sm">
           <div>

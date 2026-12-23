@@ -49,17 +49,17 @@ export default function JobsPanel() {
   }
 
   return (
-    <section className="bg-white rounded-xl shadow p-6">
+    <section className="bg-white rounded-xl shadow p-5">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
         <div>
-          <h3 className="text-xl font-bold">Dagelijkse taak</h3>
+          <h3 className="text-base font-semibold">Dagelijkse taak</h3>
           <p className="text-sm text-slate-500">Elke ochtend rond 5:00-6:00: terugkerende taken en de back-up.</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={download} className="border rounded-lg px-3 py-2 text-sm font-semibold cursor-pointer">
+          <button type="button" onClick={download} className="border rounded-md px-3 py-1.5 text-sm font-semibold cursor-pointer">
             Volledige export downloaden
           </button>
-          <button type="button" disabled={busy} onClick={runNow} className="border rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50 cursor-pointer">
+          <button type="button" disabled={busy} onClick={runNow} className="border rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-50 cursor-pointer">
             {busy ? 'Bezig...' : 'Nu uitvoeren'}
           </button>
         </div>

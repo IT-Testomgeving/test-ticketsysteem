@@ -23,7 +23,7 @@ with server() as base:
     tid = api(ict, "POST", "/api/tickets", {"title": "Server plat"})["data"]["id"]
     ict.reload()
     ict.get_by_role("button", name="Alle tickets").click()
-    ict.locator("article", has_text="Server plat").get_by_role("button", name="Details & reacties").click()
+    ict.locator("[data-ticket-row]", has_text="Server plat").get_by_role("button", name="Details & reacties").click()
     d = ict.get_by_role("dialog")
     box = d.get_by_label("Reageren")
     box.click()

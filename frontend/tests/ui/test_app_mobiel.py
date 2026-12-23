@@ -27,7 +27,7 @@ with server() as base:
     nav = phone.get_by_role("navigation", name="Hoofdmenu")
     assert not nav.is_visible()
     phone.screenshot(path=SHOTS + "mobiel_dicht.png")
-    phone.get_by_role("button", name="☰ Menu").click()
+    phone.get_by_role("button", name="Menu", exact=True).click()
     assert nav.is_visible()
     phone.screenshot(path=SHOTS + "mobiel_menu.png")
     nav.get_by_role("button", name="Alle tickets").click()

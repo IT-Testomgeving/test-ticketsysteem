@@ -56,9 +56,9 @@ export default function TimeEntries({ ticketId, entries, user, nameOf, onChanged
   const canEdit = entry => user.role === 'beheerder' || entry.user_id === user.id
 
   return (
-    <section className="bg-white rounded-xl shadow p-5">
+    <section className="bg-white rounded-xl shadow p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-        <h3 className="text-lg font-bold">Bestede tijd</h3>
+        <h3 className="text-[15px] font-semibold">Bestede tijd</h3>
         <span className="text-sm text-slate-600">
           Totaal <b>{formatMinutes(total)}</b>{total !== billableTotal && <>, factureerbaar <b>{formatMinutes(billableTotal)}</b></>}
         </span>
@@ -100,7 +100,7 @@ export default function TimeEntries({ ticketId, entries, user, nameOf, onChanged
         <label className="sm:col-span-1">
           <span className="sr-only">Tijd</span>
           <input
-            className="w-full border rounded-lg p-2"
+            className="w-full border rounded-md px-2.5 py-1.5"
             aria-label="Tijd"
             placeholder="1:30"
             value={duration}
@@ -112,8 +112,8 @@ export default function TimeEntries({ ticketId, entries, user, nameOf, onChanged
             </span>
           )}
         </label>
-        <input type="date" className="sm:col-span-2 border rounded-lg p-2" aria-label="Datum" value={date} onChange={e => setDate(e.target.value)} required />
-        <input className="sm:col-span-3 border rounded-lg p-2" aria-label="Wat heb je gedaan?" placeholder="Wat heb je gedaan?" maxLength={500}
+        <input type="date" className="sm:col-span-2 border rounded-md px-2.5 py-1.5" aria-label="Datum" value={date} onChange={e => setDate(e.target.value)} required />
+        <input className="sm:col-span-3 border rounded-md px-2.5 py-1.5" aria-label="Wat heb je gedaan?" placeholder="Wat heb je gedaan?" maxLength={500}
           value={description} onChange={e => setDescription(e.target.value)} />
         <div className="sm:col-span-6 flex flex-wrap items-center gap-2">
           {[15, 30, 60].map(m => (
@@ -125,7 +125,7 @@ export default function TimeEntries({ ticketId, entries, user, nameOf, onChanged
             <input type="checkbox" checked={billable} onChange={e => setBillable(e.target.checked)} />
             Factureerbaar
           </label>
-          <button disabled={busy} className="ml-auto bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold disabled:opacity-50 cursor-pointer">
+          <button disabled={busy} className="ml-auto bg-blue-600 text-white rounded-md px-3 py-1.5 font-semibold disabled:opacity-50 cursor-pointer">
             Tijd toevoegen
           </button>
         </div>

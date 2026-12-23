@@ -42,7 +42,7 @@ function LicenseForm({ initial, submitLabel, onSubmit, onCancel }) {
   const [form, setForm] = useState({ ...EMPTY_LICENSE, ...initial })
   const set = key => e => setForm({ ...form, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   return (
-    <form onSubmit={e => { e.preventDefault(); onSubmit(form) }} className="grid sm:grid-cols-4 gap-2 border rounded-lg p-3 bg-slate-50" aria-label="Licentie">
+    <form onSubmit={e => { e.preventDefault(); onSubmit(form) }} className="grid sm:grid-cols-4 gap-2 border rounded-md px-3 py-2 bg-slate-50" aria-label="Licentie">
       <input className={`${input} sm:col-span-2`} aria-label="Product" placeholder="Product *, bijv. Microsoft 365 Business" required maxLength={120} value={form.product} onChange={set('product')} />
       <input className={input} aria-label="Leverancier" placeholder="Leverancier" maxLength={120} value={form.supplier || ''} onChange={set('supplier')} />
       <input className={input} aria-label="Aantal" placeholder="Aantal" inputMode="numeric" value={form.quantity ?? ''} onChange={set('quantity')} />
@@ -50,8 +50,8 @@ function LicenseForm({ initial, submitLabel, onSubmit, onCancel }) {
       <label className="text-sm flex items-center gap-2"><input type="checkbox" checked={form.auto_renew} onChange={set('auto_renew')} /> Verlengt automatisch</label>
       <input className={`${input} sm:col-span-2`} aria-label="Notitie licentie" placeholder="Notitie" maxLength={1000} value={form.notes || ''} onChange={set('notes')} />
       <div className="sm:col-span-4 flex gap-2">
-        <button className="bg-blue-600 text-white rounded-lg px-3 py-1 font-semibold cursor-pointer">{submitLabel}</button>
-        <button type="button" onClick={onCancel} className="border rounded-lg px-3 py-1 cursor-pointer">Annuleren</button>
+        <button className="bg-blue-600 text-white rounded-md px-2.5 py-1 font-semibold cursor-pointer">{submitLabel}</button>
+        <button type="button" onClick={onCancel} className="border rounded-md px-2.5 py-1 cursor-pointer">Annuleren</button>
       </div>
     </form>
   )
@@ -87,10 +87,10 @@ export function LicensesSection({ clientId }) {
   }
 
   return (
-    <section className="bg-white rounded-xl shadow p-5" aria-label="Licenties en abonnementen">
+    <section className="bg-white rounded-xl shadow p-4" aria-label="Licenties en abonnementen">
       <div className="flex items-center justify-between gap-3 mb-3">
-        <h3 className="text-lg font-bold">Licenties & abonnementen ({items.length})</h3>
-        {editing === null && <button type="button" onClick={() => setEditing('new')} className="border rounded-lg px-3 py-1 text-sm font-semibold cursor-pointer">Licentie toevoegen</button>}
+        <h3 className="text-[15px] font-semibold">Licenties & abonnementen ({items.length})</h3>
+        {editing === null && <button type="button" onClick={() => setEditing('new')} className="border rounded-md px-2.5 py-1 text-sm font-semibold cursor-pointer">Licentie toevoegen</button>}
       </div>
       {(error || message) && (
         <p role={error || message.kind === 'error' ? 'alert' : 'status'} className={`text-sm mb-2 ${error || message.kind === 'error' ? 'text-red-700' : 'text-green-700'}`}>{error || message.text}</p>
@@ -112,8 +112,8 @@ export function LicensesSection({ clientId }) {
             </div>
             <div className="flex items-center gap-2">
               <Badge date={l.expires_on} />
-              <button type="button" onClick={() => setEditing(l.id)} className="border rounded-lg px-3 py-1 cursor-pointer">Bewerken</button>
-              <button type="button" onClick={() => remove(l)} className="text-red-700 rounded-lg px-3 py-1 hover:bg-red-50 cursor-pointer">Verwijderen</button>
+              <button type="button" onClick={() => setEditing(l.id)} className="border rounded-md px-2.5 py-1 cursor-pointer">Bewerken</button>
+              <button type="button" onClick={() => remove(l)} className="text-red-700 rounded-md px-2.5 py-1 hover:bg-red-50 cursor-pointer">Verwijderen</button>
             </div>
           </li>
         ))}
@@ -128,7 +128,7 @@ function DomainForm({ initial, submitLabel, onSubmit, onCancel }) {
   const [form, setForm] = useState({ ...EMPTY_DOMAIN, ...initial })
   const set = key => e => setForm({ ...form, [key]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   return (
-    <form onSubmit={e => { e.preventDefault(); onSubmit(form) }} className="grid sm:grid-cols-4 gap-2 border rounded-lg p-3 bg-slate-50" aria-label="Domein">
+    <form onSubmit={e => { e.preventDefault(); onSubmit(form) }} className="grid sm:grid-cols-4 gap-2 border rounded-md px-3 py-2 bg-slate-50" aria-label="Domein">
       <input className={`${input} sm:col-span-2`} aria-label="Domeinnaam" placeholder="Domein *, bijv. voorbeeld.nl" required maxLength={253} value={form.domain} onChange={set('domain')} />
       <input className={input} aria-label="Registrar" placeholder="Registrar" maxLength={120} value={form.registrar || ''} onChange={set('registrar')} />
       <input className={input} aria-label="DNS bij" placeholder="DNS bij" maxLength={120} value={form.dns_host || ''} onChange={set('dns_host')} />
@@ -136,8 +136,8 @@ function DomainForm({ initial, submitLabel, onSubmit, onCancel }) {
       <label className="text-sm flex items-center gap-2"><input type="checkbox" checked={form.ssl_check} onChange={set('ssl_check')} /> SSL dagelijks controleren</label>
       <input className={`${input} sm:col-span-2`} aria-label="Notitie domein" placeholder="Notitie" maxLength={1000} value={form.notes || ''} onChange={set('notes')} />
       <div className="sm:col-span-4 flex gap-2">
-        <button className="bg-blue-600 text-white rounded-lg px-3 py-1 font-semibold cursor-pointer">{submitLabel}</button>
-        <button type="button" onClick={onCancel} className="border rounded-lg px-3 py-1 cursor-pointer">Annuleren</button>
+        <button className="bg-blue-600 text-white rounded-md px-2.5 py-1 font-semibold cursor-pointer">{submitLabel}</button>
+        <button type="button" onClick={onCancel} className="border rounded-md px-2.5 py-1 cursor-pointer">Annuleren</button>
       </div>
     </form>
   )
@@ -177,10 +177,10 @@ export function DomainsSection({ clientId }) {
   }
 
   return (
-    <section className="bg-white rounded-xl shadow p-5" aria-label="Domeinen en SSL">
+    <section className="bg-white rounded-xl shadow p-4" aria-label="Domeinen en SSL">
       <div className="flex items-center justify-between gap-3 mb-3">
-        <h3 className="text-lg font-bold">Domeinen & SSL ({items.length})</h3>
-        {editing === null && <button type="button" onClick={() => setEditing('new')} className="border rounded-lg px-3 py-1 text-sm font-semibold cursor-pointer">Domein toevoegen</button>}
+        <h3 className="text-[15px] font-semibold">Domeinen & SSL ({items.length})</h3>
+        {editing === null && <button type="button" onClick={() => setEditing('new')} className="border rounded-md px-2.5 py-1 text-sm font-semibold cursor-pointer">Domein toevoegen</button>}
       </div>
       {(error || message) && (
         <p role={error || message.kind === 'error' ? 'alert' : 'status'} className={`text-sm mb-2 ${error || message.kind === 'error' ? 'text-red-700' : 'text-green-700'}`}>{error || message.text}</p>
@@ -201,15 +201,15 @@ export function DomainsSection({ clientId }) {
               </div>
               <div className="flex gap-2">
                 {d.ssl_check && (
-                  <button type="button" disabled={checking === d.id} onClick={() => check(d)} className="border rounded-lg px-3 py-1 disabled:opacity-50 cursor-pointer">
+                  <button type="button" disabled={checking === d.id} onClick={() => check(d)} className="border rounded-md px-2.5 py-1 disabled:opacity-50 cursor-pointer">
                     {checking === d.id ? 'Controleren...' : 'SSL nu controleren'}
                   </button>
                 )}
-                <button type="button" onClick={() => setEditing(d.id)} className="border rounded-lg px-3 py-1 cursor-pointer">Bewerken</button>
+                <button type="button" onClick={() => setEditing(d.id)} className="border rounded-md px-2.5 py-1 cursor-pointer">Bewerken</button>
                 <button
                   type="button"
                   onClick={() => window.confirm(`Domein ${d.domain} verwijderen?`) && act(() => send(`/api/domains/${d.id}`, 'DELETE'), `Domein ${d.domain} verwijderd.`)}
-                  className="text-red-700 rounded-lg px-3 py-1 hover:bg-red-50 cursor-pointer"
+                  className="text-red-700 rounded-md px-2.5 py-1 hover:bg-red-50 cursor-pointer"
                 >Verwijderen</button>
               </div>
             </div>

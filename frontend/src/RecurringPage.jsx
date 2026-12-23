@@ -12,7 +12,7 @@ function formatDay(day) {
 function TaskForm({ initial, clients, categories, users, onSave, onCancel }) {
   const [f, setF] = useState({ ...EMPTY, ...Object.fromEntries(Object.entries(initial).map(([k, v]) => [k, v ?? EMPTY[k] ?? ''])) })
   const set = (k, num) => e => setF({ ...f, [k]: num ? Number(e.target.value) : e.target.value })
-  const input = 'w-full border rounded-lg p-2 mt-1'
+  const input = 'w-full border rounded-md px-2.5 py-1.5 mt-1'
 
   return (
     <form className="grid sm:grid-cols-2 gap-3" onSubmit={e => {
@@ -82,8 +82,8 @@ function TaskForm({ initial, clients, categories, users, onSave, onCancel }) {
         </select>
       </label>
       <div className="sm:col-span-2 flex gap-2">
-        <button className="bg-blue-600 text-white rounded-lg px-4 py-2 font-bold cursor-pointer">Opslaan</button>
-        <button type="button" onClick={onCancel} className="border rounded-lg px-4 py-2 cursor-pointer">Annuleren</button>
+        <button className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-bold cursor-pointer">Opslaan</button>
+        <button type="button" onClick={onCancel} className="border rounded-md px-3 py-1.5 cursor-pointer">Annuleren</button>
       </div>
     </form>
   )
@@ -128,8 +128,8 @@ export default function RecurringPage({ clients, categories, users, nameOf, onTi
       )}
 
       {(mode === 'new' || editing) && (
-        <section className="bg-white rounded-xl shadow p-5">
-          <h3 className="text-xl font-bold mb-4">{editing ? 'Taak bewerken' : 'Nieuwe terugkerende taak'}</h3>
+        <section className="bg-white rounded-xl shadow p-4">
+          <h3 className="text-base font-semibold mb-4">{editing ? 'Taak bewerken' : 'Nieuwe terugkerende taak'}</h3>
           <TaskForm key={editing?.id || 'new'} initial={editing || {}} clients={clients} categories={categories} users={users}
             onCancel={() => setMode(null)}
             onSave={async form => {
@@ -141,10 +141,10 @@ export default function RecurringPage({ clients, categories, users, nameOf, onTi
         </section>
       )}
 
-      <section className="bg-white rounded-xl shadow p-5">
+      <section className="bg-white rounded-xl shadow p-4">
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h3 className="text-xl font-bold">Terugkerende taken ({tasks.length})</h3>
-          <button type="button" onClick={() => setMode('new')} className="bg-blue-600 text-white rounded-lg px-4 py-2 font-bold cursor-pointer">Nieuwe taak</button>
+          <h3 className="text-base font-semibold">Terugkerende taken ({tasks.length})</h3>
+          <button type="button" onClick={() => setMode('new')} className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-bold cursor-pointer">Nieuwe taak</button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">

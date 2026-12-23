@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { searchAll } from './search.js'
+import { Ticket, Building2, Laptop, BookOpen, ChevronRight } from './icons.js'
 
-const KIND_ICON = { ticket: '🎫', klant: '🏢', apparaat: '💻', artikel: '📘', pagina: '➜' }
+const KIND_ICON = { ticket: Ticket, klant: Building2, apparaat: Laptop, artikel: BookOpen, pagina: ChevronRight }
 
 const SHORTCUTS = [
   ['Ctrl+K of /', 'Overal zoeken'],
@@ -20,7 +21,7 @@ export function ShortcutHelp({ onClose }) {
   return (
     <div className="fixed inset-0 z-[60] bg-black/40 flex items-start justify-center pt-24 p-4" onClick={onClose}>
       <div role="dialog" aria-label="Sneltoetsen" className="bg-white rounded-xl shadow-xl w-full max-w-md p-5" onClick={e => e.stopPropagation()}>
-        <h3 className="text-lg font-bold mb-3">Sneltoetsen</h3>
+        <h3 className="text-[15px] font-semibold mb-3">Sneltoetsen</h3>
         <table className="w-full text-sm">
           <tbody>
             {SHORTCUTS.map(([keys, what]) => (
@@ -34,7 +35,7 @@ export function ShortcutHelp({ onClose }) {
             ))}
           </tbody>
         </table>
-        <button type="button" onClick={onClose} className="mt-4 border rounded-lg px-3 py-1 cursor-pointer">Sluiten</button>
+        <button type="button" onClick={onClose} className="mt-4 border rounded-md px-2.5 py-1 cursor-pointer">Sluiten</button>
       </div>
     </div>
   )
@@ -83,7 +84,7 @@ export default function CommandPalette({ data, onSelect, onClose }) {
               onClick={() => onSelect(r)}
               className={`px-4 py-2 flex items-center gap-3 cursor-pointer ${i === active ? 'bg-blue-50' : ''}`}
             >
-              <span aria-hidden="true">{KIND_ICON[r.kind]}</span>
+              {(() => { const KindIcon = KIND_ICON[r.kind]; return <KindIcon size={15} className="text-slate-500 shrink-0" aria-hidden="true" /> })()}
               <span className="flex-1 truncate">{r.label}</span>
               <span className="text-xs text-slate-500 shrink-0">{r.hint}</span>
             </li>

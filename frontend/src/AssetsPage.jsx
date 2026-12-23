@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
-import { ASSET_TYPES, ASSET_STATUSES, TYPE_ICONS, warrantyBadge, warrantyDays, assetLabel } from './assets.js'
+import { ASSET_TYPES, ASSET_STATUSES, warrantyBadge, warrantyDays, assetLabel } from './assets.js'
 import { formatDate } from './format.js'
 import { CLOSED_STATUSES } from './sla.js'
+import TypeIcon from './TypeIcon.jsx'
 
 const EMPTY = {
   type: 'Laptop', brand_model: '', serial_number: '', asset_tag: '', client_id: '', contact_id: '',
@@ -13,7 +14,7 @@ function AssetForm({ initial, clients, onSubmit, onCancel, submitLabel }) {
   const [form, setForm] = useState({ ...EMPTY, ...Object.fromEntries(Object.entries(initial).map(([k, v]) => [k, v ?? ''])) })
   const set = key => e => setForm({ ...form, [key]: e.target.value, ...(key === 'client_id' ? { contact_id: '' } : {}) })
   const contacts = clients.find(c => String(c.id) === String(form.client_id))?.contacts || []
-  const input = 'w-full border rounded-lg p-2 mt-1'
+  const input = 'w-full border rounded-md px-2.5 py-1.5 mt-1'
 
   return (
     <form className="grid sm:grid-cols-2 gap-3" onSubmit={e => {
@@ -66,8 +67,8 @@ function AssetForm({ initial, clients, onSubmit, onCancel, submitLabel }) {
         <textarea className={input} rows={2} maxLength={2000} value={form.notes} onChange={set('notes')} />
       </label>
       <div className="sm:col-span-2 flex gap-2">
-        <button className="bg-blue-600 text-white rounded-lg px-4 py-2 font-bold cursor-pointer">{submitLabel}</button>
-        <button type="button" onClick={onCancel} className="border rounded-lg px-4 py-2 cursor-pointer">Annuleren</button>
+        <button className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-bold cursor-pointer">{submitLabel}</button>
+        <button type="button" onClick={onCancel} className="border rounded-md px-3 py-1.5 cursor-pointer">Annuleren</button>
       </div>
     </form>
   )
@@ -127,8 +128,8 @@ export default function AssetsPage({ assets, clients, onReload, onOpenTicket, in
       )}
 
       {(mode === 'new' || editing) && (
-        <section className="bg-white rounded-xl shadow p-5">
-          <h3 className="text-xl font-bold mb-4">{editing ? `${assetLabel(editing)} bewerken` : 'Nieuw apparaat'}</h3>
+        <section className="bg-white rounded-xl shadow p-4">
+          <h3 className="text-base font-semibold mb-4">{editing ? `${assetLabel(editing)} bewerken` : 'Nieuw apparaat'}</h3>
           <AssetForm
             key={editing?.id || 'new'}
             initial={editing || (clientFilter && clientFilter !== '__geen__' ? { client_id: clientFilter } : {})}
@@ -146,12 +147,12 @@ export default function AssetsPage({ assets, clients, onReload, onOpenTicket, in
       )}
 
       {viewing && (
-        <section className="bg-white rounded-xl shadow p-5">
+        <section className="bg-white rounded-xl shadow p-4">
           <div className="flex flex-wrap justify-between gap-3 mb-3">
-            <h3 className="text-xl font-bold">{TYPE_ICONS[viewing.type]} {assetLabel(viewing)}</h3>
+            <h3 className="text-base font-semibold"><TypeIcon type={viewing.type} size={17} /> {assetLabel(viewing)}</h3>
             <div className="flex gap-2">
-              <button type="button" onClick={() => setMode({ edit: viewing.id })} className="border rounded-lg px-3 py-1 text-sm cursor-pointer">Bewerken</button>
-              <button type="button" onClick={() => setMode(null)} className="border rounded-lg px-3 py-1 text-sm cursor-pointer">Sluiten</button>
+              <button type="button" onClick={() => setMode({ edit: viewing.id })} className="border rounded-md px-2.5 py-1 text-sm cursor-pointer">Bewerken</button>
+              <button type="button" onClick={() => setMode(null)} className="border rounded-md px-2.5 py-1 text-sm cursor-pointer">Sluiten</button>
             </div>
           </div>
           <dl className="grid sm:grid-cols-3 gap-3 text-sm mb-4">
@@ -179,19 +180,19 @@ export default function AssetsPage({ assets, clients, onReload, onOpenTicket, in
         </section>
       )}
 
-      <section className="bg-white rounded-xl shadow p-5">
+      <section className="bg-white rounded-xl shadow p-4">
         <div className="flex flex-wrap items-end gap-3 mb-4">
-          <input className="border rounded-lg p-2 flex-1 min-w-48" placeholder="Zoek op model, serie-/assetnummer, klant of locatie..."
+          <input className="border rounded-md px-2.5 py-1.5 flex-1 min-w-48" placeholder="Zoek op model, serie-/assetnummer, klant of locatie..."
             aria-label="Zoek apparaten" value={search} onChange={e => setSearch(e.target.value)} />
-          <select className="border rounded-lg p-2" aria-label="Klant (inventaris)" value={clientFilter} onChange={e => setClientFilter(e.target.value)}>
+          <select className="border rounded-md px-2.5 py-1.5" aria-label="Klant (inventaris)" value={clientFilter} onChange={e => setClientFilter(e.target.value)}>
             <option value="">Alle klanten</option>
             <option value="__geen__">Eigen voorraad</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
-          <select className="border rounded-lg p-2" aria-label="Type" value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
+          <select className="border rounded-md px-2.5 py-1.5" aria-label="Type" value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
             <option value="">Alle types</option>{ASSET_TYPES.map(t => <option key={t}>{t}</option>)}
           </select>
-          <select className="border rounded-lg p-2" aria-label="Status (inventaris)" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+          <select className="border rounded-md px-2.5 py-1.5" aria-label="Status (inventaris)" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
             <option value="actief">Niet afgeschreven</option><option value="alle">Alle statussen</option>
             {ASSET_STATUSES.map(s => <option key={s}>{s}</option>)}
           </select>
@@ -200,7 +201,7 @@ export default function AssetsPage({ assets, clients, onReload, onOpenTicket, in
             Garantie (bijna) verlopen
             {expiring > 0 && <span className="text-xs font-bold rounded-full bg-amber-200 text-amber-900 px-2">{expiring}</span>}
           </label>
-          <button type="button" onClick={() => setMode('new')} className="bg-blue-600 text-white rounded-lg px-4 py-2 font-bold cursor-pointer">Nieuw apparaat</button>
+          <button type="button" onClick={() => setMode('new')} className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-bold cursor-pointer">Nieuw apparaat</button>
         </div>
 
         <div className="overflow-x-auto">
@@ -222,7 +223,7 @@ export default function AssetsPage({ assets, clients, onReload, onOpenTicket, in
                   <tr key={a.id} className="border-b last:border-0 hover:bg-slate-50">
                     <td className="py-2 pr-3">
                       <button type="button" onClick={() => openDetail(a.id)} className="text-left font-semibold text-blue-700 hover:underline cursor-pointer">
-                        {TYPE_ICONS[a.type]} {assetLabel(a)}
+                        <TypeIcon type={a.type} /> {assetLabel(a)}
                       </button>
                     </td>
                     <td className="py-2 pr-3">{clientName(a.client_id) || 'Eigen voorraad'}

@@ -55,7 +55,7 @@ export function ErrorScreen({ message, onRetry }) {
       <button
         type="button"
         onClick={onRetry}
-        className="w-full bg-blue-600 text-white rounded-lg p-3 font-bold"
+        className="w-full bg-blue-600 text-white rounded-lg p-2.5 font-semibold"
       >
         Opnieuw proberen
       </button>
@@ -122,7 +122,7 @@ export function LoginScreen({ client, initialError }) {
               type="email"
               autoComplete="email"
               required
-              className="w-full border rounded-lg p-3 mt-1"
+              className="w-full border rounded-md px-3 py-2 mt-1"
               value={email}
               onChange={e => setEmail(e.target.value)}
             />
@@ -130,7 +130,7 @@ export function LoginScreen({ client, initialError }) {
 
           <button
             disabled={busy}
-            className="w-full bg-blue-600 text-white rounded-lg p-3 font-bold disabled:opacity-50"
+            className="w-full bg-blue-600 text-white rounded-lg p-2.5 font-semibold disabled:opacity-50"
           >
             {busy ? 'Versturen...' : 'Herstellink versturen'}
           </button>
@@ -158,7 +158,7 @@ export function LoginScreen({ client, initialError }) {
             type="email"
             autoComplete="email"
             required
-            className="w-full border rounded-lg p-3 mt-1"
+            className="w-full border rounded-md px-3 py-2 mt-1"
             value={email}
             onChange={e => setEmail(e.target.value)}
           />
@@ -170,7 +170,7 @@ export function LoginScreen({ client, initialError }) {
             type="password"
             autoComplete="current-password"
             required
-            className="w-full border rounded-lg p-3 mt-1"
+            className="w-full border rounded-md px-3 py-2 mt-1"
             value={password}
             onChange={e => setPassword(e.target.value)}
           />
@@ -183,7 +183,7 @@ export function LoginScreen({ client, initialError }) {
 
         <button
           disabled={busy}
-          className="w-full bg-blue-600 text-white rounded-lg p-3 font-bold disabled:opacity-50"
+          className="w-full bg-blue-600 text-white rounded-lg p-2.5 font-semibold disabled:opacity-50"
         >
           {busy ? 'Inloggen...' : 'Inloggen'}
         </button>
@@ -260,7 +260,7 @@ export function SetPasswordScreen({ client, isInvite, onDone }) {
             autoComplete="new-password"
             required
             minLength={MIN_PASSWORD_LENGTH}
-            className="w-full border rounded-lg p-3 mt-1"
+            className="w-full border rounded-md px-3 py-2 mt-1"
             value={password}
             onChange={e => setPassword(e.target.value)}
           />
@@ -272,7 +272,7 @@ export function SetPasswordScreen({ client, isInvite, onDone }) {
             type="password"
             autoComplete="new-password"
             required
-            className="w-full border rounded-lg p-3 mt-1"
+            className="w-full border rounded-md px-3 py-2 mt-1"
             value={repeat}
             onChange={e => setRepeat(e.target.value)}
           />
@@ -280,7 +280,7 @@ export function SetPasswordScreen({ client, isInvite, onDone }) {
 
         <button
           disabled={busy}
-          className="w-full bg-blue-600 text-white rounded-lg p-3 font-bold disabled:opacity-50"
+          className="w-full bg-blue-600 text-white rounded-lg p-2.5 font-semibold disabled:opacity-50"
         >
           {busy ? 'Opslaan...' : 'Wachtwoord opslaan'}
         </button>
@@ -296,7 +296,7 @@ export function NoAccessScreen({ message, onSignOut }) {
       <button
         type="button"
         onClick={onSignOut}
-        className="w-full border rounded-lg p-3 font-semibold"
+        className="w-full border rounded-md px-3 py-2 font-semibold"
       >
         Uitloggen
       </button>

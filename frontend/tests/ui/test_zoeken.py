@@ -10,7 +10,7 @@ with server() as base:
     for t in ["Printer doet het niet", "Wifi valt weg", "Nieuwe laptop voor Jan"]:
         api(page, "POST", "/api/tickets", {"title": t, "client_id": cid})
     page.reload()
-    page.locator("article").first.wait_for()
+    page.locator("[data-ticket-row]").first.wait_for()
 
     # Ctrl+K opent zoeken; zoeken op contactpersoon vindt de klant
     page.keyboard.press("Control+k")
@@ -24,7 +24,7 @@ with server() as base:
     # Ticketnummer
     page.keyboard.press("/")
     d.get_by_label("Overal zoeken").fill("#2")
-    assert d.get_by_role("option").first.inner_text().startswith("🎫") and "#2 Wifi valt weg" in d.get_by_role("option").first.inner_text()
+    assert "#2 Wifi valt weg" in d.get_by_role("option").first.inner_text()
     page.keyboard.press("Enter")
     td = page.get_by_role("dialog").filter(has_text="Ticket #2")
     td.wait_for()

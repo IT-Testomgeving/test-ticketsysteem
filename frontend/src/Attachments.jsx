@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { uploadAttachment } from './upload.js'
 import { formatDate } from './format.js'
+import { FileImage, FileText, FileSpreadsheet, FileArchive, Mail, Paperclip } from './icons.js'
 
 const ACCEPT = '.png,.jpg,.jpeg,.gif,.webp,.heic,.pdf,.txt,.log,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.eml,.msg'
 
@@ -13,12 +14,12 @@ export function formatSize(bytes) {
 
 function fileIcon(name) {
   const ext = (/\.([a-z0-9]+)$/i.exec(name)?.[1] || '').toLowerCase()
-  if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic'].includes(ext)) return '🖼'
-  if (ext === 'pdf') return '📄'
-  if (['xls', 'xlsx', 'csv'].includes(ext)) return '📊'
-  if (ext === 'zip') return '🗜'
-  if (['eml', 'msg'].includes(ext)) return '✉'
-  return '📎'
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'heic'].includes(ext)) return FileImage
+  if (ext === 'pdf') return FileText
+  if (['xls', 'xlsx', 'csv'].includes(ext)) return FileSpreadsheet
+  if (ext === 'zip') return FileArchive
+  if (['eml', 'msg'].includes(ext)) return Mail
+  return Paperclip
 }
 
 export default function Attachments({ ticketId, attachments, user, nameOf, onChanged, canUpload = true }) {
@@ -81,8 +82,8 @@ export default function Attachments({ ticketId, attachments, user, nameOf, onCha
   const canDelete = a => user.role !== 'medewerker' || a.uploaded_by === user.id
 
   return (
-    <section className="bg-white rounded-xl shadow p-5">
-      <h3 className="text-lg font-bold mb-3">Bijlagen ({attachments.length})</h3>
+    <section className="bg-white rounded-xl shadow p-4">
+      <h3 className="text-[15px] font-semibold mb-3">Bijlagen ({attachments.length})</h3>
 
       {error && <p role="alert" className="bg-red-100 text-red-800 p-3 rounded text-sm mb-3">{error}</p>}
 
@@ -90,7 +91,7 @@ export default function Attachments({ ticketId, attachments, user, nameOf, onCha
         <ul className="divide-y border rounded-lg mb-4">
           {attachments.map(a => (
             <li key={a.id} className="flex items-center gap-3 p-3 text-sm">
-              <span aria-hidden="true" className="text-xl">{fileIcon(a.file_name)}</span>
+              {(() => { const FileIcon = fileIcon(a.file_name); return <FileIcon size={18} aria-hidden="true" className="text-slate-500 shrink-0" /> })()}
               <div className="flex-1 min-w-0">
                 <button
                   type="button"
@@ -123,7 +124,7 @@ export default function Attachments({ ticketId, attachments, user, nameOf, onCha
         <ul className="mb-4 space-y-1 text-sm">
           {uploads.map(u => (
             <li key={u.key} className={u.state === 'fout' ? 'text-red-700' : 'text-slate-600'}>
-              {u.state === 'fout' ? `✕ ${u.name}: ${u.message}` : `Uploaden: ${u.name}...`}
+              {u.state === 'fout' ? `${u.name}: ${u.message}` : `Uploaden: ${u.name}...`}
             </li>
           ))}
         </ul>
@@ -143,7 +144,7 @@ export default function Attachments({ ticketId, attachments, user, nameOf, onCha
         }`}
       >
         <p className="text-slate-600 mb-2">Sleep bestanden hierheen, of</p>
-        <label className="inline-block bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold cursor-pointer">
+        <label className="inline-block bg-blue-600 text-white rounded-md px-3 py-1.5 font-semibold cursor-pointer">
           Bestanden kiezen
           <input
             ref={inputRef}

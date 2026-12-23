@@ -11,6 +11,7 @@ import QuickLists from './QuickLists.jsx'
 import KanbanBoard from './KanbanBoard.jsx'
 import SavedViews from './SavedViews.jsx'
 import InboxBell from './InboxBell.jsx'
+import * as Icon from './icons.js'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
@@ -56,6 +57,21 @@ const pageTitles = {
 }
 
 // user is null op CT 101 (geen accountsysteem; daar regelt Nginx de toegang).
+const PRIORITY_DOT = { Kritiek: 'bg-red-600', Hoog: 'bg-amber-500', Normaal: 'bg-blue-500', Laag: 'bg-slate-400' }
+const NAV_GROUPS = [
+  { label: 'Werk', ids: ['dashboard', 'tickets', 'mijn', 'bord', 'nieuw'] },
+  { label: 'Klanten', ids: ['klanten', 'agenda', 'inventaris', 'verloopt'] },
+  { label: 'Overzicht', ids: ['uren', 'kennisbank', 'terugkerend', 'statistieken'] },
+  { label: 'Beheer', ids: ['instellingen', 'gebruikers'] }
+]
+const NAV_ICONS = {
+  dashboard: Icon.LayoutDashboard, tickets: Icon.Inbox, mijn: Icon.UserRound, bord: Icon.Columns3, nieuw: Icon.PlusCircle,
+  klanten: Icon.Building2, agenda: Icon.CalendarDays, inventaris: Icon.Monitor, verloopt: Icon.CalendarClock,
+  uren: Icon.Clock, kennisbank: Icon.BookOpen, terugkerend: Icon.Repeat, statistieken: Icon.BarChart3,
+  instellingen: Icon.Settings, gebruikers: Icon.Users
+}
+const initials = name => name.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('')
+
 export default function App({ user = null, onSignOut }) {
   const isAdmin = user?.role === 'beheerder'
   // Medewerkers (meldportaal) mogen tickets alleen indienen, lezen en erop reageren.
@@ -528,6 +544,7 @@ export default function App({ user = null, onSignOut }) {
       setTemplateId('')
       setChecklistDraft([])
       await loadTickets()
+      if (user) setPage('tickets')
     } catch {
       setError('Ticket aanmaken mislukt.')
     }
@@ -851,148 +868,141 @@ export default function App({ user = null, onSignOut }) {
   return (
     <div className="min-h-screen">
 
-      {/* ICTmyday zijmenu */}
-      <aside className="app-sidebar bg-[#101D35] text-white
+      {/* Zijbalk */}
+      <aside className="app-sidebar bg-[#101D35] text-slate-200
                         md:fixed md:inset-y-0 md:left-0
-                        md:w-60 p-5 z-20 md:flex md:flex-col md:overflow-y-auto">
+                        md:w-56 px-3 py-3 md:py-4 z-20 md:flex md:flex-col md:overflow-y-auto">
 
         {/* Telefoon: menu inklapbaar */}
         <div className="md:hidden flex items-center justify-between gap-3">
           <button
             type="button"
+            aria-label="Menu"
             aria-expanded={menuOpen}
             aria-controls="hoofdmenu"
             onClick={() => setMenuOpen(o => !o)}
-            className="flex items-center gap-2 rounded-lg border border-slate-500 px-4 py-2 font-semibold cursor-pointer"
+            className="flex items-center gap-2 rounded-md border border-white/20 px-3 py-2 text-sm font-medium cursor-pointer"
           >
-            {menuOpen ? '✕' : '☰'} Menu
+            {menuOpen ? <Icon.X size={16} /> : <Icon.MenuIcon size={16} />} Menu
           </button>
-          <span className="font-semibold truncate">{pageTitles[page]}</span>
+          <span className="font-medium truncate text-white">{pageTitles[page]}</span>
         </div>
 
-        <div className="mb-8 hidden md:block">
-          <div className="logo-box bg-white rounded-xl p-3">
-            <img
-              src="/ictmyday-logo.png"
-              alt="ICTmyday"
-              className="w-full h-auto"
-            />
+        <div className="hidden md:block px-1 mb-5">
+          <div className="logo-box bg-white rounded-md px-3 py-2">
+            <img src="/ictmyday-logo.png" alt="ICTmyday" className="h-7 w-auto" />
           </div>
-          <p className="text-center text-xs text-slate-300 mt-3">
-            IT Support
-          </p>
         </div>
 
-        <nav id="hoofdmenu" aria-label="Hoofdmenu" className={`${menuOpen ? 'flex' : 'hidden'} md:flex flex-col gap-1 md:gap-2 mt-4 md:mt-0`}>
+        <nav id="hoofdmenu" aria-label="Hoofdmenu" className={`${menuOpen ? 'flex' : 'hidden'} md:flex flex-col gap-4 mt-3 md:mt-0`}>
+          {NAV_GROUPS.map(group => {
+            const items = navItems.filter(([id]) => group.ids.includes(id))
+            if (!items.length) return null
+            return (
+              <div key={group.label}>
+                <p className="px-3 mb-1 text-[11px] text-slate-400">{group.label}</p>
+                <div className="flex flex-col">
+                  {items.map(([id, label]) => {
+                    const NavIcon = NAV_ICONS[id] || Icon.CircleDot
+                    const active = page === id
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-current={active ? 'page' : undefined}
+                        onClick={() => { setPage(id); setMenuOpen(false) }}
+                        className={`relative flex items-center gap-2.5 text-left rounded-md px-3 py-2.5 md:py-1.5 text-[13px] ${
+                          active ? 'bg-white/10 text-white font-medium' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                        }`}
+                      >
+                        {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#D4DF00]" aria-hidden="true" />}
+                        <NavIcon size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+                        <span className="flex-1">{label}</span>
+                        {id === 'mijn' && myOpenCount > 0 && (
+                          <span className="text-[11px] font-semibold rounded bg-[#D4DF00] text-[#101D35] px-1.5 leading-5">{myOpenCount}</span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })}
+        </nav>
 
-  {navItems.map(([id, label]) => (
-    <button
-      key={id}
-      type="button"
-      onClick={() => { setPage(id); setMenuOpen(false) }}
-      className={`flex items-center justify-between gap-2 text-left rounded-lg px-4 py-3 md:py-2.5 font-medium ${
-        page === id
-          ? 'bg-[#D4DF00] text-[#101D35]'
-          : 'text-white hover:bg-slate-700'
-      }`}
-    >
-      {label}
-      {id === 'mijn' && myOpenCount > 0 && (
-        <span className="text-xs font-bold rounded-full bg-white/90 text-[#101D35] px-2 py-0.5">{myOpenCount}</span>
-      )}
-    </button>
-  ))}
-
-</nav>
- 
-
-        <div className="hidden md:block mt-auto pt-6
-                        text-xs text-slate-400">
-          ICTmyday Tickets | Testomgeving
+        <div className="hidden md:flex items-center gap-2 mt-auto pt-6 px-3 text-[11px] text-slate-400">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#D4DF00]" aria-hidden="true" />
+          Testomgeving
         </div>
-
       </aside>
 
-      <header className="app-header bg-[#101D35] px-4 md:px-6 py-3 md:py-5 shadow-lg md:ml-60">
-  <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-    <div className="flex items-center gap-5 min-w-0">
-      <div className="logo-box bg-white rounded-lg p-3 hidden md:block">
-        <img
-          src="/ictmyday-logo.png"
-          alt="ICTmyday"
-          className="h-10 w-auto"
-        />
-      </div>
+      <header className="app-header bg-white border-b border-[var(--line)] md:ml-56 sticky top-0 z-10">
+        <div className="flex items-center justify-between gap-3 px-4 md:px-6 h-14">
+          <button
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            title="Overal zoeken (Ctrl+K)"
+            className="flex items-center gap-2 rounded-md border border-[var(--line)] bg-slate-50 hover:bg-slate-100 px-3 h-9 text-sm text-slate-500 md:w-80 cursor-pointer"
+          >
+            <Icon.Search size={15} aria-hidden="true" />
+            <span className="hidden sm:inline">Zoeken</span>
+            <kbd className="hidden sm:inline ml-auto rounded border border-[var(--line)] bg-white px-1.5 text-[11px] text-slate-500">Ctrl K</kbd>
+          </button>
 
-      <div>
-        <h1 className="text-lg md:text-xl font-bold text-white truncate">
-          Ticketsysteem
-        </h1>
-        <p className="text-sm text-slate-300 hidden md:block">
-          ICTmyday | IT Support
-        </p>
-      </div>
-    </div>
+          <div className="flex items-center gap-1 md:gap-2 shrink-0">
+            {user && (
+              <span
+                className={`hidden lg:flex items-center gap-1.5 text-xs mr-2 ${live ? 'text-green-700' : 'text-slate-500'}`}
+                title={live ? 'Wijzigingen van collega\'s verschijnen direct' : 'Niet live verbonden; de lijst ververst automatisch volgens je instellingen'}
+              >
+                <span className={`h-2 w-2 rounded-full ${live ? 'bg-green-500' : 'bg-slate-400'}`} aria-hidden="true" />
+                {live ? 'Live' : 'Niet live'}
+              </span>
+            )}
 
-    <div className="flex items-center gap-2 md:gap-4 shrink-0">
-      {user && (
-        <span
-          className={`hidden sm:flex items-center gap-1.5 text-xs ${live ? 'text-green-300' : 'text-slate-400'}`}
-          title={live ? 'Wijzigingen van collega\'s verschijnen direct' : 'Niet live verbonden; de lijst ververst automatisch volgens je instellingen'}
-        >
-          <span className={`h-2 w-2 rounded-full ${live ? 'bg-green-400' : 'bg-slate-500'}`} aria-hidden="true" />
-          {live ? 'Live' : 'Niet live'}
-        </span>
-      )}
+            {user && <InboxBell items={inbox.items} unread={inbox.unread} onOpen={openNotification} onReadAll={readAllNotifications} />}
 
-      {user && <InboxBell items={inbox.items} unread={inbox.unread} onOpen={openNotification} onReadAll={readAllNotifications} />}
+            <button
+              type="button"
+              aria-label={isDark(settings.theme) ? 'Lichte modus' : 'Donkere modus'}
+              title={isDark(settings.theme) ? 'Lichte modus' : 'Donkere modus'}
+              onClick={() => updateSettings({ theme: isDark(settings.theme) ? 'licht' : 'donker' })}
+              className="rounded-md w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-100 cursor-pointer"
+            >
+              {isDark(settings.theme) ? <Icon.Sun size={17} aria-hidden="true" /> : <Icon.Moon size={17} aria-hidden="true" />}
+            </button>
 
-      <button
-        type="button"
-        aria-label={isDark(settings.theme) ? 'Lichte modus' : 'Donkere modus'}
-        title={isDark(settings.theme) ? 'Lichte modus' : 'Donkere modus'}
-        onClick={() => updateSettings({ theme: isDark(settings.theme) ? 'licht' : 'donker' })}
-        className="border border-slate-500 text-slate-200 rounded-lg w-10 h-10 flex items-center justify-center hover:bg-slate-700 cursor-pointer"
-      >
-        {isDark(settings.theme) ? '☀️' : '🌙'}
-      </button>
+            {user && (
+              <div className="hidden sm:flex items-center gap-2 pl-2 ml-1 border-l border-[var(--line)]">
+                <span className="h-7 w-7 rounded-full bg-blue-600 text-white text-[11px] font-semibold flex items-center justify-center" aria-hidden="true">
+                  {initials(user.full_name || user.email)}
+                </span>
+                <span className="leading-tight">
+                  <span className="block text-[13px] font-medium">{user.full_name || user.email}</span>
+                  <span className="block text-[11px] text-slate-500">{ROLE_LABELS[user.role]}</span>
+                </span>
+              </div>
+            )}
 
-      <button
-        type="button"
-        onClick={() => setPaletteOpen(true)}
-        className="flex items-center gap-2 border border-slate-500 text-slate-200 rounded-lg px-3 py-2 text-sm hover:bg-slate-700 cursor-pointer"
-        title="Overal zoeken (Ctrl+K)"
-      >
-        🔍 <span className="hidden sm:inline">Zoeken</span> <kbd className="hidden sm:inline rounded bg-slate-700 px-1.5 text-xs">Ctrl K</kbd>
-      </button>
-
-      {user && (
-        <div className="text-right hidden sm:block">
-          <p className="text-sm font-semibold text-white">{user.full_name || user.email}</p>
-          <p className="text-xs text-slate-300">{ROLE_LABELS[user.role]}</p>
+            {user && (
+              <button
+                type="button"
+                onClick={onSignOut}
+                title="Uitloggen"
+                className="flex items-center gap-1.5 rounded-md px-2 h-9 text-[13px] text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                <Icon.LogOut size={16} aria-hidden="true" />
+                <span className="hidden md:inline">Uitloggen</span>
+                <span className="md:hidden sr-only">Uitloggen</span>
+              </button>
+            )}
+          </div>
         </div>
-      )}
+      </header>
 
-      {user && (
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="border border-slate-400 text-white rounded-lg px-3 py-2 text-sm hover:bg-slate-700 cursor-pointer"
-        >
-          Uitloggen
-        </button>
-      )}
+      <main className="p-4 md:p-6 md:ml-56 max-w-[1600px]">
 
-      <span className="hidden md:inline-block bg-[#D4DF00] text-[#101D35] px-4 py-2 rounded-lg text-sm font-bold">
-        TESTOMGEVING
-      </span>
-    </div>
-  </div>
-</header>
-
-      <main className="max-w-7xl mx-auto p-6 md:ml-60">
-
-        <h2 id="dashboard" className="text-2xl font-bold mb-5">
+        <h2 id="dashboard" className="text-xl font-semibold mb-4">
           {isPortal && page === 'mijn' ? 'Mijn meldingen' : isPortal && page === 'nieuw' ? 'Nieuwe melding' : pageTitles[page]}
         </h2>
 
@@ -1009,29 +1019,27 @@ export default function App({ user = null, onSignOut }) {
         )}
 
         {page === 'dashboard' && (
-        <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 ${user ? 'lg:grid-cols-7' : 'lg:grid-cols-6'}`}>
-          {['Alle', ...statuses, ...(user ? ['Te laat'] : [])].map(status => (
-            <button
-              key={status}
-              onClick={() => setFilter(status)}
-              className={`rounded-xl p-4 shadow text-left cursor-pointer ${
-                filter === status
-                  ? (status === 'Te laat' ? 'bg-red-600 text-white' : 'bg-blue-600 text-white')
-                  : status === 'Te laat' && tickets.some(t => isOverdue(t, now))
-                    ? 'bg-red-50 text-red-800 ring-1 ring-red-300'
-                    : 'bg-white text-slate-800'
-              }`}
-            >
-              <div className="text-3xl font-bold">
-                {status === 'Alle'
-                  ? tickets.length
-                  : status === 'Te laat'
-                    ? tickets.filter(t => isOverdue(t, now)).length
-                    : tickets.filter(t => t.status === status).length}
-              </div>
-              <div className="text-sm mt-2">{status}</div>
-            </button>
-          ))}
+        <div role="group" aria-label="Tickets per status" className="grid grid-cols-2 sm:grid-cols-4 lg:flex mb-5 bg-white border rounded-lg overflow-hidden divide-x divide-y lg:divide-y-0">
+          {['Alle', ...statuses, ...(user ? ['Te laat'] : [])].map(status => {
+            const count = status === 'Alle'
+              ? tickets.length
+              : status === 'Te laat'
+                ? tickets.filter(t => isOverdue(t, now)).length
+                : tickets.filter(t => t.status === status).length
+            const alarm = status === 'Te laat' && count > 0
+            return (
+              <button
+                key={status}
+                aria-pressed={filter === status}
+                onClick={() => setFilter(status)}
+                className={`relative flex-1 text-left px-4 py-3 cursor-pointer ${filter === status ? 'bg-slate-50' : 'hover:bg-slate-50'}`}
+              >
+                {filter === status && <span className="absolute left-0 right-0 bottom-0 h-0.5 bg-blue-600" aria-hidden="true" />}
+                <span className={`block text-xl font-semibold leading-tight ${alarm ? 'text-red-700' : ''}`}>{count}</span>
+                <span className={`block text-xs mt-0.5 ${alarm ? 'text-red-700' : 'text-slate-500'}`}> {status}</span>
+              </button>
+            )
+          })}
         </div>
 
         )}
@@ -1125,19 +1133,19 @@ export default function App({ user = null, onSignOut }) {
 
         <div className="grid lg:grid-cols-3 gap-6">
 
-          {(page === 'dashboard' || page === 'nieuw') && (
-          <section id="nieuw-ticket" className="bg-white rounded-xl shadow p-6">
-            <h3 className="text-xl font-bold mb-5">Nieuw ticket</h3>
+          {page === 'nieuw' && (
+          <section id="nieuw-ticket" className="bg-white rounded-xl shadow p-5 lg:col-span-2 max-w-2xl">
+            <h3 className="text-base font-semibold mb-5">Nieuw ticket</h3>
 
             <form onSubmit={createTicket} className="space-y-4">
               {user && templates.some(t => t.type === 'ticket') && (
-                <select className="w-full border rounded-lg p-3 bg-slate-50" aria-label="Sjabloon" value={templateId} onChange={e => applyTemplate(e.target.value)}>
+                <select className="w-full border rounded-md px-3 py-2 bg-slate-50" aria-label="Sjabloon" value={templateId} onChange={e => applyTemplate(e.target.value)}>
                   <option value="">Sjabloon gebruiken (optioneel)...</option>
                   {templates.filter(t => t.type === 'ticket').map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                 </select>
               )}
               <input
-                className="w-full border rounded-lg p-3"
+                className="w-full border rounded-md px-3 py-2"
                 placeholder="Titel"
                 aria-label="Titel"
                 value={title}
@@ -1146,7 +1154,7 @@ export default function App({ user = null, onSignOut }) {
               />
 
               <textarea
-                className="w-full border rounded-lg p-3"
+                className="w-full border rounded-md px-3 py-2"
                 placeholder="Omschrijving"
                 aria-label="Omschrijving"
                 rows="4"
@@ -1155,7 +1163,7 @@ export default function App({ user = null, onSignOut }) {
               />
 
               <select
-                className="w-full border rounded-lg p-3"
+                className="w-full border rounded-md px-3 py-2"
                 aria-label="Prioriteit"
                 value={priority}
                 onChange={e => setPriority(e.target.value)}
@@ -1168,7 +1176,7 @@ export default function App({ user = null, onSignOut }) {
 
               {user && (
                 <select
-                  className="w-full border rounded-lg p-3"
+                  className="w-full border rounded-md px-3 py-2"
                   aria-label="Klant"
                   value={clientId}
                   onChange={e => { setClientId(e.target.value); setContactId('') }}
@@ -1182,7 +1190,7 @@ export default function App({ user = null, onSignOut }) {
 
               {user && clientId && (
                 <select
-                  className="w-full border rounded-lg p-3"
+                  className="w-full border rounded-md px-3 py-2"
                   aria-label="Contactpersoon"
                   value={contactId}
                   onChange={e => setContactId(e.target.value)}
@@ -1195,7 +1203,7 @@ export default function App({ user = null, onSignOut }) {
               )}
 
               {user && checklistDraft.length > 0 && (
-                <div className="border rounded-lg p-3 text-sm bg-slate-50">
+                <div className="border rounded-md px-3 py-2 text-sm bg-slate-50">
                   <div className="flex justify-between gap-2">
                     <b>Checklist ({checklistDraft.length} stappen)</b>
                     <button type="button" onClick={() => setChecklistDraft([])} className="text-slate-500 underline cursor-pointer">Weghalen</button>
@@ -1206,7 +1214,7 @@ export default function App({ user = null, onSignOut }) {
 
               {user && categories.length > 0 && (
                 <select
-                  className="w-full border rounded-lg p-3"
+                  className="w-full border rounded-md px-3 py-2"
                   aria-label="Categorie"
                   value={category}
                   onChange={e => setCategory(e.target.value)}
@@ -1218,7 +1226,7 @@ export default function App({ user = null, onSignOut }) {
                 </select>
               )}
 
-              <button className="w-full bg-blue-600 text-white rounded-lg p-3 font-bold cursor-pointer">
+              <button className="w-full bg-blue-600 text-white rounded-lg p-2.5 font-semibold cursor-pointer">
                 Ticket aanmaken
               </button>
             </form>
@@ -1227,16 +1235,16 @@ export default function App({ user = null, onSignOut }) {
           )}
 
           {['dashboard', 'tickets', 'mijn', 'bord'].includes(page) && (
-          <section id="tickets" className={`${page === 'dashboard' ? 'lg:col-span-2' : 'lg:col-span-3'} bg-white rounded-xl shadow p-6`}>
+          <section id="tickets" className="lg:col-span-3 bg-white rounded-xl shadow p-5">
             <div className="flex items-center justify-between gap-3 mb-5">
-              <h3 className="text-xl font-bold">
+              <h3 className="text-base font-semibold">
                 Tickets ({showBoard ? boardTickets.length : visibleTickets.length})
               </h3>
               {user && ['tickets', 'mijn'].includes(page) && (
                 <div className="flex rounded-lg border overflow-hidden text-sm" role="group" aria-label="Weergave lijst of bord">
                   {[['lijst', 'Lijst'], ['bord', 'Bord']].map(([id, label]) => (
                     <button key={id} type="button" aria-pressed={settings.ticketView === id} onClick={() => updateSettings({ ticketView: id })}
-                      className={`px-3 py-1.5 cursor-pointer ${settings.ticketView === id ? 'bg-[#101D35] text-white' : ''}`}>{label}</button>
+                      className={`px-3 py-1.5 cursor-pointer ${settings.ticketView === id ? 'bg-blue-600 text-white' : ''}`}>{label}</button>
                   ))}
                 </div>
               )}
@@ -1263,7 +1271,7 @@ export default function App({ user = null, onSignOut }) {
             )}
 
             <input
-              className="w-full border rounded-lg p-3 mb-4"
+              className="w-full border rounded-md px-3 py-2 mb-4"
               placeholder="Zoek op nummer, titel, omschrijving of categorie..."
               aria-label="Zoek tickets"
               value={search}
@@ -1322,183 +1330,165 @@ export default function App({ user = null, onSignOut }) {
                 onMove={moveTicket}
               />
             ) : (
-            <div className="space-y-4">
-              {visibleTickets.map(ticket => (
-                <article
-                  key={ticket.id}
-                  className={`ticket-card border rounded-xl p-4 ${selected.has(ticket.id) ? 'ring-2 ring-blue-500 bg-blue-50/40' : ''}`}
-                >
-                  <div className="flex justify-between gap-3">
-                    {canManage && (
-                      <input
-                        type="checkbox"
-                        className="mt-1 h-4 w-4 shrink-0"
-                        aria-label={`Selecteer ticket ${ticket.id}`}
-                        checked={selected.has(ticket.id)}
-                        onChange={() => toggleSelected(ticket.id)}
-                      />
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <span className="text-sm text-slate-500">
-                        #{ticket.id}
-                      </span>
-                      {user && (
-                        <button
-                          type="button"
-                          aria-label={pins.includes(ticket.id) ? `Ticket ${ticket.id} losmaken` : `Ticket ${ticket.id} vastpinnen`}
-                          title={pins.includes(ticket.id) ? 'Losmaken' : 'Vastpinnen op het dashboard'}
-                          onClick={() => togglePin(ticket.id)}
-                          className={`ml-2 cursor-pointer ${pins.includes(ticket.id) ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'}`}
-                        >{pins.includes(ticket.id) ? '★' : '☆'}</button>
-                      )}
-                      {user ? (
-                        <h4 className="font-bold">
-                          <button
-                            type="button"
-                            onClick={() => setOpenTicketId(ticket.id)}
-                            className="text-left hover:text-blue-700 hover:underline cursor-pointer"
-                          >
-                            {ticket.title}
-                          </button>
-                        </h4>
-                      ) : (
-                        <h4 className="font-bold">{ticket.title}</h4>
-                      )}
-                      {ticket.client_id && (
-                        <p className="text-sm mt-1">
-                          <span className="font-semibold text-[#101D35]">{clientName(ticket.client_id) || 'Onbekende klant'}</span>
-                          {ticket.contact_id && contactOf(ticket.client_id, ticket.contact_id) && (
-                            <span className="text-slate-500"> · {contactOf(ticket.client_id, ticket.contact_id).name}</span>
+            <div className="overflow-x-auto -mx-4 md:mx-0">
+              <table className="data-table w-full text-[13px] min-w-[860px]">
+                <thead>
+                  <tr>
+                    {canManage && <th className="w-8"><span className="sr-only">Selecteren</span></th>}
+                    <th className="w-16">#</th>
+                    <th>Ticket</th>
+                    <th className="w-36">Status</th>
+                    <th className="w-24">Prioriteit</th>
+                    {user && <th className="w-40">Toegewezen</th>}
+                    <th className="w-40">Deadline</th>
+                    <th className="w-28 hidden xl:table-cell">Gewijzigd</th>
+                    <th className="w-px"><span className="sr-only">Acties</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleTickets.map(ticket => {
+                    const badge = slaBadge(ticket, now)
+                    const sub = [
+                      ticket.client_id && (clientName(ticket.client_id) || 'Onbekende klant'),
+                      ticket.contact_id && contactOf(ticket.client_id, ticket.contact_id)?.name,
+                      ticket.category
+                    ].filter(Boolean)
+                    return (
+                      <tr
+                        key={ticket.id}
+                        data-ticket-row
+                        className={`ticket-row ${selected.has(ticket.id) ? 'bg-blue-50' : ''} ${ticket.assigned_to && ticket.assigned_to === user?.id ? 'shadow-[inset_3px_0_0_#D4DF00]' : ''}`}
+                      >
+                        {canManage && (
+                          <td>
+                            <input
+                              type="checkbox"
+                              className="h-4 w-4 align-middle"
+                              aria-label={`Selecteer ticket ${ticket.id}`}
+                              checked={selected.has(ticket.id)}
+                              onChange={() => toggleSelected(ticket.id)}
+                            />
+                          </td>
+                        )}
+                        <td className="whitespace-nowrap text-slate-500">
+                          {ticket.id}
+                          {user && (
+                            <button
+                              type="button"
+                              aria-label={pins.includes(ticket.id) ? `Ticket ${ticket.id} losmaken` : `Ticket ${ticket.id} vastpinnen`}
+                              title={pins.includes(ticket.id) ? 'Losmaken' : 'Vastpinnen op het dashboard'}
+                              onClick={() => togglePin(ticket.id)}
+                              className={`ml-1.5 align-[-2px] cursor-pointer ${pins.includes(ticket.id) ? 'text-amber-500' : 'text-slate-300 hover:text-amber-500'}`}
+                            >
+                              <Icon.Star size={13} fill={pins.includes(ticket.id) ? 'currentColor' : 'none'} aria-hidden="true" />
+                            </button>
                           )}
-                        </p>
-                      )}
-                      <p className="ticket-desc text-slate-600 text-sm mt-2 whitespace-pre-wrap">
-                        {ticket.description}
-                      </p>
-                      <p className="text-xs text-slate-500 mt-2">
-                        Aangemaakt {formatDate(ticket.created_at)}
-                        {ticket.created_by && ` door ${nameOf(ticket.created_by)}`}
-                        {ticket.updated_by && ticket.updated_at && (
-                          <> · Laatst gewijzigd {formatDate(ticket.updated_at)} door {nameOf(ticket.updated_by)}</>
-                        )}
-                        {ticket.time_minutes > 0 && <> · <span title="Bestede tijd">⏱ {formatMinutes(ticket.time_minutes)}</span></>}
-                        {ticket.checklist?.total > 0 && <> · <span title="Checklist">☑ {ticket.checklist.done}/{ticket.checklist.total}</span></>}
-                        {timer?.ticket_id === ticket.id && <> · <span className="font-semibold text-green-700">⏱ timer loopt</span></>}
-                        {ticket.duplicate_of && (
-                          <> · <button type="button" onClick={() => setOpenTicketId(ticket.duplicate_of)} className="text-blue-700 hover:underline cursor-pointer">
-                            dubbel van #{ticket.duplicate_of}
-                          </button></>
-                        )}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-col items-end gap-2 shrink-0 text-right">
-                      <span className="text-sm font-semibold">
-                        {ticket.satisfaction && (
-                          <span title={ticket.satisfaction === 'positief' ? 'Klant tevreden' : 'Klant niet tevreden'} className="mr-1">
-                            {ticket.satisfaction === 'positief' ? '👍' : '👎'}
+                        </td>
+                        <td className="min-w-64">
+                          {user ? (
+                            <button type="button" onClick={() => setOpenTicketId(ticket.id)} className="ticket-title text-left font-medium hover:underline cursor-pointer">
+                              {ticket.title}
+                            </button>
+                          ) : (
+                            <span className="ticket-title font-medium">{ticket.title}</span>
+                          )}
+                          <div className="ticket-sub flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500 mt-0.5">
+                            {sub.length > 0 && <span>{sub.join(', ')}</span>}
+                            {ticket.created_by && <span>door {nameOf(ticket.created_by)}</span>}
+                            {ticket.satisfaction && (
+                              <span title={ticket.satisfaction === 'positief' ? 'Klant tevreden' : 'Klant niet tevreden'} className={ticket.satisfaction === 'positief' ? 'text-green-700' : 'text-red-700'}>
+                                {ticket.satisfaction === 'positief' ? <Icon.ThumbsUp size={12} aria-label="Klant tevreden" /> : <Icon.ThumbsDown size={12} aria-label="Klant niet tevreden" />}
+                              </span>
+                            )}
+                            {ticket.time_minutes > 0 && <span title="Bestede tijd" className="inline-flex items-center gap-1"><Icon.Clock size={12} aria-hidden="true" />{formatMinutes(ticket.time_minutes)}</span>}
+                            {ticket.checklist?.total > 0 && <span title="Checklist" className="inline-flex items-center gap-1"><Icon.CheckSquare size={12} aria-hidden="true" />{ticket.checklist.done}/{ticket.checklist.total}</span>}
+                            {timer?.ticket_id === ticket.id && <span className="inline-flex items-center gap-1 font-medium text-green-700"><Icon.Timer size={12} aria-hidden="true" />Timer loopt</span>}
+                            {ticket.duplicate_of && (
+                              <button type="button" onClick={() => setOpenTicketId(ticket.duplicate_of)} className="text-blue-700 hover:underline cursor-pointer">
+                                dubbel van #{ticket.duplicate_of}
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                        <td>
+                          {canManage ? (
+                            <select
+                              className="w-full border rounded-md px-1.5 py-1 bg-transparent"
+                              aria-label={`Status ticket ${ticket.id}`}
+                              value={ticket.status}
+                              onChange={e => changeStatus(ticket.id, e.target.value)}
+                            >
+                              {statuses.map(status => <option key={status}>{status}</option>)}
+                            </select>
+                          ) : (
+                            <span className="rounded bg-slate-100 text-slate-800 px-2 py-0.5">{ticket.status}</span>
+                          )}
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5">
+                            <span className={`h-2 w-2 rounded-full ${PRIORITY_DOT[ticket.priority] || 'bg-slate-400'}`} aria-hidden="true" />
+                            {ticket.priority}
                           </span>
+                        </td>
+                        {user && (
+                          <td>
+                            {canManage ? (
+                              <select
+                                className="w-full border rounded-md px-1.5 py-1 bg-transparent"
+                                aria-label={`Toegewezen aan, ticket ${ticket.id}`}
+                                value={ticket.assigned_to || ''}
+                                onChange={e => assignTicket(ticket.id, e.target.value)}
+                              >
+                                <option value="">Niet toegewezen</option>
+                                {users
+                                  .filter(u => (u.active && u.role !== 'medewerker') || u.id === ticket.assigned_to)
+                                  .map(u => (
+                                    <option key={u.id} value={u.id}>{u.full_name || u.email}{u.active ? '' : ' (geblokkeerd)'}</option>
+                                  ))}
+                              </select>
+                            ) : (ticket.assigned_to ? nameOf(ticket.assigned_to) : '–')}
+                          </td>
                         )}
-                        {ticket.priority}
-                      </span>
-                      {ticket.category && (
-                        <span className="text-xs rounded-full bg-[#101D35]/10 text-[#101D35] px-2 py-1">
-                          {ticket.category}
-                        </span>
-                      )}
-                      {(() => {
-                        const badge = slaBadge(ticket, now)
-                        return badge && (
-                          <span title={badge.title} className={`text-xs font-semibold rounded-full px-2 py-1 ${badge.tone}`}>
-                            {badge.text}
+                        <td className="whitespace-nowrap">
+                          {badge
+                            ? <span title={badge.title} className={`text-xs font-medium rounded px-1.5 py-0.5 ${badge.tone}`}>{badge.text}</span>
+                            : <span className="text-slate-400">–</span>}
+                        </td>
+                        <td className="whitespace-nowrap text-xs text-slate-500 hidden xl:table-cell" title={`Aangemaakt ${formatDate(ticket.created_at)}${ticket.created_by ? ` door ${nameOf(ticket.created_by)}` : ''}`}>
+                          {formatDate(ticket.updated_at || ticket.created_at)}
+                          {ticket.updated_by && <span className="block">{nameOf(ticket.updated_by)}</span>}
+                        </td>
+                        <td className="whitespace-nowrap text-right">
+                          <span className="inline-flex items-center gap-0.5">
+                            {user && canManage && ticket.assigned_to !== user.id && !CLOSED_STATUSES.includes(ticket.status) && (
+                              <button type="button" onClick={() => pickUp(ticket)} className="inline-flex items-center gap-1 rounded-md border px-2 py-1 font-medium hover:bg-slate-100 cursor-pointer">
+                                <Icon.Hand size={14} aria-hidden="true" />Pak op
+                              </button>
+                            )}
+                            {user && (
+                              <button type="button" aria-label="Details & reacties" title="Details en reacties" onClick={() => setOpenTicketId(ticket.id)} className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 cursor-pointer">
+                                <Icon.ExternalLink size={15} aria-hidden="true" />
+                              </button>
+                            )}
+                            {canManage && (
+                              <button type="button" aria-label="Bewerken" title="Bewerken" onClick={() => startEditing(ticket)} className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100 cursor-pointer">
+                                <Icon.Pencil size={15} aria-hidden="true" />
+                              </button>
+                            )}
+                            {canManage && (
+                              <button type="button" aria-label="Verwijderen" title="Verwijderen" onClick={() => deleteTicket(ticket.id)} className="rounded-md p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-700 cursor-pointer">
+                                <Icon.Trash2 size={15} aria-hidden="true" />
+                              </button>
+                            )}
                           </span>
-                        )
-                      })()}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 mt-4">
-                    {canManage ? (
-                      <select
-                        className="border rounded-lg p-2"
-                        aria-label={`Status ticket ${ticket.id}`}
-                        value={ticket.status}
-                        onChange={e => changeStatus(ticket.id, e.target.value)}
-                      >
-                        {statuses.map(status => (
-                          <option key={status}>{status}</option>
-                        ))}
-                      </select>
-                    ) : (
-                      <span className="rounded-full bg-slate-100 text-slate-800 px-3 py-1 text-sm font-semibold">
-                        {ticket.status}
-                        {ticket.assigned_to && <span className="font-normal"> · {nameOf(ticket.assigned_to)}</span>}
-                      </span>
-                    )}
-
-                    {user && canManage && (
-                      <select
-                        className="border rounded-lg p-2"
-                        aria-label={`Toegewezen aan, ticket ${ticket.id}`}
-                        value={ticket.assigned_to || ''}
-                        onChange={e => assignTicket(ticket.id, e.target.value)}
-                      >
-                        <option value="">Niet toegewezen</option>
-                        {users
-                          .filter(u => (u.active && u.role !== 'medewerker') || u.id === ticket.assigned_to)
-                          .map(u => (
-                            <option key={u.id} value={u.id}>
-                              {u.full_name || u.email}{u.active ? '' : ' (geblokkeerd)'}
-                            </option>
-                          ))}
-                      </select>
-                    )}
-
-
-                    {user && canManage && ticket.assigned_to !== user.id && !CLOSED_STATUSES.includes(ticket.status) && (
-                      <button
-                        type="button"
-                        onClick={() => pickUp(ticket)}
-                        className="bg-blue-600 text-white rounded-lg px-4 py-2 font-semibold cursor-pointer"
-                      >
-                        Pak op
-                      </button>
-                    )}
-
-                    {user && (
-                      <button
-                        type="button"
-                        onClick={() => setOpenTicketId(ticket.id)}
-                        className="border rounded-lg px-4 py-2 font-semibold cursor-pointer"
-                      >
-                        Details &amp; reacties
-                      </button>
-                    )}
-
-                    {canManage && (
-                      <button
-                        type="button"
-                        onClick={() => startEditing(ticket)}
-                        className="bg-[#D4DF00] text-[#101D35] rounded-lg px-4 py-2 font-semibold"
-                      >
-                        Bewerken
-                      </button>
-                    )}
-
-                    {canManage && (
-                      <button
-                        onClick={() => deleteTicket(ticket.id)}
-                        className="bg-red-50 text-red-700 rounded-lg px-4 py-2 cursor-pointer"
-                      >
-                        Verwijderen
-                      </button>
-                    )}
-                  </div>
-                </article>
-              ))}
-
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
               {visibleTickets.length === 0 && (
-                <p className="text-slate-500">Geen tickets gevonden.</p>
+                <p className="text-slate-500 py-8 text-center">Geen tickets gevonden. Pas de filters aan of maak een nieuw ticket.</p>
               )}
             </div>
             )}
@@ -1548,7 +1538,7 @@ export default function App({ user = null, onSignOut }) {
               <label className="block">
                 <span className="font-semibold">Titel</span>
                 <input
-                  className="w-full border rounded-lg p-3 mt-1"
+                  className="w-full border rounded-md px-3 py-2 mt-1"
                   value={editTitle}
                   onChange={e => setEditTitle(e.target.value)}
                   maxLength={200}
@@ -1559,7 +1549,7 @@ export default function App({ user = null, onSignOut }) {
               <label className="block">
                 <span className="font-semibold">Omschrijving</span>
                 <textarea
-                  className="w-full border rounded-lg p-3 mt-1"
+                  className="w-full border rounded-md px-3 py-2 mt-1"
                   rows={5}
                   maxLength={5000}
                   value={editDescription}
@@ -1570,7 +1560,7 @@ export default function App({ user = null, onSignOut }) {
               <label className="block">
                 <span className="font-semibold">Prioriteit</span>
                 <select
-                  className="w-full border rounded-lg p-3 mt-1"
+                  className="w-full border rounded-md px-3 py-2 mt-1"
                   value={editPriority}
                   onChange={e => setEditPriority(e.target.value)}
                 >
@@ -1590,7 +1580,7 @@ export default function App({ user = null, onSignOut }) {
                   <label className="block">
                     <span className="font-semibold">Klant</span>
                     <select
-                      className="w-full border rounded-lg p-3 mt-1"
+                      className="w-full border rounded-md px-3 py-2 mt-1"
                       value={editClientId}
                       onChange={e => { setEditClientId(e.target.value); setEditContactId('') }}
                     >
@@ -1603,7 +1593,7 @@ export default function App({ user = null, onSignOut }) {
                   <label className="block">
                     <span className="font-semibold">Contactpersoon</span>
                     <select
-                      className="w-full border rounded-lg p-3 mt-1"
+                      className="w-full border rounded-md px-3 py-2 mt-1"
                       value={editContactId}
                       disabled={!editClientId}
                       onChange={e => setEditContactId(e.target.value)}
@@ -1621,7 +1611,7 @@ export default function App({ user = null, onSignOut }) {
                 <label className="block">
                   <span className="font-semibold">Categorie</span>
                   <select
-                    className="w-full border rounded-lg p-3 mt-1"
+                    className="w-full border rounded-md px-3 py-2 mt-1"
                     value={editCategory}
                     onChange={e => setEditCategory(e.target.value)}
                   >
@@ -1640,7 +1630,7 @@ export default function App({ user = null, onSignOut }) {
                   type="button"
                   disabled={savingEdit}
                   onClick={() => setEditingTicket(null)}
-                  className="flex-1 border rounded-lg p-3"
+                  className="flex-1 border rounded-md px-3 py-2"
                 >
                   Annuleren
                 </button>
@@ -1648,7 +1638,7 @@ export default function App({ user = null, onSignOut }) {
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="flex-1 bg-[#D4DF00] text-[#101D35] font-bold rounded-lg p-3 disabled:opacity-50"
+                  className="flex-1 bg-[#D4DF00] text-[#101D35] font-bold rounded-md px-3 py-2 disabled:opacity-50"
                 >
                   {savingEdit ? 'Opslaan...' : 'Wijzigingen opslaan'}
                 </button>

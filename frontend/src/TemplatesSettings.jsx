@@ -10,35 +10,35 @@ function TemplateForm({ type, initial, categories, submitLabel, onSubmit, onCanc
     <form
       aria-label={type === 'ticket' ? 'Ticketsjabloon' : 'Vaste tekst'}
       onSubmit={e => { e.preventDefault(); onSubmit(form) }}
-      className="grid gap-2 border rounded-lg p-3 bg-slate-50"
+      className="grid gap-2 border rounded-md px-3 py-2 bg-slate-50"
     >
-      <input className="border rounded-lg p-2" aria-label="Naam sjabloon" placeholder="Naam *" required maxLength={80} value={form.name} onChange={set('name')} />
+      <input className="border rounded-md px-2.5 py-1.5" aria-label="Naam sjabloon" placeholder="Naam *" required maxLength={80} value={form.name} onChange={set('name')} />
       {type === 'ticket' && (
         <>
-          <input className="border rounded-lg p-2" aria-label="Titel ticket" placeholder="Titel van het ticket *" required maxLength={200} value={form.title} onChange={set('title')} />
-          <textarea className="border rounded-lg p-2" aria-label="Omschrijving ticket" placeholder="Omschrijving (optioneel)" rows={3} maxLength={5000} value={form.body} onChange={set('body')} />
+          <input className="border rounded-md px-2.5 py-1.5" aria-label="Titel ticket" placeholder="Titel van het ticket *" required maxLength={200} value={form.title} onChange={set('title')} />
+          <textarea className="border rounded-md px-2.5 py-1.5" aria-label="Omschrijving ticket" placeholder="Omschrijving (optioneel)" rows={3} maxLength={5000} value={form.body} onChange={set('body')} />
           <div className="grid grid-cols-2 gap-2">
-            <select className="border rounded-lg p-2" aria-label="Prioriteit sjabloon" value={form.priority || ''} onChange={set('priority')}>
+            <select className="border rounded-md px-2.5 py-1.5" aria-label="Prioriteit sjabloon" value={form.priority || ''} onChange={set('priority')}>
               <option value="">Prioriteit: standaard</option>
               {['Laag', 'Normaal', 'Hoog', 'Kritiek'].map(p => <option key={p}>{p}</option>)}
             </select>
-            <select className="border rounded-lg p-2" aria-label="Categorie sjabloon" value={form.category || ''} onChange={set('category')}>
+            <select className="border rounded-md px-2.5 py-1.5" aria-label="Categorie sjabloon" value={form.category || ''} onChange={set('category')}>
               <option value="">Geen categorie</option>
               {categories.filter(c => c.active).map(c => <option key={c.id}>{c.name}</option>)}
             </select>
           </div>
           <label className="text-sm">
             <span className="font-semibold">Checklist</span> <span className="text-slate-500">(één stap per regel)</span>
-            <textarea className="w-full border rounded-lg p-2 mt-1" aria-label="Checklist sjabloon" rows={4} value={form.checklist} onChange={set('checklist')} />
+            <textarea className="w-full border rounded-md px-2.5 py-1.5 mt-1" aria-label="Checklist sjabloon" rows={4} value={form.checklist} onChange={set('checklist')} />
           </label>
         </>
       )}
       {type === 'notitie' && (
-        <textarea className="border rounded-lg p-2" aria-label="Tekst" placeholder="Tekst *" required rows={4} maxLength={5000} value={form.body} onChange={set('body')} />
+        <textarea className="border rounded-md px-2.5 py-1.5" aria-label="Tekst" placeholder="Tekst *" required rows={4} maxLength={5000} value={form.body} onChange={set('body')} />
       )}
       <div className="flex gap-2">
-        <button className="bg-blue-600 text-white rounded-lg px-3 py-1 font-semibold cursor-pointer">{submitLabel}</button>
-        <button type="button" onClick={onCancel} className="border rounded-lg px-3 py-1 cursor-pointer">Annuleren</button>
+        <button className="bg-blue-600 text-white rounded-md px-2.5 py-1 font-semibold cursor-pointer">{submitLabel}</button>
+        <button type="button" onClick={onCancel} className="border rounded-md px-2.5 py-1 cursor-pointer">Annuleren</button>
       </div>
     </form>
   )
@@ -86,7 +86,7 @@ export default function TemplatesSettings({ templates, categories, onReload }) {
         <div className="flex items-center justify-between gap-2 mb-2">
           <h4 className="font-bold">{heading} ({list.length})</h4>
           {!editing && (
-            <button type="button" onClick={() => setEditing({ type, id: 'new' })} className="border rounded-lg px-3 py-1 text-sm font-semibold cursor-pointer">
+            <button type="button" onClick={() => setEditing({ type, id: 'new' })} className="border rounded-md px-2.5 py-1 text-sm font-semibold cursor-pointer">
               {type === 'ticket' ? 'Ticketsjabloon toevoegen' : 'Vaste tekst toevoegen'}
             </button>
           )}
@@ -118,8 +118,8 @@ export default function TemplatesSettings({ templates, categories, onReload }) {
                 </div>
               </div>
               <div className="flex gap-2 shrink-0">
-                <button type="button" onClick={() => setEditing({ type, id: t.id })} className="border rounded-lg px-3 py-1 cursor-pointer">Bewerken</button>
-                <button type="button" onClick={() => remove(t)} className="text-red-700 rounded-lg px-3 py-1 hover:bg-red-50 cursor-pointer">Verwijderen</button>
+                <button type="button" onClick={() => setEditing({ type, id: t.id })} className="border rounded-md px-2.5 py-1 cursor-pointer">Bewerken</button>
+                <button type="button" onClick={() => remove(t)} className="text-red-700 rounded-md px-2.5 py-1 hover:bg-red-50 cursor-pointer">Verwijderen</button>
               </div>
             </li>
           ))}
@@ -129,8 +129,8 @@ export default function TemplatesSettings({ templates, categories, onReload }) {
   }
 
   return (
-    <section className="bg-white rounded-xl shadow p-6 space-y-6" aria-label="Sjablonen">
-      <h3 className="text-xl font-bold">Sjablonen</h3>
+    <section className="bg-white rounded-xl shadow p-5 space-y-6" aria-label="Sjablonen">
+      <h3 className="text-base font-semibold">Sjablonen</h3>
       {message && (
         <p role={message.kind === 'error' ? 'alert' : 'status'} className={`p-3 rounded text-sm ${message.kind === 'error' ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}`}>{message.text}</p>
       )}

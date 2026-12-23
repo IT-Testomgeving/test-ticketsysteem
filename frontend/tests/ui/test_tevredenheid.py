@@ -5,6 +5,7 @@ errors = []
 with server() as base:
     page = new_page(browser, errors)
     login(page, base, "ict")
+    page.get_by_role("navigation", name="Hoofdmenu").get_by_role("button", name="Nieuw ticket").click()
     page.get_by_label("Titel").fill("Wifi valt weg")
     page.get_by_role("button", name="Ticket aanmaken").click()
     page.get_by_label("Status ticket 1").wait_for()
@@ -17,7 +18,7 @@ with server() as base:
     d.get_by_label("Opmerking van de klant").fill("Valt nog steeds weg in de kantine")
     assert d.get_by_label("Ticket heropenen").is_checked()
     d.get_by_role("button", name="Vastleggen").click()
-    page.locator("article").get_by_title("Klant niet tevreden").wait_for()
+    page.locator("[data-ticket-row]").get_by_title("Klant niet tevreden").wait_for()
     t = db(base)["tickets"][0]
     assert t["satisfaction"] == "negatief" and t["status"] == "Open", t
     d.get_by_text("legde klanttevredenheid vast").wait_for()

@@ -43,8 +43,8 @@ export function NotificationPrefs({ user }) {
   const staff = user.role !== 'medewerker'
 
   return (
-    <section className="bg-white rounded-xl shadow p-6">
-      <h3 className="text-xl font-bold mb-1">E-mailmeldingen</h3>
+    <section className="bg-white rounded-xl shadow p-5">
+      <h3 className="text-base font-semibold mb-1">E-mailmeldingen</h3>
       <p className="text-sm text-slate-500 mb-5">
         Naar {user.email}. Geldt voor je account, op elk apparaat.
       </p>
@@ -97,10 +97,10 @@ export function NotificationLog() {
   const config = data?.config
 
   return (
-    <section className="bg-white rounded-xl shadow p-6">
+    <section className="bg-white rounded-xl shadow p-5">
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>
-          <h3 className="text-xl font-bold">Verzending van e-mail</h3>
+          <h3 className="text-base font-semibold">Verzending van e-mail</h3>
           <p className="text-sm text-slate-500">Alleen zichtbaar voor beheerders.</p>
         </div>
         <button type="button" onClick={load} className="text-sm text-blue-700 underline cursor-pointer">

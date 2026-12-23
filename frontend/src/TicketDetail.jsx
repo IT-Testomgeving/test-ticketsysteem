@@ -17,12 +17,13 @@ import TicketLinks from './TicketLinks.jsx'
 import TicketAssets from './TicketAssets.jsx'
 import { suggestArticles } from './kbSearch.js'
 import { CLOSED_STATUSES } from './sla.js'
+import { StickyNote, Phone, Mail, Car, BookOpen } from './icons.js'
 
 export const COMMENT_KINDS = {
-  notitie: { label: 'Notitie', icon: '📝', button: 'Notitie plaatsen' },
-  gebeld: { label: 'Gebeld met klant', icon: '📞', button: 'Telefoongesprek vastleggen' },
-  gemaild: { label: 'Gemaild met klant', icon: '✉', button: 'E-mail vastleggen' },
-  bezoek: { label: 'Bezoek bij klant', icon: '🚗', button: 'Bezoek vastleggen' }
+  notitie: { label: 'Notitie', icon: StickyNote, button: 'Notitie plaatsen' },
+  gebeld: { label: 'Gebeld met klant', icon: Phone, button: 'Telefoongesprek vastleggen' },
+  gemaild: { label: 'Gemaild met klant', icon: Mail, button: 'E-mail vastleggen' },
+  bezoek: { label: 'Bezoek bij klant', icon: Car, button: 'Bezoek vastleggen' }
 }
 
 function eventText(event, nameOf, clientName, contactName) {
@@ -53,7 +54,7 @@ function eventText(event, nameOf, clientName, contactName) {
       return <>zette contactpersoon op <b>{contactName(Number(to)) || 'onbekend'}</b></>
     case 'satisfaction':
       if (!to) return 'wiste de klanttevredenheid'
-      return <>legde klanttevredenheid vast: <b>{to === 'positief' ? '👍 tevreden' : '👎 niet tevreden'}</b></>
+      return <>legde klanttevredenheid vast: <b>{to === 'positief' ? 'tevreden' : 'niet tevreden'}</b></>
     case 'link_added':
       return <>koppelde ticket <b>#{to}</b></>
     case 'link_removed':
@@ -239,7 +240,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
         <div className="sticky top-0 z-10 bg-[#101D35] text-white px-6 py-4 flex items-start justify-between gap-4">
           <div>
             <p className="text-sm text-slate-300">Ticket #{ticketId}</p>
-            <h2 id="ticket-detail-title" className="text-xl font-bold">
+            <h2 id="ticket-detail-title" className="text-base font-semibold">
               {ticket ? ticket.title : 'Laden...'}
             </h2>
           </div>
@@ -259,7 +260,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
           )}
 
           {ticket && (
-            <section className="bg-white rounded-xl shadow p-5">
+            <section className="bg-white rounded-xl shadow p-4">
               <dl className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <dt className="text-slate-500">Status</dt>
@@ -363,7 +364,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                 {suggestArticles(articles, ticket).map(a => (
                   <li key={a.id}>
                     <button type="button" onClick={() => onOpenArticle?.(a.id)} className="text-blue-700 hover:underline text-left cursor-pointer">
-                      📘 {a.title}
+                      <BookOpen size={13} className="inline align-[-2px] mr-1" aria-hidden="true" />{a.title}
                     </button>
                   </li>
                 ))}
@@ -429,7 +430,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
 
           {data && (
             <section>
-              <h3 className="text-lg font-bold mb-4">Tijdlijn</h3>
+              <h3 className="text-[15px] font-semibold mb-4">Tijdlijn</h3>
 
               <ol className="space-y-4">
                 {timeline.map(entry => {
@@ -457,7 +458,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                       }`}
                     >
                       <div className="flex items-center gap-3 mb-2">
-                        <span className="h-8 w-8 rounded-full bg-[#101D35] text-white text-xs font-bold flex items-center justify-center">
+                        <span className="h-8 w-8 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">
                           {initials(author)}
                         </span>
                         <div className="text-sm">
@@ -466,7 +467,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                         </div>
                         {c.kind && c.kind !== 'notitie' && COMMENT_KINDS[c.kind] && (
                           <span className="ml-auto text-xs font-bold bg-sky-100 text-sky-900 rounded px-2 py-1">
-                            {COMMENT_KINDS[c.kind].icon} {COMMENT_KINDS[c.kind].label}
+                            {(() => { const KindIcon = COMMENT_KINDS[c.kind].icon; return <KindIcon size={13} className="inline align-[-2px]" aria-hidden="true" /> })()} {COMMENT_KINDS[c.kind].label}
                           </span>
                         )}
                         {c.internal && (
@@ -499,10 +500,10 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                       aria-checked={kind === key}
                       onClick={() => setKind(key)}
                       className={`rounded-full px-3 py-1 text-sm border cursor-pointer ${
-                        kind === key ? 'bg-[#101D35] text-white border-[#101D35]' : 'bg-white text-slate-700'
+                        kind === key ? 'bg-blue-600 text-white border-[#101D35]' : 'bg-white text-slate-700'
                       }`}
                     >
-                      {k.icon} {k.label}
+                      <k.icon size={14} className="inline align-[-2px]" aria-hidden="true" /> {k.label}
                     </button>
                   ))}
                 </div>
@@ -510,7 +511,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                 {templates.some(t => t.type === 'notitie') && (
                   <select
                     aria-label="Vaste tekst invoegen"
-                    className="border rounded-lg p-2 text-sm"
+                    className="border rounded-md px-2.5 py-1.5 text-sm"
                     value=""
                     onChange={e => {
                       const t = templates.find(x => String(x.id) === e.target.value)
@@ -525,7 +526,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                 <label className="block">
                   <span className="sr-only">Reageren</span>
                   <textarea
-                    className="w-full border rounded-lg p-3"
+                    className="w-full border rounded-md px-3 py-2"
                     rows={3}
                     maxLength={5000}
                     placeholder={kind === 'notitie' ? 'Schrijf een notitie...' : 'Wat is er besproken of afgesproken?'}

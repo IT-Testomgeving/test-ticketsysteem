@@ -6,12 +6,13 @@ errors = []
 with server() as base:
     page = new_page(browser, errors)
     login(page, base, "admin")
+    page.get_by_role("navigation", name="Hoofdmenu").get_by_role("button", name="Nieuw ticket").click()
     page.get_by_label("Titel").fill("Wacht op reactie klant")
     page.locator("#nieuw-ticket").get_by_label("Prioriteit").select_option("Kritiek")
     page.get_by_role("button", name="Ticket aanmaken").click()
     page.get_by_label("Status ticket 1").wait_for()
     page.get_by_label("Status ticket 1").select_option("Wacht op klant")
-    page.locator("article").get_by_text("SLA gepauzeerd").wait_for()
+    page.locator("[data-ticket-row]").get_by_text("SLA gepauzeerd").wait_for()
     assert db(base)["tickets"][0]["sla_paused_at"]
 
     # Beheerder voegt een vrije dag toe (volgende werkdag)

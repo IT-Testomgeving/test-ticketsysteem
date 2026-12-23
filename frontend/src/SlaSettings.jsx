@@ -55,8 +55,8 @@ export default function SlaSettings({ user }) {
   const today = new Date().toISOString().slice(0, 10)
 
   return (
-    <section className="bg-white rounded-xl shadow p-6 h-fit">
-      <h3 className="text-xl font-bold mb-1">Deadlines (SLA)</h3>
+    <section className="bg-white rounded-xl shadow p-5 h-fit">
+      <h3 className="text-base font-semibold mb-1">Deadlines (SLA)</h3>
       <p className="text-sm text-slate-500 mb-4">
         In werktijd: ma-vr 8:30-17:00, zonder feestdagen en vrije dagen.
         Tijdens "Wacht op klant" staat de klok stil.
@@ -94,8 +94,8 @@ export default function SlaSettings({ user }) {
 
           {isAdmin && (
             <form onSubmit={add} className="flex flex-wrap gap-2 mb-4">
-              <input type="date" required aria-label="Datum vrije dag" className="border rounded-lg p-2 text-sm" value={day} onChange={e => setDay(e.target.value)} />
-              <input aria-label="Omschrijving vrije dag" placeholder="Bijv. brugdag" maxLength={80} className="border rounded-lg p-2 text-sm flex-1 min-w-24"
+              <input type="date" required aria-label="Datum vrije dag" className="border rounded-md px-2.5 py-1.5 text-sm" value={day} onChange={e => setDay(e.target.value)} />
+              <input aria-label="Omschrijving vrije dag" placeholder="Bijv. brugdag" maxLength={80} className="border rounded-md px-2.5 py-1.5 text-sm flex-1 min-w-24"
                 value={label} onChange={e => setLabel(e.target.value)} />
               <button className="bg-blue-600 text-white rounded-lg px-3 text-sm font-semibold cursor-pointer">Toevoegen</button>
             </form>
