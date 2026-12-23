@@ -3,6 +3,14 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.25.0 – 23 december 2026
+
+- Installeren als app: in Chrome/Edge via het installatie-icoon in de adresbalk, op Android via "Toevoegen aan startscherm", op iPhone via Delen → "Zet op beginscherm"; met eigen ICTmyday-icoon en snelkoppelingen "Nieuw ticket" en "Mijn tickets"
+- Zonder internet een nette melding in plaats van een lege pagina (tickets worden niet offline bewaard)
+- Telefoon: inklapbaar menu, compacte kop, zoekknop als icoon, grotere knoppen en vinkjes, ticketpaneel over het hele scherm
+- Paginatitel "ICTmyday Tickets" en eigen favicon
+- Geen nieuwe SQL nodig
+
 ## 1.24.0 – 23 december 2026
 
 - Tickets samenvoegen: in een ticket "Dit ticket is dubbel? Samenvoegen met een ander ticket"; tickets van dezelfde klant staan bovenaan
