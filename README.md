@@ -69,7 +69,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 24. `supabase/23-timer.sql`
 25. `supabase/24-inbox.sql`
 
-Stand op 23-12-2026: bestanden 1 t/m 22 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
+Stand op 23-12-2026: bestanden 1 t/m 25 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
 
 ### Omgevingsvariabelen in Vercel
 
