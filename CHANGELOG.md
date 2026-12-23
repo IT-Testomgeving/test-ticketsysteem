@@ -3,6 +3,16 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.31.0 – 23 december 2026
+
+Werkdruk en afwezigheid.
+
+- Nieuwe pagina "Werkdruk" (onder Overzicht): per collega de open, kritieke en verlopen (SLA) tickets, geboekte uren per dag deze week, het weektotaal en vorige week.
+- Afwezigheid (vakantie, ziek, vrij, cursus, anders) vult iedereen zelf in; een beheerder kan het ook voor een ander doen. Afwezige dagen zijn lichtblauw in het overzicht.
+- Compacte werkdruktabel op het dashboard, met hoeveel open tickets aan niemand zijn toegewezen.
+- In de agenda staat per dag wie er afwezig is.
+- SQL: `supabase/28-afwezigheid.sql`.
+
 ## 1.30.0 – 23 december 2026
 
 Facturatie.

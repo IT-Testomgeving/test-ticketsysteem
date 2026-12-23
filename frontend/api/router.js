@@ -84,6 +84,9 @@ import projectTemplates from './_routes/project-templates/index.js'
 import projectTemplate from './_routes/project-templates/[id].js'
 import billingRoute from './_routes/billing/index.js'
 import billingInvoice from './_routes/billing/invoice.js'
+import absencesRoute from './_routes/absences/index.js'
+import absenceRoute from './_routes/absences/[id].js'
+import workloadRoute from './_routes/workload.js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
 export const ROUTES = [
@@ -151,6 +154,9 @@ export const ROUTES = [
   ['project-templates/:id', projectTemplate],
   ['billing', billingRoute],
   ['billing/invoice', billingInvoice],
+  ['absences', absencesRoute],
+  ['absences/:id', absenceRoute],
+  ['workload', workloadRoute],
   ['domains/:id', domain],
   ['domains/:id/check', domainCheck],
   ['expiring', expiring],

@@ -66,6 +66,7 @@ export default function AgendaPage({ user, users, tickets, clients, onOpenTicket
   const [monday, setMonday] = useState(() => weekStart(todayLocal()))
   const [who, setWho] = useState(user?.id || '')
   const [visits, setVisits] = useState([])
+  const [absences, setAbsences] = useState([])
   const [editing, setEditing] = useState(null) // null | 'new' | visit
   const [message, setMessage] = useState(null)
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
@@ -76,6 +77,9 @@ export default function AgendaPage({ user, users, tickets, clients, onOpenTicket
     if (who) params.set('user_id', who)
     const response = await apiFetch(`/api/visits?${params}`)
     if (response.ok) setVisits(await response.json())
+    // Afwezigheid van collega's in deze week (lukt stil niet als SQL 28 nog ontbreekt)
+    const absenceResponse = await apiFetch(`/api/absences?from=${monday}&to=${addDays(monday, 6)}`).catch(() => null)
+    if (absenceResponse?.ok) setAbsences(await absenceResponse.json())
   }, [monday, who])
   useEffect(() => { load() }, [load])
 
@@ -143,9 +147,15 @@ export default function AgendaPage({ user, users, tickets, clients, onOpenTicket
         <div className="grid grid-cols-1 md:grid-cols-7 gap-2">
           {days.map((d, i) => {
             const list = visits.filter(v => localParts(v.starts_at).date === d)
+            const away = absences.filter(a => a.start_date <= d && a.end_date >= d && (!who || a.user_id === who))
             return (
               <div key={d} aria-label={formatDay(d)} role="group" className={`rounded-lg border min-h-32 p-2 ${d === today ? 'border-blue-500 bg-blue-50/40' : ''} ${i >= 5 ? 'bg-slate-50' : ''}`}>
                 <div className={`text-xs font-semibold mb-2 ${d === today ? 'text-blue-700' : 'text-slate-500'}`}>{formatDay(d)}</div>
+                {away.map(a => (
+                  <div key={a.id} className="text-[11px] rounded bg-sky-100 text-sky-900 px-1.5 py-0.5 mb-1 truncate" title={a.note || undefined}>
+                    {nameOf(a.user_id)} · {a.kind.toLowerCase()}
+                  </div>
+                ))}
                 <ul className="space-y-1">
                   {list.map(v => (
                     <li key={v.id}>
