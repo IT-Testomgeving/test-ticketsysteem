@@ -1509,6 +1509,7 @@ export default function App({ user = null, onSignOut }) {
           clients={clients}
           tickets={tickets}
           onOpenTicket={setOpenTicketId}
+          onOpenClient={id => { setOpenTicketId(null); setOpenClient({ id, n: Date.now() }); setPage('klanten') }}
           ticketId={openTicketId}
           version={tickets.find(t => t.id === openTicketId)?.updated_at}
           user={user}

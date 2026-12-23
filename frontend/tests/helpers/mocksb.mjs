@@ -30,7 +30,7 @@ export function createMockSupabase() {
     const b = {
       select(cols, opts) { if (st.op === 'select' && cols && cols !== '*') st.cols = cols.split(',').map(c => c.trim()); if (opts?.count) st.count = true; if (opts?.head) st.head = true; return b },
       insert(v) { st.op = 'insert'; st.vals = v; return b },
-      upsert(v) { st.op = 'upsert'; st.vals = v; return b },
+      upsert(v, o) { st.op = 'upsert'; st.vals = v; st.conflict = o?.onConflict; return b },
       update(v) { st.op = 'update'; st.vals = v; return b },
       delete() { st.op = 'delete'; return b },
       eq(c, v) { st.f.push(r => r[c] === v); return b },
@@ -65,6 +65,11 @@ export function createMockSupabase() {
           data = list.map(v => {
             if (st.op === 'upsert' && v.id !== undefined) {
               const existing = rows().find(r => r.id === v.id)
+              if (existing) return Object.assign(existing, v)
+            }
+            if (st.op === 'upsert' && st.conflict) {
+              const keys = st.conflict.split(',').map(k => k.trim())
+              const existing = rows().find(r => keys.every(k => r[k] === v[k]))
               if (existing) return Object.assign(existing, v)
             }
             const defaults = { created_at: now() }
