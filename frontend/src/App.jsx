@@ -12,6 +12,7 @@ import KanbanBoard from './KanbanBoard.jsx'
 import SavedViews from './SavedViews.jsx'
 import InboxBell from './InboxBell.jsx'
 import * as Icon from './icons.js'
+import ProjectsPage from './ProjectsPage.jsx'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
@@ -53,19 +54,20 @@ const pageTitles = {
   mijnmeldingen: 'Mijn meldingen',
   statistieken: 'Statistieken',
   instellingen: 'Instellingen',
-  gebruikers: 'Gebruikers'
+  gebruikers: 'Gebruikers',
+  projecten: 'Projecten'
 }
 
 // user is null op CT 101 (geen accountsysteem; daar regelt Nginx de toegang).
 const PRIORITY_DOT = { Kritiek: 'bg-red-600', Hoog: 'bg-amber-500', Normaal: 'bg-blue-500', Laag: 'bg-slate-400' }
 const NAV_GROUPS = [
-  { label: 'Werk', ids: ['dashboard', 'tickets', 'mijn', 'bord', 'nieuw'] },
+  { label: 'Werk', ids: ['dashboard', 'tickets', 'mijn', 'bord', 'projecten', 'nieuw'] },
   { label: 'Klanten', ids: ['klanten', 'agenda', 'inventaris', 'verloopt'] },
   { label: 'Overzicht', ids: ['uren', 'kennisbank', 'terugkerend', 'statistieken'] },
   { label: 'Beheer', ids: ['instellingen', 'gebruikers'] }
 ]
 const NAV_ICONS = {
-  dashboard: Icon.LayoutDashboard, tickets: Icon.Inbox, mijn: Icon.UserRound, bord: Icon.Columns3, nieuw: Icon.PlusCircle,
+  dashboard: Icon.LayoutDashboard, tickets: Icon.Inbox, mijn: Icon.UserRound, bord: Icon.Columns3, projecten: Icon.FolderKanban, nieuw: Icon.PlusCircle,
   klanten: Icon.Building2, agenda: Icon.CalendarDays, inventaris: Icon.Monitor, verloopt: Icon.CalendarClock,
   uren: Icon.Clock, kennisbank: Icon.BookOpen, terugkerend: Icon.Repeat, statistieken: Icon.BarChart3,
   instellingen: Icon.Settings, gebruikers: Icon.Users
@@ -84,6 +86,8 @@ export default function App({ user = null, onSignOut }) {
   const [assets, setAssets] = useState([])
   const [assetClient, setAssetClient] = useState('')
   const [openClient, setOpenClient] = useState(null)
+  const [openProjectId, setOpenProjectId] = useState(null)
+  const [projects, setProjects] = useState([])
   const [expiring, setExpiring] = useState([])
   const [templates, setTemplates] = useState([])
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -181,6 +185,15 @@ export default function App({ user = null, onSignOut }) {
     } catch {
       setError('Kan klanten niet ophalen.')
     }
+    loadProjects()
+  }
+
+  // Projectnamen voor de ticketlijst en het ticket; mislukt stil als SQL 26 nog ontbreekt.
+  async function loadProjects() {
+    try {
+      const response = await apiFetch('/api/projects')
+      if (response.ok) setProjects((await response.json()).map(p => ({ id: p.id, name: p.name, status: p.status })))
+    } catch { /* geen projecten */ }
   }
 
   async function loadAssets() {
@@ -641,7 +654,7 @@ export default function App({ user = null, onSignOut }) {
   const navItems = [
     ['dashboard', 'Dashboard'],
     ['tickets', 'Alle tickets'],
-    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['bord', 'Bord'], ['klanten', 'Klanten'], ['agenda', 'Agenda'], ['inventaris', 'Inventaris'], ['verloopt', 'Verloopt'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
+    ...(user ? [['mijn', isPortal ? 'Mijn meldingen' : 'Mijn tickets'], ['bord', 'Bord'], ['projecten', 'Projecten'], ['klanten', 'Klanten'], ['agenda', 'Agenda'], ['inventaris', 'Inventaris'], ['verloopt', 'Verloopt'], ['uren', 'Uren'], ['kennisbank', 'Kennisbank'], ['terugkerend', 'Terugkerend']] : []),
     ['nieuw', isPortal ? 'Nieuwe melding' : 'Nieuw ticket'],
     ...(user && user.role !== 'medewerker' ? [['statistieken', 'Statistieken']] : []),
     ['instellingen', 'Instellingen'],
@@ -1114,6 +1127,19 @@ export default function App({ user = null, onSignOut }) {
             onTicketsChanged={loadTickets} onOpenTicket={setOpenTicketId} />
         )}
 
+        {page === 'projecten' && user && (
+          <ProjectsPage
+            users={users}
+            clients={clients}
+            tickets={tickets}
+            nameOf={nameOf}
+            openId={openProjectId}
+            onOpen={setOpenProjectId}
+            onOpenTicket={setOpenTicketId}
+            onTicketsChanged={() => { loadTickets(); loadProjects() }}
+          />
+        )}
+
         {page === 'kennisbank' && user && (
           <KnowledgePage articles={articles} categories={categories} user={user} nameOf={nameOf}
             onReload={loadArticles} openId={openArticle} onOpened={() => setOpenArticle(null)} />
@@ -1351,7 +1377,8 @@ export default function App({ user = null, onSignOut }) {
                     const sub = [
                       ticket.client_id && (clientName(ticket.client_id) || 'Onbekende klant'),
                       ticket.contact_id && contactOf(ticket.client_id, ticket.contact_id)?.name,
-                      ticket.category
+                      ticket.category,
+                      ticket.project_id && projects.find(p => p.id === ticket.project_id)?.name
                     ].filter(Boolean)
                     return (
                       <tr
@@ -1510,6 +1537,8 @@ export default function App({ user = null, onSignOut }) {
           tickets={tickets}
           onOpenTicket={setOpenTicketId}
           onOpenClient={id => { setOpenTicketId(null); setOpenClient({ id, n: Date.now() }); setPage('klanten') }}
+          projects={projects}
+          onOpenProject={id => { setOpenTicketId(null); setOpenProjectId(id); setPage('projecten') }}
           ticketId={openTicketId}
           version={tickets.find(t => t.id === openTicketId)?.updated_at}
           user={user}
