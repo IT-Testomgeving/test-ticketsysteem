@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { formatHours } from './projects.js'
+import { SkeletonLines } from './Skeleton.jsx'
 import { billingCsv, euro, monthLabel, previousMonth, slug } from './billing.js'
 import { ChevronRight, Download, CheckSquare } from './icons.js'
 
@@ -96,7 +97,7 @@ export default function BillingPage({ user }) {
       {message && <p role={message.ok ? 'status' : 'alert'} className={`text-sm ${message.ok ? 'text-green-700' : 'text-red-700'}`}>{message.text}</p>}
 
       <section className="bg-white rounded-xl shadow p-4">
-        {!data ? <p className="text-sm text-slate-500">Laden…</p> : clients.length ? (
+        {!data ? <SkeletonLines rows={3} label="Facturatie laden" /> : clients.length ? (
           <div className="overflow-x-auto">
             <table className="data-table w-full text-[13px]">
               <thead>

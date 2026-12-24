@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { CLOSED_STATUSES } from './sla.js'
 import { ArrowLeft, Plus, Pencil, Trash2, FolderKanban, CheckSquare } from './icons.js'
+import { SkeletonLines } from './Skeleton.jsx'
 import { formatHours, phasesToText, textToPhases, dmy, daysLeft } from './projects.js'
 
 const STATUSES = ['Gepland', 'Actief', 'On hold', 'Afgerond']
@@ -191,7 +192,7 @@ function ProjectDetail({ id, users, clients, tickets, nameOf, onBack, onOpenTick
     }
   }
 
-  if (!p) return <section className="bg-white rounded-xl shadow p-4">{error ? <p role="alert" className="text-red-700">{error}</p> : <p className="text-slate-500">Laden…</p>}</section>
+  if (!p) return <section className="bg-white rounded-xl shadow p-4">{error ? <p role="alert" className="text-red-700">{error}</p> : <SkeletonLines rows={3} label="Project laden" />}</section>
 
   const budget = Number(p.budget_hours) || 0
   const loose = p.tickets.filter(t => !t.phase_id)

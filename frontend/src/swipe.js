@@ -4,7 +4,7 @@ const state = new WeakMap()
 
 function show(el, x, dir) {
   el.style.transform = x ? `translateX(${x}px)` : ''
-  el.style.transition = x ? 'none' : 'transform 0.18s ease'
+  el.style.transition = x ? 'none' : 'transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)'
   if (dir) el.dataset.swipe = dir
   else delete el.dataset.swipe
 }

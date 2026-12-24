@@ -40,7 +40,7 @@ with server() as base:
     # Verwijderen: pas na 10 seconden; ongedaan maken houdt het ticket
     card("Nieuwe laptop").get_by_role("button", name="Verwijderen").click()
     toast.get_by_text("Ticket #3 verwijderd").wait_for()
-    assert card("Nieuwe laptop").count() == 0
+    card("Nieuwe laptop").wait_for(state="detached")
     assert any(t["id"] == 3 for t in db(base)["tickets"])
     toast.get_by_role("button", name="Ongedaan maken").click()
     card("Nieuwe laptop").wait_for()
