@@ -102,6 +102,26 @@ export default function App({ user = null, onSignOut }) {
   const [templates, setTemplates] = useState([])
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches)
+
+  // Telefoon of desktop bijhouden (voor het uitschuifmenu).
+  useEffect(() => {
+    const mq = window.matchMedia?.('(max-width: 767px)')
+    if (!mq) return
+    const update = () => { setIsMobile(mq.matches); if (!mq.matches) setMenuOpen(false) }
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+
+  // Open menu op telefoon: pagina eronder niet laten scrollen, Escape sluit.
+  useEffect(() => {
+    if (!menuOpen) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = e => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', onKey) }
+  }, [menuOpen])
   const [pins, setPins] = useState([])
   const [savedViews, setSavedViews] = useState([])
   const [timer, setTimer] = useState(null)
@@ -911,33 +931,29 @@ export default function App({ user = null, onSignOut }) {
   return (
     <div className="min-h-screen">
 
-      {/* Zijbalk */}
-      <aside className="app-sidebar bg-[#101D35] text-slate-200
-                        md:fixed md:inset-y-0 md:left-0
-                        md:w-56 px-3 py-3 md:py-4 z-20 md:flex md:flex-col md:overflow-y-auto">
+      {/* Telefoon: donkere achtergrond achter het uitgeschoven menu */}
+      {menuOpen && <div className="md:hidden fixed inset-0 z-30 bg-slate-900/50" onClick={() => setMenuOpen(false)} aria-hidden="true" />}
 
-        {/* Telefoon: menu inklapbaar */}
-        <div className="md:hidden flex items-center justify-between gap-3">
-          <button
-            type="button"
-            aria-label="Menu"
-            aria-expanded={menuOpen}
-            aria-controls="hoofdmenu"
-            onClick={() => setMenuOpen(o => !o)}
-            className="flex items-center gap-2 rounded-md border border-white/20 px-3 py-2 text-sm font-medium cursor-pointer"
-          >
-            {menuOpen ? <Icon.X size={16} /> : <Icon.MenuIcon size={16} />} Menu
-          </button>
-          <span className="font-medium truncate text-white">{pageTitles[page]}</span>
-        </div>
-
-        <div className="hidden md:block px-1 mb-5">
+      {/* Zijbalk: vast op desktop, uitschuifmenu op telefoon */}
+      <aside
+        id="hoofdmenu-paneel"
+        inert={isMobile && !menuOpen ? true : undefined}
+        aria-label="Menu"
+        className={`app-sidebar bg-[#101D35] text-slate-200 fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] md:w-56 md:z-20
+                    flex flex-col overflow-y-auto overscroll-contain px-3 pb-4 transition-transform duration-200
+                    ${menuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'} md:translate-x-0 md:shadow-none`}
+      >
+        <div className="flex items-center justify-between gap-2 px-1 mb-5">
           <div className="logo-box bg-white rounded-md px-3 py-2">
             <img src="/ictmyday-logo.png" alt="ICTmyday" className="h-7 w-auto" />
           </div>
+          <button type="button" onClick={() => setMenuOpen(false)} aria-label="Menu sluiten"
+            className="md:hidden flex items-center justify-center w-11 h-11 rounded-md text-slate-300 hover:bg-white/10 cursor-pointer">
+            <Icon.X size={20} aria-hidden="true" />
+          </button>
         </div>
 
-        <nav id="hoofdmenu" aria-label="Hoofdmenu" className={`${menuOpen ? 'flex' : 'hidden'} md:flex flex-col gap-4 mt-3 md:mt-0`}>
+        <nav id="hoofdmenu" aria-label="Hoofdmenu" className="flex flex-col gap-4">
           {NAV_GROUPS.map(group => {
             const items = navItems.filter(([id]) => group.ids.includes(id))
             if (!items.length) return null
@@ -973,14 +989,25 @@ export default function App({ user = null, onSignOut }) {
           })}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2 mt-auto pt-6 px-3 text-[11px] text-slate-400">
+        <div className="flex items-center gap-2 mt-auto pt-6 px-3 text-[11px] text-slate-400">
           <span className="h-1.5 w-1.5 rounded-full bg-[#D4DF00]" aria-hidden="true" />
           Testomgeving
         </div>
       </aside>
 
       <header className="app-header bg-white border-b border-[var(--line)] md:ml-56 sticky top-0 z-10">
-        <div className="flex items-center justify-between gap-3 px-4 md:px-6 h-14">
+        <div className="flex items-center justify-between gap-2 md:gap-3 px-3 md:px-6 h-14">
+          <button
+            type="button"
+            aria-label="Menu"
+            aria-expanded={menuOpen}
+            aria-controls="hoofdmenu-paneel"
+            onClick={() => setMenuOpen(true)}
+            className="md:hidden flex items-center justify-center w-11 h-11 -ml-1 rounded-md text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <Icon.MenuIcon size={22} aria-hidden="true" />
+          </button>
+          <span className="md:hidden flex-1 min-w-0 truncate font-semibold text-[15px]">{pageTitles[page]}</span>
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
@@ -1043,7 +1070,7 @@ export default function App({ user = null, onSignOut }) {
         </div>
       </header>
 
-      <main className="p-4 md:p-6 md:ml-56 max-w-[1600px]">
+      <main className="p-3 sm:p-4 md:p-6 md:ml-56 max-w-[1600px] min-w-0">
 
         <h2 id="dashboard" className="text-xl font-semibold mb-4">
           {isPortal && page === 'mijn' ? 'Mijn meldingen' : isPortal && page === 'nieuw' ? 'Nieuwe melding' : pageTitles[page]}
@@ -1401,8 +1428,8 @@ export default function App({ user = null, onSignOut }) {
                 onMove={moveTicket}
               />
             ) : (
-            <div className="overflow-x-auto -mx-4 md:mx-0">
-              <table className="data-table w-full text-[13px] min-w-[860px]">
+            <div className="md:overflow-x-auto">
+              <table className="data-table ticket-table w-full text-[13px] md:min-w-[860px]">
                 <thead>
                   <tr>
                     {canManage && <th className="w-8"><span className="sr-only">Selecteren</span></th>}
@@ -1432,7 +1459,7 @@ export default function App({ user = null, onSignOut }) {
                         className={`ticket-row ${selected.has(ticket.id) ? 'bg-blue-50' : ''} ${ticket.assigned_to && ticket.assigned_to === user?.id ? 'shadow-[inset_3px_0_0_#D4DF00]' : ''}`}
                       >
                         {canManage && (
-                          <td>
+                          <td className="c-sel">
                             <input
                               type="checkbox"
                               className="h-4 w-4 align-middle"
@@ -1442,7 +1469,7 @@ export default function App({ user = null, onSignOut }) {
                             />
                           </td>
                         )}
-                        <td className="whitespace-nowrap text-slate-500">
+                        <td className="c-id whitespace-nowrap text-slate-500">
                           {ticket.id}
                           {user && (
                             <button
@@ -1456,7 +1483,7 @@ export default function App({ user = null, onSignOut }) {
                             </button>
                           )}
                         </td>
-                        <td className="min-w-64">
+                        <td className="c-main min-w-64">
                           {user ? (
                             <button type="button" onClick={() => setOpenTicketId(ticket.id)} className="ticket-title text-left font-medium hover:underline cursor-pointer">
                               {ticket.title}
@@ -1483,7 +1510,7 @@ export default function App({ user = null, onSignOut }) {
                             )}
                           </div>
                         </td>
-                        <td>
+                        <td className="c-status">
                           {canManage ? (
                             <select
                               className="w-full border rounded-md px-1.5 py-1 bg-transparent"
@@ -1497,14 +1524,14 @@ export default function App({ user = null, onSignOut }) {
                             <span className="rounded bg-slate-100 text-slate-800 px-2 py-0.5">{ticket.status}</span>
                           )}
                         </td>
-                        <td className="whitespace-nowrap">
+                        <td className="c-prio whitespace-nowrap">
                           <span className="inline-flex items-center gap-1.5">
                             <span className={`h-2 w-2 rounded-full ${PRIORITY_DOT[ticket.priority] || 'bg-slate-400'}`} aria-hidden="true" />
                             {ticket.priority}
                           </span>
                         </td>
                         {user && (
-                          <td>
+                          <td className="c-assign">
                             {canManage ? (
                               <select
                                 className="w-full border rounded-md px-1.5 py-1 bg-transparent"
@@ -1522,16 +1549,16 @@ export default function App({ user = null, onSignOut }) {
                             ) : (ticket.assigned_to ? nameOf(ticket.assigned_to) : '–')}
                           </td>
                         )}
-                        <td className="whitespace-nowrap">
+                        <td className="c-due whitespace-nowrap">
                           {badge
                             ? <span title={badge.title} className={`text-xs font-medium rounded px-1.5 py-0.5 ${badge.tone}`}>{badge.text}</span>
                             : <span className="text-slate-400">–</span>}
                         </td>
-                        <td className="whitespace-nowrap text-xs text-slate-500 hidden xl:table-cell" title={`Aangemaakt ${formatDate(ticket.created_at)}${ticket.created_by ? ` door ${nameOf(ticket.created_by)}` : ''}`}>
+                        <td className="c-upd whitespace-nowrap text-xs text-slate-500 hidden xl:table-cell" title={`Aangemaakt ${formatDate(ticket.created_at)}${ticket.created_by ? ` door ${nameOf(ticket.created_by)}` : ''}`}>
                           {formatDate(ticket.updated_at || ticket.created_at)}
                           {ticket.updated_by && <span className="block">{nameOf(ticket.updated_by)}</span>}
                         </td>
-                        <td className="whitespace-nowrap text-right">
+                        <td className="c-act whitespace-nowrap text-right">
                           <span className="inline-flex items-center gap-0.5">
                             {user && canManage && ticket.assigned_to !== user.id && !CLOSED_STATUSES.includes(ticket.status) && (
                               <button type="button" onClick={() => pickUp(ticket)} className="inline-flex items-center gap-1 rounded-md border px-2 py-1 font-medium hover:bg-slate-100 cursor-pointer">

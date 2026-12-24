@@ -3,6 +3,16 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.37.0 – 24 december 2026
+
+Telefoon: menu en schermen opgelost.
+
+- Het menu is op de telefoon nu een uitschuifmenu: de menuknop staat linksboven in de vaste bovenbalk en blijft bereikbaar, ook als je naar beneden scrolt.
+- Het menu scrolt zelf, zodat ook de onderste onderdelen (Instellingen, Auditlog) bereikbaar zijn. Sluiten met het kruisje, door ernaast te tikken of met Escape.
+- In de geïnstalleerde app op de iPhone vallen de menuknop en de sluitknop van een ticket niet meer onder de notch.
+- De ticketlijst is op de telefoon een lijst met kaarten in plaats van een brede tabel, en de filters staan netjes in twee kolommen. Daardoor is de pagina niet meer breder dan het scherm.
+- Brede onderdelen (bord, werkdruk) scrollen binnen hun eigen blok in plaats van de hele pagina.
+
 ## 1.36.0 – 24 december 2026
 
 Werkbon met handtekening.
