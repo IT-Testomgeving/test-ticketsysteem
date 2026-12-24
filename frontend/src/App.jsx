@@ -17,6 +17,7 @@ import BillingPage from './BillingPage.jsx'
 import WorkloadPage, { WorkloadSummary } from './WorkloadPage.jsx'
 import AuditPage from './AuditPage.jsx'
 import { LabelChip } from './TicketLabels.jsx'
+import KbSuggestions from './KbSuggestions.jsx'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS, allLabels } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
@@ -398,8 +399,10 @@ export default function App({ user = null, onSignOut }) {
       const match = /^#ticket-(\d+)$/.exec(window.location.hash)
       // Snelkoppelingen van de geïnstalleerde app: #nieuw, #mijn, ...
       const pageMatch = /^#([a-z]+)$/.exec(window.location.hash)
-      if (!match && !(pageMatch && pageTitles[pageMatch[1]])) return
+      const articleMatch = /^#artikel-(\d+)$/.exec(window.location.hash)
+      if (!match && !articleMatch && !(pageMatch && pageTitles[pageMatch[1]])) return
       if (match) setOpenTicketId(Number(match[1]))
+      else if (articleMatch) { setOpenArticle(Number(articleMatch[1])); setPage('kennisbank') }
       else setPage(pageMatch[1])
       window.history.replaceState(null, '', window.location.pathname + window.location.search)
     }
@@ -1202,6 +1205,9 @@ export default function App({ user = null, onSignOut }) {
                 value={description}
                 onChange={e => setDescription(e.target.value)}
               />
+
+              <KbSuggestions articles={articles} title={title} description={description} category={category}
+                onOpen={id => window.open(`${window.location.pathname}#artikel-${id}`, '_blank', 'noopener')} />
 
               <select
                 className="w-full border rounded-md px-3 py-2"
