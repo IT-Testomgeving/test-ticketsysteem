@@ -3,6 +3,16 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.35.0 – 24 december 2026
+
+Klantgezondheid.
+
+- Per actieve klant een signaal: Goed, Aandacht of Risico, met de redenen erbij.
+- Signalen: veel meer tickets dan normaal (30 dagen tegenover de 90 dagen ervoor), open kritieke tickets, tickets over de SLA, ontevreden beoordelingen (90 dagen), geen actief contract of een contract dat binnen 30 dagen afloopt, strippenkaart negatief of bijna op, en licenties, domeinen, SSL of garantie die verlopen (zijn).
+- Op het dashboard: "Klanten die aandacht nodig hebben", risico bovenaan.
+- In de klantenlijst een stip bij klanten met aandacht of risico; op de klantpagina alle redenen.
+- Werkdruktabel op het dashboard compacter.
+
 ## 1.34.0 – 24 december 2026
 
 Kennisbank-suggesties bij een nieuw ticket.

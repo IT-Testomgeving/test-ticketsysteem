@@ -46,7 +46,7 @@ export function WorkloadSummary({ onOpen }) {
         <button type="button" onClick={onOpen} className="text-sm text-blue-700 hover:underline cursor-pointer">Volledig overzicht</button>
       </div>
       <table className="data-table w-full text-[13px]">
-        <thead><tr><th>Collega</th><th className="text-right">Open</th><th className="text-right">Kritiek</th><th className="text-right">SLA verlopen</th><th className="text-right">Uren</th></tr></thead>
+        <thead><tr><th>Collega</th><th className="text-right w-20">Open</th><th className="text-right w-20">Kritiek</th><th className="text-right w-28">SLA verlopen</th><th className="text-right w-24">Uren</th></tr></thead>
         <tbody>
           {data.people.map(p => (
             <tr key={p.id}>

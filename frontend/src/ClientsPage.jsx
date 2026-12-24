@@ -8,6 +8,7 @@ import MonthReportButton from './MonthReportButton.jsx'
 import { LicensesSection, DomainsSection } from './ExpirySections.jsx'
 import { activeContract } from './contracts.js'
 import { ClientDocsSection } from './ClientDocs.jsx'
+import { HealthBadge, HealthPanel } from './ClientHealth.jsx'
 
 const EMPTY_CLIENT = { name: '', client_number: '', email: '', phone: '', address: '', notes: '' }
 const EMPTY_CONTACT = { name: '', role: '', email: '', phone: '' }
@@ -90,7 +91,7 @@ function ContactRow({ contact, onSave, onDelete }) {
   )
 }
 
-export default function ClientsPage({ clients, tickets, assets = [], onOpenAssets, onReload, onOpenTicket, onNewTicket, nameOf, isAdmin = false, initialSelected = null, onViewClient }) {
+export default function ClientsPage({ clients, health = [], tickets, assets = [], onOpenAssets, onReload, onOpenTicket, onNewTicket, nameOf, isAdmin = false, initialSelected = null, onViewClient }) {
   const [search, setSearch] = useState('')
   const [showArchived, setShowArchived] = useState(false)
   const [selectedId, setSelectedId] = useState(initialSelected)
@@ -201,6 +202,7 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
                     {activeContract(c) ? ` · ${activeContract(c).type}` : ''}
                   </span>
                   {c.bundle && <BalanceBadge bundle={c.bundle} className="mt-1 inline-block" />}
+                  <span className="block"><HealthBadge health={health.find(h => h.client_id === c.id)} /></span>
                 </span>
                 {openCount.get(c.id) > 0 && (
                   <span className="text-xs font-bold rounded-full bg-blue-600 text-white px-2 py-0.5 shrink-0" title="Openstaande tickets">
@@ -240,11 +242,11 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
             <section className="bg-white rounded-xl shadow p-4">
               <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
                 <div>
-                  <h3 className="text-2xl font-bold">{selected.name}</h3>
+                  <h3 className="text-xl font-semibold">{selected.name}</h3>
                   {!selected.active && <span className="text-xs font-bold rounded bg-slate-200 px-2 py-0.5">Gearchiveerd</span>}
                 </div>
                 <div className="flex flex-wrap gap-2 text-sm">
-                  <button type="button" onClick={() => onNewTicket(selected.id)} className="bg-[#D4DF00] text-[#101D35] rounded-md px-3 py-1.5 font-bold cursor-pointer">
+                  <button type="button" onClick={() => onNewTicket(selected.id)} className="bg-blue-600 text-white rounded-md px-3 py-1.5 font-semibold cursor-pointer">
                     Nieuw ticket voor deze klant
                   </button>
                   {mode === 'view' && (
@@ -272,6 +274,7 @@ export default function ClientsPage({ clients, tickets, assets = [], onOpenAsset
                   {selected.notes && <div className="sm:col-span-2"><dt className="text-slate-500">Notities</dt><dd className="whitespace-pre-wrap">{selected.notes}</dd></div>}
                 </dl>
               )}
+              {selected.active && health.length > 0 && <div className="mt-4"><HealthPanel health={health.find(h => h.client_id === selected.id)} /></div>}
             </section>
 
             <section className="bg-white rounded-xl shadow p-4" aria-label="Maandoverzicht">
