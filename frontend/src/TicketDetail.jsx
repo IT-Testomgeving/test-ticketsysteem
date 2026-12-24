@@ -1,3 +1,4 @@
+import WorkOrders from './WorkOrders.jsx'
 import TicketLabels from './TicketLabels.jsx'
 import TicketProject from './TicketProject.jsx'
 import { TicketClientDocs } from './ClientDocs.jsx'
@@ -84,6 +85,8 @@ function eventText(event, nameOf, clientName, contactName) {
       return <>maakte dit ticket aan als terugkerende taak (<b>{to}</b>)</>
     case 'asset_added':
       return <>koppelde apparaat <b>{to}</b></>
+    case 'work_order':
+      return to ? <>maakte werkbon <b>{to}</b> (ondertekend)</> : <>verwijderde werkbon <b>{from}</b></>
     case 'label':
       return to ? <>voegde label <b>{to}</b> toe</> : <>haalde label <b>{from}</b> weg</>
     case 'project':
@@ -393,6 +396,11 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
 
           {data && ticket && user && ticket.client_id && (
             <TicketClientDocs key={`docs-${ticket.client_id}`} clientId={ticket.client_id} clientName={clientName(ticket.client_id) || ''} onOpenClient={onOpenClient} />
+          )}
+
+          {data && ticket && user && user.role !== 'medewerker' && (
+            <WorkOrders key={`wo-${ticket.id}`} ticket={ticket} user={user} onChanged={() => { load(); onChanged?.() }}
+              contactName={clients.find(c => c.id === ticket.client_id)?.contacts?.find(x => x.id === ticket.contact_id)?.name || ''} />
           )}
 
           {data && ticket && user && (

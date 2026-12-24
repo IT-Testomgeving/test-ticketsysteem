@@ -3,6 +3,17 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.36.0 – 24 december 2026
+
+Werkbon met handtekening.
+
+- In een ticket maak je een werkbon: datum, uitgevoerde werkzaamheden, tijd, materialen en de naam van de klant.
+- De klant tekent op het scherm van je telefoon, tablet of laptop (vinger, pen of muis).
+- De tijd wordt meteen op het ticket geboekt (uit te zetten, met keuze factureerbaar).
+- Na het opslaan wordt de werkbon als PDF gedownload, met logo, klantgegevens, werkzaamheden, materialen en handtekening. Later kun je de PDF opnieuw downloaden.
+- Een ondertekende werkbon is niet meer te wijzigen; alleen een beheerder kan hem verwijderen. Werkbonnen staan in de activiteit van het ticket en gaan mee in de back-up.
+- SQL: `supabase/31-werkbonnen.sql`.
+
 ## 1.35.0 – 24 december 2026
 
 Klantgezondheid.

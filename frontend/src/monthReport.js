@@ -13,7 +13,7 @@ export function reportFileName(clientName, month) {
   return `Urenoverzicht ${safe} ${month}.pdf`
 }
 
-async function loadLogo() {
+export async function loadLogo() {
   try {
     const blob = await (await fetch('/ictmyday-logo.png')).blob()
     const dataUrl = await new Promise((resolve, reject) => {
