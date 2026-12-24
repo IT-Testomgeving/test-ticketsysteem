@@ -73,6 +73,7 @@ Op CT 101 draait dezelfde frontend met de Express-backend uit `backend`, zonder 
 28. `supabase/27-facturatie.sql`
 29. `supabase/28-afwezigheid.sql`
 30. `supabase/29-auditlog.sql`
+31. `supabase/30-labels.sql`
 
 Stand op 23-12-2026: bestanden 1 t/m 25 zijn uitgevoerd in het Supabase-project `supabase-rose-pillar`.
 

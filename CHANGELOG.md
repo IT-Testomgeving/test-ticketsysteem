@@ -3,6 +3,16 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.33.0 – 24 december 2026
+
+Labels op tickets.
+
+- Vrije labels op een ticket, zoals "wacht op levering" of "herhaalprobleem" (max. 10 per ticket, 30 tekens per label).
+- Toevoegen en weghalen in het ticket; bestaande labels worden voorgesteld en houden hun schrijfwijze.
+- Labels staan als kleine labels in de ticketlijst, je kunt erop filteren (ook in opgeslagen weergaven) en de zoekbalk vindt ze.
+- Toevoegen en weghalen staat in de activiteit van het ticket.
+- SQL: `supabase/30-labels.sql`.
+
 ## 1.32.0 – 23 december 2026
 
 Auditlog.
