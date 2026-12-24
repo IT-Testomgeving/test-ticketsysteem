@@ -7,7 +7,7 @@ export const BACKUP_TABLES = [
   'profiles', 'clients', 'client_contacts', 'categories', 'days_off',
   'tickets', 'ticket_comments', 'ticket_events', 'ticket_attachments', 'ticket_links',
   'assets', 'ticket_assets', 'time_entries', 'kb_articles', 'recurring_tasks', 'notifications',
-  'client_contracts', 'hour_bundles', 'client_licenses', 'client_domains', 'templates', 'ticket_checklist_items', 'visits', 'saved_views', 'client_docs', 'client_doc_pages', 'client_suppliers', 'client_password_refs', 'projects', 'project_phases', 'project_templates', 'user_absences', 'audit_log'
+  'client_contracts', 'hour_bundles', 'client_licenses', 'client_domains', 'templates', 'ticket_checklist_items', 'visits', 'saved_views', 'client_docs', 'client_doc_pages', 'client_suppliers', 'client_password_refs', 'projects', 'project_phases', 'project_templates', 'user_absences', 'audit_log', 'work_orders'
 ]
 
 const PAGE = 1000
