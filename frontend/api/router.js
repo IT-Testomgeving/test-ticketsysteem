@@ -88,6 +88,7 @@ import absencesRoute from './_routes/absences/index.js'
 import absenceRoute from './_routes/absences/[id].js'
 import workloadRoute from './_routes/workload.js'
 import auditRoute from './_routes/audit.js'
+import ticketLabels from './_routes/tickets/[id]/labels.js'
 import { withAudit } from './_lib/audit.js'
 
 // De eerste passende route wint: vaste paden (bijv. recurring/run) vóór :id-routes.
@@ -160,6 +161,7 @@ export const ROUTES = [
   ['absences/:id', absenceRoute],
   ['workload', workloadRoute],
   ['audit', auditRoute],
+  ['tickets/:id/labels', ticketLabels],
   ['domains/:id', domain],
   ['domains/:id/check', domainCheck],
   ['expiring', expiring],

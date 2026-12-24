@@ -30,6 +30,7 @@ export default function TicketToolbar({
   sort,
   onSort,
   categories,
+  labels = [],
   users,
   onExport,
   exportCount
@@ -65,6 +66,13 @@ export default function TicketToolbar({
           <option value="">Alle categorieën</option>
           <option value="__geen__">Zonder categorie</option>
           {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
+        </Select>
+      )}
+
+      {user && labels.length > 0 && (
+        <Select label="Label" value={filters.label || ''} onChange={v => set('label', v)}>
+          <option value="">Alle labels</option>
+          {labels.map(l => <option key={l} value={l}>{l}</option>)}
         </Select>
       )}
 

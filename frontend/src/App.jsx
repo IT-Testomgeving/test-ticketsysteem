@@ -16,8 +16,9 @@ import ProjectsPage from './ProjectsPage.jsx'
 import BillingPage from './BillingPage.jsx'
 import WorkloadPage, { WorkloadSummary } from './WorkloadPage.jsx'
 import AuditPage from './AuditPage.jsx'
+import { LabelChip } from './TicketLabels.jsx'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
-import { filterTickets, ticketsToCsv, EMPTY_FILTERS } from './ticketFilters.js'
+import { filterTickets, ticketsToCsv, EMPTY_FILTERS, allLabels } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
 import BulkBar from './BulkBar.jsx'
 import StatsPage from './StatsPage.jsx'
@@ -668,6 +669,7 @@ export default function App({ user = null, onSignOut }) {
     ...(user && user.role !== 'medewerker' ? [['auditlog', 'Auditlog']] : [])
   ]
 
+  const labelList = allLabels(tickets)
   const visibleTickets = filterTickets(
     tickets.filter(t => !pendingDeletes.has(t.id)),
     {
@@ -1311,7 +1313,7 @@ export default function App({ user = null, onSignOut }) {
 
             <input
               className="w-full border rounded-md px-3 py-2 mb-4"
-              placeholder="Zoek op nummer, titel, omschrijving of categorie..."
+              placeholder="Zoek op nummer, titel, omschrijving, categorie of label..."
               aria-label="Zoek tickets"
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -1327,6 +1329,7 @@ export default function App({ user = null, onSignOut }) {
               sort={sort}
               onSort={setSort}
               categories={categories}
+              labels={labelList}
               users={users}
               onExport={exportCsv}
               exportCount={visibleTickets.length}
@@ -1435,6 +1438,7 @@ export default function App({ user = null, onSignOut }) {
                           <div className="ticket-sub flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-500 mt-0.5">
                             {sub.length > 0 && <span>{sub.join(', ')}</span>}
                             {ticket.created_by && <span>door {nameOf(ticket.created_by)}</span>}
+                            {(ticket.labels || []).map(l => <LabelChip key={l} label={l} />)}
                             {ticket.satisfaction && (
                               <span title={ticket.satisfaction === 'positief' ? 'Klant tevreden' : 'Klant niet tevreden'} className={ticket.satisfaction === 'positief' ? 'text-green-700' : 'text-red-700'}>
                                 {ticket.satisfaction === 'positief' ? <Icon.ThumbsUp size={12} aria-label="Klant tevreden" /> : <Icon.ThumbsDown size={12} aria-label="Klant niet tevreden" />}
@@ -1551,6 +1555,7 @@ export default function App({ user = null, onSignOut }) {
           onOpenTicket={setOpenTicketId}
           onOpenClient={id => { setOpenTicketId(null); setOpenClient({ id, n: Date.now() }); setPage('klanten') }}
           projects={projects}
+          allLabels={labelList}
           onOpenProject={id => { setOpenTicketId(null); setOpenProjectId(id); setPage('projecten') }}
           ticketId={openTicketId}
           version={tickets.find(t => t.id === openTicketId)?.updated_at}

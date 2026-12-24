@@ -20,7 +20,7 @@ export function parseConfig(value) {
   if (!VIEWS.includes(view)) return { error: 'Ongeldige weergave' }
   if (f.priority && !PRIORITIES.includes(f.priority)) return { error: 'Ongeldige prioriteit' }
   const str = (v, max = 100) => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, max) : '')
-  out.filters = { view, priority: f.priority || '', category: str(f.category), assignee: str(f.assignee), client: str(f.client) }
+  out.filters = { view, priority: f.priority || '', category: str(f.category), assignee: str(f.assignee), client: str(f.client), label: str(f.label, 30) }
   if (value.layout !== undefined) {
     if (!['lijst', 'bord'].includes(value.layout)) return { error: 'Ongeldige indeling' }
     out.layout = value.layout

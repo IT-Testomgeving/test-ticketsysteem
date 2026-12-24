@@ -73,7 +73,7 @@ export function createMockSupabase() {
               if (existing) return Object.assign(existing, v)
             }
             const defaults = { created_at: now() }
-            if (table === 'tickets') Object.assign(defaults, { status: 'Open', assigned_to: null, category: null })
+            if (table === 'tickets') Object.assign(defaults, { status: 'Open', assigned_to: null, category: null, labels: [] })
             if (table === 'profiles' || table === 'categories') Object.assign(defaults, { active: true })
             if (table === 'ticket_comments') Object.assign(defaults, { internal: false, kind: 'notitie' })
             if (table === 'clients') Object.assign(defaults, { active: true, client_number: null, email: null, phone: null, address: null, notes: null })

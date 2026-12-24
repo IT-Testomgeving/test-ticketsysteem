@@ -18,7 +18,7 @@ export const VIEWS = [
   ['aangemaakt', 'Door mij aangemaakt']
 ]
 
-export const EMPTY_FILTERS = { view: 'alle', priority: '', category: '', assignee: '', client: '' }
+export const EMPTY_FILTERS = { view: 'alle', priority: '', category: '', assignee: '', client: '', label: '' }
 
 function time(value) {
   return parseDate(value)?.getTime() ?? 0
@@ -35,7 +35,7 @@ export function filterTickets(tickets, { status = 'Alle', search = '', filters =
     }
 
     if (term) {
-      const haystack = `#${ticket.id} ${ticket.title} ${ticket.description || ''} ${ticket.category || ''} ${(ticket.client_id && clientName(ticket.client_id)) || ''}`.toLowerCase()
+      const haystack = `#${ticket.id} ${ticket.title} ${ticket.description || ''} ${ticket.category || ''} ${(ticket.labels || []).join(' ')} ${(ticket.client_id && clientName(ticket.client_id)) || ''}`.toLowerCase()
       if (!haystack.includes(term)) return false
     }
 
@@ -48,6 +48,7 @@ export function filterTickets(tickets, { status = 'Alle', search = '', filters =
     if (filters.assignee && ticket.assigned_to !== filters.assignee) return false
     if (filters.client === '__geen__' && ticket.client_id) return false
     if (filters.client && filters.client !== '__geen__' && String(ticket.client_id) !== String(filters.client)) return false
+    if (filters.label && !(ticket.labels || []).some(l => l.toLocaleLowerCase('nl') === filters.label.toLocaleLowerCase('nl'))) return false
 
     return true
   })
@@ -70,7 +71,7 @@ export function filterTickets(tickets, { status = 'Alle', search = '', filters =
 }
 
 export function activeFilterCount(filters) {
-  return ['priority', 'category', 'assignee', 'client'].filter(key => filters[key]).length +
+  return ['priority', 'category', 'assignee', 'client', 'label'].filter(key => filters[key]).length +
     (filters.view !== 'alle' ? 1 : 0)
 }
 
@@ -106,4 +107,14 @@ export function ticketsToCsv(tickets, nameOf = id => id || '', { clientName = ()
   ]
 
   return '\uFEFF' + lines.join('\r\n') + '\r\n'
+}
+
+// Alle labels die op tickets staan, op naam (eerste schrijfwijze wint).
+export function allLabels(tickets) {
+  const map = new Map()
+  for (const t of tickets) for (const l of t.labels || []) {
+    const key = l.toLocaleLowerCase('nl')
+    if (!map.has(key)) map.set(key, l)
+  }
+  return [...map.values()].sort((a, b) => a.localeCompare(b, 'nl'))
 }
