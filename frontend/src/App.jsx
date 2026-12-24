@@ -18,6 +18,7 @@ import WorkloadPage, { WorkloadSummary } from './WorkloadPage.jsx'
 import AuditPage from './AuditPage.jsx'
 import { LabelChip } from './TicketLabels.jsx'
 import KbSuggestions from './KbSuggestions.jsx'
+import { swipeHandlers } from './swipe.js'
 import { AttentionList } from './ClientHealth.jsx'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS, allLabels } from './ticketFilters.js'
@@ -105,6 +106,7 @@ export default function App({ user = null, onSignOut }) {
   const [templates, setTemplates] = useState([])
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [statusSheet, setStatusSheet] = useState(null)
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia?.(PHONE_QUERY).matches)
 
   // Telefoon of desktop bijhouden (voor het uitschuifmenu).
@@ -1095,7 +1097,7 @@ export default function App({ user = null, onSignOut }) {
         </div>
       </header>
 
-      <main className="p-3 sm:p-4 md:p-6 md:ml-56 max-w-[1600px] min-w-0">
+      <main className="app-main p-3 sm:p-4 md:p-6 md:ml-56 max-w-[1600px] min-w-0">
 
         <h2 id="dashboard" className="hidden md:block text-xl font-semibold mb-4">
           {isPortal && page === 'mijn' ? 'Mijn meldingen' : isPortal && page === 'nieuw' ? 'Nieuwe melding' : pageTitles[page]}
@@ -1481,6 +1483,12 @@ export default function App({ user = null, onSignOut }) {
                       <tr
                         key={ticket.id}
                         data-ticket-row
+                        data-mine={ticket.assigned_to && ticket.assigned_to === user?.id ? '' : undefined}
+                        {...swipeHandlers({
+                          enabled: isMobile && canManage,
+                          onLeft: ticket.assigned_to !== user?.id && !CLOSED_STATUSES.includes(ticket.status) ? () => pickUp(ticket) : null,
+                          onRight: () => setStatusSheet(ticket)
+                        })}
                         className={`ticket-row ${selected.has(ticket.id) ? 'bg-blue-50' : ''} ${ticket.assigned_to && ticket.assigned_to === user?.id ? 'shadow-[inset_3px_0_0_#D4DF00]' : ''}`}
                       >
                         {canManage && (
@@ -1622,6 +1630,60 @@ export default function App({ user = null, onSignOut }) {
           )}
         </div>
       </main>
+
+      {/* Telefoon: status kiezen na naar rechts vegen */}
+      {statusSheet && (
+        <div className="fixed inset-0 z-[60] flex items-end bg-slate-900/40" onClick={() => setStatusSheet(null)}>
+          <div role="dialog" aria-modal="true" aria-label={`Status ticket ${statusSheet.id}`} onClick={e => e.stopPropagation()}
+            className="status-sheet w-full bg-white rounded-t-2xl shadow-2xl px-4 pt-3">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300" aria-hidden="true" />
+            <p className="text-xs text-slate-500">Ticket #{statusSheet.id}</p>
+            <p className="font-semibold mb-3 truncate">{statusSheet.title}</p>
+            <div className="grid gap-2">
+              {statuses.filter(st => st !== statusSheet.status).map(st => (
+                <button key={st} type="button" onClick={() => { changeStatus(statusSheet.id, st); setStatusSheet(null) }}
+                  className="w-full text-left rounded-lg border px-4 py-3 font-medium cursor-pointer active:bg-slate-100">
+                  {st}
+                </button>
+              ))}
+              <button type="button" onClick={() => setStatusSheet(null)} className="w-full rounded-lg px-4 py-3 text-slate-600 cursor-pointer">Annuleren</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Telefoon: vaste balk onderin en een knop voor een nieuw ticket */}
+      {user && !isPortal && (
+        <>
+          {page !== 'nieuw' && !openTicketId && (
+            <button type="button" onClick={() => { setPage('nieuw'); window.scrollTo(0, 0) }} aria-label="Nieuw ticket maken"
+              className="app-fab md:hidden fixed right-4 z-30 w-14 h-14 rounded-full bg-[#101D35] text-white shadow-lg flex items-center justify-center cursor-pointer active:scale-95 transition-transform">
+              <Icon.Plus size={26} aria-hidden="true" />
+            </button>
+          )}
+          <nav aria-label="Snelmenu" className="app-tabbar md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[var(--line)] grid grid-cols-5">
+            {[['dashboard', 'Start', Icon.LayoutDashboard], ['tickets', 'Tickets', Icon.Inbox], ['mijn', 'Mijn', Icon.UserRound], ['agenda', 'Agenda', Icon.CalendarDays]].map(([id, label, tabIcon]) => { const TabIcon = tabIcon; return (
+              <button key={id} type="button" aria-current={page === id ? 'page' : undefined}
+                onClick={() => { setPage(id); setMenuOpen(false); window.scrollTo(0, 0) }}
+                className={`relative flex flex-col items-center justify-center gap-0.5 h-14 text-[11px] cursor-pointer ${page === id ? 'text-[#101D35] font-semibold' : 'text-slate-500'}`}>
+                {page === id && <span className="absolute top-0 inset-x-4 h-[3px] rounded-b bg-[#D4DF00]" aria-hidden="true" />}
+                <span className="relative">
+                  <TabIcon size={21} strokeWidth={page === id ? 2.2 : 1.75} aria-hidden="true" />
+                  {id === 'mijn' && myOpenCount > 0 && (
+                    <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-[#D4DF00] text-[#101D35] text-[10px] font-bold leading-4 text-center">{myOpenCount}</span>
+                  )}
+                </span>
+                {label}
+              </button>
+            ) })}
+            <button type="button" aria-label="Menu openen" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}
+              className="flex flex-col items-center justify-center gap-0.5 h-14 text-[11px] text-slate-500 cursor-pointer">
+              <Icon.MenuIcon size={21} strokeWidth={1.75} aria-hidden="true" />
+              Menu
+            </button>
+          </nav>
+        </>
+      )}
 
       {openTicketId && user && (
         <TicketDetail
