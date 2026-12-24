@@ -19,6 +19,7 @@ import AuditPage from './AuditPage.jsx'
 import { LabelChip } from './TicketLabels.jsx'
 import KbSuggestions from './KbSuggestions.jsx'
 import { swipeHandlers } from './swipe.js'
+import { SkeletonLines } from './Skeleton.jsx'
 import { AttentionList } from './ClientHealth.jsx'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS, allLabels } from './ticketFilters.js'
@@ -93,7 +94,10 @@ export default function App({ user = null, onSignOut }) {
   const canManage = !user || user.role !== 'medewerker'
   const isPortal = user?.role === 'medewerker'
   const [users, setUsers] = useState([])
-  const [openTicketId, setOpenTicketId] = useState(null)
+  const [openTicketId, setOpenTicketIdRaw] = useState(null)
+  // Elke keer openen krijgt een nummer, zodat een sluit-animatie van eerder een opnieuw geopend ticket niet sluit.
+  const [openSeq, setOpenSeq] = useState(0)
+  const setOpenTicketId = useCallback(id => { setOpenSeq(n => n + 1); setOpenTicketIdRaw(id) }, [])
   const [categories, setCategories] = useState([])
   const [clients, setClients] = useState([])
   const [assets, setAssets] = useState([])
@@ -135,6 +139,11 @@ export default function App({ user = null, onSignOut }) {
   const [recent, setRecent] = useState([])
   const [undoToast, setUndoToast] = useState(null)
   const [pendingDeletes, setPendingDeletes] = useState(() => new Set())
+  // Animaties: tickets die net veranderd zijn lichten kort op; verwijderde klappen eerst dicht.
+  const [flash, setFlash] = useState(() => new Set())
+  const [leaving, setLeaving] = useState(() => new Set())
+  const seenRef = useRef(null)
+  const [ticketsLoaded, setTicketsLoaded] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [templateId, setTemplateId] = useState('')
   const [checklistDraft, setChecklistDraft] = useState([])
@@ -176,7 +185,19 @@ export default function App({ user = null, onSignOut }) {
       const response = await apiFetch('/api/tickets')
       if (!response.ok) throw new Error()
       const data = await response.json()
+      // Nieuw of gewijzigd sinds de vorige keer (niet bij de eerste keer laden): kort laten oplichten
+      const seen = seenRef.current
+      const stamp = t => `${t.updated_at || ''}|${t.status}|${t.assigned_to || ''}`
+      if (seen) {
+        const changed = data.filter(t => seen.get(t.id) !== stamp(t)).map(t => t.id)
+        if (changed.length && changed.length < 20) {
+          setFlash(new Set(changed))
+          setTimeout(() => setFlash(new Set()), 1200)
+        }
+      }
+      seenRef.current = new Map(data.map(t => [t.id, stamp(t)]))
       setTickets(data)
+      setTicketsLoaded(true)
       setSelected(prev => {
         const ids = new Set(data.map(t => t.id))
         const next = new Set([...prev].filter(id => ids.has(id)))
@@ -185,6 +206,7 @@ export default function App({ user = null, onSignOut }) {
       setError('')
     } catch {
       setError('Kan tickets niet ophalen.')
+      setTicketsLoaded(true)
     }
   }
 
@@ -678,7 +700,12 @@ export default function App({ user = null, onSignOut }) {
 
   // Verwijderen gebeurt pas na 10 seconden; tot dan kun je het ongedaan maken.
   function deleteLater(ids, text) {
-    setPendingDeletes(current => new Set([...current, ...ids]))
+    // Eerst dichtklappen, daarna pas uit de lijst
+    setLeaving(current => new Set([...current, ...ids]))
+    setTimeout(() => {
+      setLeaving(current => new Set([...current].filter(x => !ids.includes(x))))
+      setPendingDeletes(current => new Set([...current, ...ids]))
+    }, 220)
     const release = () => setPendingDeletes(current => new Set([...current].filter(x => !ids.includes(x))))
     let done = false
     showUndo(text, async () => { done = true; release() }, async () => {
@@ -1484,6 +1511,8 @@ export default function App({ user = null, onSignOut }) {
                         key={ticket.id}
                         data-ticket-row
                         data-mine={ticket.assigned_to && ticket.assigned_to === user?.id ? '' : undefined}
+                        data-flash={flash.has(ticket.id) ? '' : undefined}
+                        data-leaving={leaving.has(ticket.id) ? '' : undefined}
                         {...swipeHandlers({
                           enabled: isMobile && canManage,
                           onLeft: ticket.assigned_to !== user?.id && !CLOSED_STATUSES.includes(ticket.status) ? () => pickUp(ticket) : null,
@@ -1516,7 +1545,7 @@ export default function App({ user = null, onSignOut }) {
                             </button>
                           )}
                         </td>
-                        <td className="c-main min-w-64">
+                        <td className="c-main min-w-52">
                           {user ? (
                             <button type="button" onClick={() => setOpenTicketId(ticket.id)} className="ticket-title text-left font-medium hover:underline cursor-pointer">
                               {ticket.title}
@@ -1584,7 +1613,9 @@ export default function App({ user = null, onSignOut }) {
                         )}
                         <td className="c-due whitespace-nowrap">
                           {badge
-                            ? <span title={badge.title} className={`text-xs font-medium rounded px-1.5 py-0.5 ${badge.tone}`}>{badge.text}</span>
+                            ? <span title={badge.title} className={`text-xs font-medium rounded px-1.5 py-0.5 ${badge.tone}`}>
+                                {badge.text.startsWith('Deadline ') ? <><span className="md:hidden">Deadline </span>{badge.text.slice(9)}</> : badge.text}
+                              </span>
                             : <span className="text-slate-400">–</span>}
                         </td>
                         <td className="c-upd whitespace-nowrap text-xs text-slate-500 hidden xl:table-cell" title={`Aangemaakt ${formatDate(ticket.created_at)}${ticket.created_by ? ` door ${nameOf(ticket.created_by)}` : ''}`}>
@@ -1620,7 +1651,8 @@ export default function App({ user = null, onSignOut }) {
                   })}
                 </tbody>
               </table>
-              {visibleTickets.length === 0 && (
+              {visibleTickets.length === 0 && !ticketsLoaded && <SkeletonLines rows={4} label="Tickets laden" />}
+              {visibleTickets.length === 0 && ticketsLoaded && (
                 <p className="text-slate-500 py-8 text-center">Geen tickets gevonden. Pas de filters aan of maak een nieuw ticket.</p>
               )}
             </div>
@@ -1662,11 +1694,14 @@ export default function App({ user = null, onSignOut }) {
             </button>
           )}
           <nav aria-label="Snelmenu" className="app-tabbar md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[var(--line)] grid grid-cols-5">
+            {['dashboard', 'tickets', 'mijn', 'agenda'].includes(page) && (
+              <span className="tab-indicator absolute top-0 h-[3px] rounded-b bg-[#D4DF00]" aria-hidden="true"
+                style={{ width: 'calc(20% - 2rem)', left: `calc(${['dashboard', 'tickets', 'mijn', 'agenda'].indexOf(page) * 20}% + 1rem)` }} />
+            )}
             {[['dashboard', 'Start', Icon.LayoutDashboard], ['tickets', 'Tickets', Icon.Inbox], ['mijn', 'Mijn', Icon.UserRound], ['agenda', 'Agenda', Icon.CalendarDays]].map(([id, label, tabIcon]) => { const TabIcon = tabIcon; return (
               <button key={id} type="button" aria-current={page === id ? 'page' : undefined}
                 onClick={() => { setPage(id); setMenuOpen(false); window.scrollTo(0, 0) }}
                 className={`relative flex flex-col items-center justify-center gap-0.5 h-14 text-[11px] cursor-pointer ${page === id ? 'text-[#101D35] font-semibold' : 'text-slate-500'}`}>
-                {page === id && <span className="absolute top-0 inset-x-4 h-[3px] rounded-b bg-[#D4DF00]" aria-hidden="true" />}
                 <span className="relative">
                   <TabIcon size={21} strokeWidth={page === id ? 2.2 : 1.75} aria-hidden="true" />
                   {id === 'mijn' && myOpenCount > 0 && (
@@ -1687,6 +1722,7 @@ export default function App({ user = null, onSignOut }) {
 
       {openTicketId && user && (
         <TicketDetail
+          key={openSeq}
           articles={articles}
           templates={templates}
           timer={timer}
@@ -1704,7 +1740,8 @@ export default function App({ user = null, onSignOut }) {
           version={tickets.find(t => t.id === openTicketId)?.updated_at}
           user={user}
           users={users}
-          onClose={() => setOpenTicketId(null)}
+          openSeq={openSeq}
+          onClose={(id, seq) => { if (seq === undefined || seq === openSeq) setOpenTicketIdRaw(current => (id === undefined || current === id ? null : current)) }}
           onChanged={() => { loadTickets(); loadClients() }}
         />
       )}

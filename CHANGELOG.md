@@ -3,6 +3,21 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.41.0 – 24 december 2026
+
+Animaties.
+
+Kort (0,15 tot 0,25 seconde) en alleen om te laten zien wat er verandert. Wie "Beperk beweging" aan heeft op iPhone, Android of Windows krijgt geen animaties.
+
+- Een ticket schuift van rechts in beeld en weer weg bij sluiten.
+- Een ticket dat net is gewijzigd (status, oppakken, toewijzen, of door een collega) licht kort geel op in de lijst.
+- Een verwijderd ticket klapt rustig dicht in plaats van weg te springen.
+- Bij oppakken schuift de gele streep erin; na het vegen veert de kaart terug.
+- Het gele streepje onder de tabbladen van een ticket en in de balk onderin schuift mee.
+- Meldingen ("Opgeslagen", fouten, Ongedaan maken) verschijnen rustig; de statuskeuze na het vegen schuift van onderen op.
+- Tijdens het laden zie je grijze vlakken in de vorm van de lijst in plaats van "Laden…".
+- Ticketlijst op de computer: de keuzelijsten voor status en toewijzing zijn niet meer zo smal dat de tekst wegvalt, en de deadline is korter (zonder het woord "Deadline").
+
 ## 1.40.0 – 24 december 2026
 
 Rustiger ontwerp en een echte telefoon-app.

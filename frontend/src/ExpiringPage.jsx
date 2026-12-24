@@ -1,3 +1,4 @@
+import { SkeletonLines } from './Skeleton.jsx'
 import { useEffect, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { KIND_LABELS, daysBadge, dmy } from './expiry.js'
@@ -43,7 +44,7 @@ export default function ExpiringPage({ onOpenClient }) {
         </div>
       </div>
       {error && <p role="alert" className="text-red-700 text-sm mb-3">{error}</p>}
-      {items === null && !error && <p className="text-slate-500">Laden...</p>}
+      {items === null && !error && <SkeletonLines rows={3} label="Laden" />}
       {items !== null && visible.length === 0 && <p className="text-slate-500">Niets dat binnen {days} dagen verloopt.</p>}
       {visible.length > 0 && (
         <div className="overflow-x-auto">

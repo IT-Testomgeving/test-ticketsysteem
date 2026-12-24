@@ -1,3 +1,4 @@
+import { SkeletonPanel } from './Skeleton.jsx'
 import WorkOrders from './WorkOrders.jsx'
 import TicketLabels from './TicketLabels.jsx'
 import TicketProject from './TicketProject.jsx'
@@ -111,8 +112,20 @@ function initials(name) {
     .join('')
 }
 
-export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], templates = [], timer = null, onTimerChanged, onOpenArticle, onOpenTicket, onOpenClient, onOpenProject, projects = [], allLabels = [], onClose, onChanged, children }) {
+export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], templates = [], timer = null, onTimerChanged, onOpenArticle, onOpenTicket, onOpenClient, onOpenProject, projects = [], allLabels = [], openSeq, onClose, onChanged, children }) {
   const [tab, setTab] = useState('info')
+  // Sluiten met een korte animatie (het scherm schuift weg)
+  const [closing, setClosing] = useState(false)
+  const requestClose = () => {
+    if (closing) return
+    setClosing(true)
+    const id = ticketId
+    const seq = openSeq
+    // Alleen dit ticket sluiten: is er intussen (opnieuw) een ticket geopend, dan blijft dat open.
+    setTimeout(() => onClose(id, seq), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 180)
+  }
+  const [closingFor, setClosingFor] = useState(`${ticketId}:${openSeq}`)
+  if (closingFor !== `${ticketId}:${openSeq}`) { setClosingFor(`${ticketId}:${openSeq}`); setClosing(false) }
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   // Concept: een halve notitie blijft bewaard (per persoon, per ticket, in deze browser).
@@ -199,11 +212,11 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
 
   useEffect(() => {
     function onKey(e) {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') requestClose()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  }, [onClose]) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function addComment(e) {
     e.preventDefault()
@@ -240,12 +253,13 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
   const ticket = data?.ticket
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-black/50" onClick={onClose}>
+    <div className={`ticket-overlay fixed inset-0 z-40 flex justify-end bg-black/50 ${closing ? 'is-closing pointer-events-none' : ''}`}
+      aria-hidden={closing || undefined} inert={closing || undefined} onClick={requestClose}>
       <aside
         role="dialog"
         aria-modal="true"
         aria-labelledby="ticket-detail-title"
-        className="bg-slate-50 w-full max-w-2xl h-full overflow-y-auto shadow-2xl"
+        className="ticket-panel bg-slate-50 w-full max-w-2xl h-full overflow-y-auto shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
         <div className="sticky top-0 z-10">
@@ -258,7 +272,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
             aria-label="Sluiten"
             className="text-2xl leading-none px-2 hover:text-[#D4DF00] cursor-pointer"
           >
@@ -267,19 +281,22 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
         </div>
 
         {ticket && (
-          <div role="tablist" aria-label="Onderdelen ticket" className="ticket-tabs hidden bg-white border-b border-[var(--line)] grid-cols-4">
+          <div role="tablist" aria-label="Onderdelen ticket" className="ticket-tabs hidden relative bg-white border-b border-[var(--line)] grid-cols-4">
             {[['info', 'Info'], ['reacties', 'Reacties'], ['werk', 'Werk'], ['meer', 'Meer']].map(([id, label]) => (
               <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); document.getElementById('ticket-detail-body')?.parentElement?.scrollTo(0, 0) }}
                 className={`relative h-12 text-sm cursor-pointer ${tab === id ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>
                 {label}{id === 'reacties' && data?.comments?.length ? <span className="ml-1 text-xs text-slate-400">{data.comments.length}</span> : null}
-                {tab === id && <span className="absolute bottom-0 inset-x-3 h-[3px] rounded-t bg-[#D4DF00]" aria-hidden="true" />}
               </button>
             ))}
+            <span className="tab-indicator absolute bottom-0 h-[3px] rounded-t bg-[#D4DF00]" aria-hidden="true"
+              style={{ width: 'calc(25% - 1.5rem)', left: `calc(${['info', 'reacties', 'werk', 'meer'].indexOf(tab) * 25}% + 0.75rem)` }} />
           </div>
         )}
         </div>
 
         <div id="ticket-detail-body" className={`ticket-body tab-${tab} p-6 space-y-6`}>
+          {!ticket && !error && <SkeletonPanel label="Ticket laden" />}
+
           {error && (
             <p role="alert" className="bg-red-100 text-red-800 p-3 rounded text-sm">{error}</p>
           )}
