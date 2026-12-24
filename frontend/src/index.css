@@ -4,6 +4,10 @@
 @import "@fontsource/ibm-plex-sans/600.css";
 @import "@fontsource/ibm-plex-sans/700.css";
 
+/* Telefoon = smal scherm, of een aanraakscherm dat laag is (telefoon liggend).
+   Dan altijd de telefoonindeling: uitschuifmenu, kaarten, grote knoppen. */
+@custom-variant md (@media (min-width: 768px) and (not ((pointer: coarse) and (max-height: 500px))));
+
 /* ---------- Huisstijl ----------
    Servicedesk: compact, dunne lijnen, weinig schaduw. Navy voor acties, ICTmyday-geel
    alleen als markering (actief menu-item, focus, "van mij"). */
@@ -40,7 +44,6 @@
 
 body {
   margin: 0;
-  min-width: 320px;
 }
 
 button {
@@ -255,7 +258,7 @@ html.text-klein { font-size: 13px; }
 html.text-groot { font-size: 16px; }
 
 /* ---------- Telefoon: grotere aanraakvlakken ---------- */
-@media (max-width: 767px) {
+@media (max-width: 767px), ((pointer: coarse) and (max-height: 500px)) {
   button, select, input[type="text"], input[type="date"], input[type="time"], input[type="month"], input:not([type]), textarea {
     min-height: 44px;
   }
@@ -289,7 +292,7 @@ html.text-groot { font-size: 16px; }
 main .grid > * { min-width: 0; }
 
 /* Telefoon: tickets als kaarten in plaats van een brede tabel */
-@media (max-width: 767px) {
+@media (max-width: 767px), ((pointer: coarse) and (max-height: 500px)) {
   html, body { overflow-x: clip; }
   .ticket-table thead { display: none; }
   .ticket-table, .ticket-table tbody { display: block; width: 100%; }
@@ -320,4 +323,52 @@ main .grid > * { min-width: 0; }
   .ticket-table .c-act > div { justify-content: flex-end; }
   .ticket-table .c-main button, .ticket-table .c-main a { font-size: 15px; }
   .ticket-table select { width: 100%; min-height: 40px; }
+}
+
+/* Telefoon: alles goed leesbaar en makkelijk aan te tikken, op elk formaat */
+@media (max-width: 767px), ((pointer: coarse) and (max-height: 500px)) {
+  input:not([type=checkbox]):not([type=radio]), select { min-height: 44px; }
+  /* Kleine tekst niet kleiner dan 12px */
+  .text-\[10px\], .text-\[11px\], .text-xs { font-size: 12px !important; }
+  /* Invoer minstens 16px: anders zoomt iPhone in bij het typen */
+  :is(input:not([type=checkbox]):not([type=radio]), select, textarea):not(#_) { font-size: 16px !important; }
+  /* Knoppen en links in de inhoud minstens 40px hoog */
+  main button:not(.inline-tap), [role=dialog] button:not(.inline-tap), main a.button { min-height: 40px; }
+  input[type=checkbox], input[type=radio] { width: 20px; height: 20px; }
+  /* Rijen met knoppen of filters lopen door naar de volgende regel in plaats van uit het scherm */
+  main .flex:not(.flex-col):not(.flex-nowrap), [role=dialog] .flex:not(.flex-col):not(.flex-nowrap) { flex-wrap: wrap; }
+  .ticket-table .c-act > div, .ticket-table .c-id { flex-wrap: nowrap !important; }
+  .ticket-table .c-act button { min-height: 44px; min-width: 44px; justify-content: center; }
+  .dialog-header { flex-wrap: nowrap !important; }
+  /* Keuzelijsten en velden met lange namen nooit breder dan het scherm */
+  main select, main input, main textarea, [role=dialog] select, [role=dialog] input, [role=dialog] textarea, main label { max-width: 100%; }
+  main label > select { width: 100%; }
+  /* Filters standaard ingeklapt achter één knop */
+  .ticket-toolbar .filters-toggle { display: flex; }
+  .ticket-toolbar.filters-closed .filter-field { display: none; }
+  .ticket-toolbar .filter-field { grid-column: span 2; }
+  /* Telefoonnummers en e-mailadressen: groter tikvlak */
+  a[href^="tel:"], a[href^="mailto:"] { display: inline-block; padding: 0.6rem 0; }
+  /* Kop van een venster en kaarten: iets minder binnenruimte, meer plek voor inhoud */
+  main .rounded-xl.p-5, main .rounded-xl.p-4 { padding: 0.875rem; }
+}
+/* Heel smalle telefoons (vouwtelefoons, oude kleine schermen) */
+@media (max-width: 359px) {
+  html { font-size: 13px; }
+  /* Ticketkaart: knoppen op een eigen regel */
+  .ticket-table tr.ticket-row {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "sel id"
+      "main main"
+      "status status"
+      "assign assign"
+      "prio due"
+      "act act";
+  }
+  .ticket-table .c-act { justify-self: stretch; }
+  .ticket-table .c-act > div { justify-content: space-between; }
+  /* Filters onder elkaar */
+  .ticket-toolbar { grid-template-columns: 1fr; }
+  .ticket-toolbar > * { grid-column: auto !important; }
 }

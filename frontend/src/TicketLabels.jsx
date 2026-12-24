@@ -7,8 +7,8 @@ export function LabelChip({ label, onRemove }) {
     <span className="inline-flex items-center gap-1 rounded border border-slate-300 bg-slate-50 px-1.5 py-px text-[11px] leading-4 text-slate-700">
       {label}
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label={`Label ${label} verwijderen`} className="text-slate-400 hover:text-slate-800 cursor-pointer">
-          <X size={11} aria-hidden="true" />
+        <button type="button" onClick={onRemove} aria-label={`Label ${label} verwijderen`} className="inline-tap -my-2 -mr-1.5 p-2 text-slate-400 hover:text-slate-800 cursor-pointer">
+          <X size={12} aria-hidden="true" />
         </button>
       )}
     </span>

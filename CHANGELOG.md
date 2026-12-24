@@ -3,6 +3,20 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.38.0 – 24 december 2026
+
+Op elke telefoon de juiste grootte.
+
+- Getest op kleine tot grote telefoons (280 tot 430 pixels breed, van vouwtelefoon en iPhone SE tot Pro Max) en liggend: niets is meer breder dan het scherm, de pagina wordt nooit uitgezoomd.
+- Een telefoon die je liggend houdt, krijgt nu ook de telefoonindeling (uitschuifmenu, kaarten, grote knoppen) in plaats van de computerindeling.
+- Invoervelden zijn op de telefoon minstens 16px, zodat de iPhone niet meer inzoomt als je typt. Kleine tekst is minstens 12px.
+- Knoppen, menu-items, telefoonnummers, de ster en het kruisje bij labels zijn groter om aan te tikken.
+- Bovenbalk op de telefoon: menu, paginanaam, zoeken en meldingen. Donkere modus en Uitloggen staan onderaan in het menu, met je naam erbij.
+- Filters in de ticketlijst zitten op de telefoon achter één knop "Filters en sorteren".
+- Op heel smalle schermen staan de knoppen van een ticketkaart op een eigen regel.
+- Rijen met knoppen lopen door naar de volgende regel in plaats van uit het scherm; lange klantnamen in keuzelijsten passen.
+- Nieuwe automatische test die alle pagina's op zeven telefoonformaten controleert.
+
 ## 1.37.0 – 24 december 2026
 
 Telefoon: menu en schermen opgelost.
