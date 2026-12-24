@@ -3,6 +3,17 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.40.0 – 24 december 2026
+
+Rustiger ontwerp en een echte telefoon-app.
+
+- Meer lucht: panelen, tabellen en blokken hebben meer ruimte, koppen staan los van de inhoud en de regelafstand is iets groter.
+- Telefoon: tickets zijn losse kaarten op de achtergrond; de gele streep van jouw tickets heeft ruimte, de tekst plakt er niet meer tegenaan.
+- Telefoon: vaste balk onderin met Start, Tickets, Mijn (met aantal), Agenda en Menu, plus een ronde + knop voor een nieuw ticket.
+- Telefoon: vegen op een ticket. Naar links = oppakken (aan jou en In behandeling, met Ongedaan maken), naar rechts = status kiezen.
+- Telefoon: een ticket opent als volledig scherm met tabbladen Info, Reacties, Werk (werkbonnen, checklist, timer, uren) en Meer (bezoeken, apparaten, koppelingen, bijlagen).
+- Meldingen "Ongedaan maken" staan op de telefoon boven de balk onderin.
+
 ## 1.39.0 – 24 december 2026
 
 iPhone: geen waas meer aan de bovenkant.

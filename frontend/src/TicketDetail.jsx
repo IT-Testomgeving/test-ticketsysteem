@@ -112,6 +112,7 @@ function initials(name) {
 }
 
 export default function TicketDetail({ ticketId, version, user, users, clients = [], tickets = [], assets = [], articles = [], templates = [], timer = null, onTimerChanged, onOpenArticle, onOpenTicket, onOpenClient, onOpenProject, projects = [], allLabels = [], onClose, onChanged, children }) {
+  const [tab, setTab] = useState('info')
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   // Concept: een halve notitie blijft bewaard (per persoon, per ticket, in deze browser).
@@ -247,7 +248,8 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
         className="bg-slate-50 w-full max-w-2xl h-full overflow-y-auto shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
-        <div className="dialog-header sticky top-0 z-10 bg-[#101D35] text-white px-4 sm:px-6 py-4 flex items-start justify-between gap-4">
+        <div className="sticky top-0 z-10">
+        <div className="dialog-header bg-[#101D35] text-white px-4 sm:px-6 py-4 flex items-start justify-between gap-4">
           <div>
             <p className="text-sm text-slate-300">Ticket #{ticketId}</p>
             <h2 id="ticket-detail-title" className="text-base font-semibold">
@@ -264,12 +266,26 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
           </button>
         </div>
 
-        <div className="p-6 space-y-6">
+        {ticket && (
+          <div role="tablist" aria-label="Onderdelen ticket" className="ticket-tabs hidden bg-white border-b border-[var(--line)] grid-cols-4">
+            {[['info', 'Info'], ['reacties', 'Reacties'], ['werk', 'Werk'], ['meer', 'Meer']].map(([id, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => { setTab(id); document.getElementById('ticket-detail-body')?.parentElement?.scrollTo(0, 0) }}
+                className={`relative h-12 text-sm cursor-pointer ${tab === id ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>
+                {label}{id === 'reacties' && data?.comments?.length ? <span className="ml-1 text-xs text-slate-400">{data.comments.length}</span> : null}
+                {tab === id && <span className="absolute bottom-0 inset-x-3 h-[3px] rounded-t bg-[#D4DF00]" aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+        )}
+        </div>
+
+        <div id="ticket-detail-body" className={`ticket-body tab-${tab} p-6 space-y-6`}>
           {error && (
             <p role="alert" className="bg-red-100 text-red-800 p-3 rounded text-sm">{error}</p>
           )}
 
           {ticket && (
+            <div data-tab="info">
             <section className="bg-white rounded-xl shadow p-4">
               <dl className="grid grid-cols-2 gap-4 text-sm">
                 <div>
@@ -361,13 +377,17 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                 </p>
               </div>
             </section>
+            </div>
           )}
 
           {ticket && CLOSED_STATUSES.includes(ticket.status) && (
+            <div data-tab="info">
             <Satisfaction ticket={ticket} nameOf={nameOf} onChanged={() => { load(); onChanged?.() }} />
+            </div>
           )}
 
           {ticket && !CLOSED_STATUSES.includes(ticket.status) && suggestArticles(articles, ticket).length > 0 && (
+            <div data-tab="info">
             <section className="bg-sky-50 border border-sky-200 rounded-xl p-4">
               <h3 className="font-semibold text-sky-900 mb-2">Uit de kennisbank</h3>
               <ul className="space-y-1 text-sm">
@@ -380,42 +400,58 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                 ))}
               </ul>
             </section>
+            </div>
           )}
 
           {data && ticket && user && user.role !== 'medewerker' && (
+            <div data-tab="info">
             <section className="bg-white rounded-xl shadow px-4 py-3" aria-label="Labels">
               <TicketLabels key={ticket.id} ticket={ticket} allLabels={allLabels} onChanged={() => { load(); onChanged?.() }} />
             </section>
+            </div>
           )}
 
           {data && ticket && user && (projects.length > 0 || ticket.project_id) && (
+            <div data-tab="info">
             <section className="bg-white rounded-xl shadow px-4 py-3" aria-label="Project van dit ticket">
               <TicketProject ticket={ticket} projects={projects} onOpenProject={onOpenProject} onChanged={() => { load(); onChanged?.() }} />
             </section>
+            </div>
           )}
 
           {data && ticket && user && ticket.client_id && (
+            <div data-tab="info">
             <TicketClientDocs key={`docs-${ticket.client_id}`} clientId={ticket.client_id} clientName={clientName(ticket.client_id) || ''} onOpenClient={onOpenClient} />
+            </div>
           )}
 
           {data && ticket && user && user.role !== 'medewerker' && (
+            <div data-tab="werk">
             <WorkOrders key={`wo-${ticket.id}`} ticket={ticket} user={user} onChanged={() => { load(); onChanged?.() }}
               contactName={clients.find(c => c.id === ticket.client_id)?.contacts?.find(x => x.id === ticket.contact_id)?.name || ''} />
+            </div>
           )}
 
           {data && ticket && user && (
+            <div data-tab="meer">
             <TicketVisits ticket={ticket} tickets={tickets} users={users} clients={clients} user={user} nameOf={nameOf} onChanged={() => { load(); onChanged?.() }} />
+            </div>
           )}
 
           {data && ticket && user && (
+            <div data-tab="werk">
             <Checklist ticketId={ticketId} items={data.checklist || []} nameOf={nameOf} onChanged={() => { load(); onChanged?.() }} />
+            </div>
           )}
 
           {data && ticket && (
+            <div data-tab="meer">
             <TicketAssets ticket={ticket} linked={data.assets || []} assets={assets} onChanged={() => { load(); onChanged?.() }} />
+            </div>
           )}
 
           {data && ticket && (
+            <div data-tab="meer">
             <TicketLinks
               ticket={ticket}
               links={data.links || []}
@@ -423,22 +459,28 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
               onOpenTicket={id => onOpenTicket?.(id)}
               onChanged={() => { load(); onChanged?.() }}
             />
+            </div>
           )}
 
           {data && ticket && user && (
+            <div data-tab="meer">
             <TicketMerge
               ticket={ticket}
               tickets={tickets}
               clientName={id => clientName(id) || ''}
               onMerged={into => { onChanged?.(); onOpenTicket?.(into) }}
             />
+            </div>
           )}
 
           {data && user && (
+            <div data-tab="werk">
             <TicketTimer ticketId={ticketId} timer={timer} onChanged={() => { onTimerChanged?.(); load(); onChanged?.() }} />
+            </div>
           )}
 
           {data && (
+            <div data-tab="werk">
             <TimeEntries
               ticketId={ticketId}
               entries={data.time_entries || []}
@@ -446,9 +488,11 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
               nameOf={nameOf}
               onChanged={() => { load(); onChanged?.() }}
             />
+            </div>
           )}
 
           {data && (
+            <div data-tab="meer">
             <Attachments
               canUpload={user.role !== 'medewerker' || data.ticket.created_by === user.id}
               ticketId={ticketId}
@@ -457,9 +501,11 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
               nameOf={nameOf}
               onChanged={() => { load(); onChanged?.() }}
             />
+            </div>
           )}
 
           {data && (
+            <div data-tab="reacties">
             <section>
               <h3 className="text-[15px] font-semibold mb-4">Tijdlijn</h3>
 
@@ -598,6 +644,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
                 </div>
               </form>
             </section>
+            </div>
           )}
         </div>
       </aside>
