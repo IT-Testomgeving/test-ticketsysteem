@@ -268,11 +268,56 @@ html.text-groot { font-size: 16px; }
   }
 }
 
-/* Geïnstalleerde app op iPhone: ruimte voor de notch */
+/* Geïnstalleerde app op iPhone: ruimte voor de notch en de thuisbalk */
 .app-header {
-  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top);
+}
+.dialog-header {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+.app-sidebar {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation: none !important; }
+}
+
+/* Grid-kolommen mogen smaller worden dan hun inhoud; brede inhoud scrolt dan binnen het blok */
+main .grid > * { min-width: 0; }
+
+/* Telefoon: tickets als kaarten in plaats van een brede tabel */
+@media (max-width: 767px) {
+  html, body { overflow-x: clip; }
+  .ticket-table thead { display: none; }
+  .ticket-table, .ticket-table tbody { display: block; width: 100%; }
+  .ticket-table tr.ticket-row {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas:
+      "sel id   act"
+      "main main main"
+      "status status assign"
+      "prio due due";
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem 0.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .ticket-table tr.ticket-row > td { display: block; padding: 0 !important; border: 0 !important; min-width: 0; white-space: normal; }
+  .ticket-table .c-sel { grid-area: sel; }
+  .ticket-table .c-id { grid-area: id; display: flex !important; align-items: center; gap: 0.25rem; }
+  .ticket-table .c-id::before { content: '#'; }
+  .ticket-table .c-main { grid-area: main; min-width: 0 !important; }
+  .ticket-table .c-status { grid-area: status; }
+  .ticket-table .c-assign { grid-area: assign; }
+  .ticket-table .c-prio { grid-area: prio; }
+  .ticket-table .c-due { grid-area: due; justify-self: end; }
+  .ticket-table .c-upd { display: none !important; }
+  .ticket-table .c-act { grid-area: act; justify-self: end; }
+  .ticket-table .c-act > div { justify-content: flex-end; }
+  .ticket-table .c-main button, .ticket-table .c-main a { font-size: 15px; }
+  .ticket-table select { width: 100%; min-height: 40px; }
 }

@@ -25,13 +25,27 @@ with server() as base:
     api(phone, "POST", "/api/tickets", {"title": "Printer doet het niet"})
     phone.reload()
     nav = phone.get_by_role("navigation", name="Hoofdmenu")
-    assert not nav.is_visible()
+    shown = lambda: phone.evaluate("() => document.getElementById('hoofdmenu').getBoundingClientRect().right > 10")
+    menu = phone.get_by_role("button", name="Menu", exact=True)
+    phone.wait_for_timeout(300)
+    assert not shown()
+    # Niets breder dan het scherm, en de menuknop blijft bereikbaar na scrollen
+    assert phone.evaluate("() => document.documentElement.scrollWidth") <= 390
+    phone.mouse.wheel(0, 1500); phone.wait_for_timeout(300)
+    assert menu.is_visible() and menu.bounding_box()["y"] >= 0, menu.bounding_box()
+    assert menu.bounding_box()["height"] >= 44
     phone.screenshot(path=SHOTS + "mobiel_dicht.png")
-    phone.get_by_role("button", name="Menu", exact=True).click()
-    assert nav.is_visible()
+    menu.click(); phone.wait_for_timeout(300)
+    assert shown()
     phone.screenshot(path=SHOTS + "mobiel_menu.png")
-    nav.get_by_role("button", name="Alle tickets").click()
-    assert not nav.is_visible()
+    phone.keyboard.press("Escape"); phone.wait_for_timeout(300)
+    assert not shown()
+    menu.click(); phone.wait_for_timeout(300)
+    # Ook de onderste menu-items zijn bereikbaar (menu scrolt)
+    last = nav.get_by_role("button").last
+    last.scroll_into_view_if_needed(); assert last.is_visible()
+    nav.get_by_role("button", name="Alle tickets").click(); phone.wait_for_timeout(300)
+    assert not shown()
     phone.get_by_text("Printer doet het niet").wait_for()
     h = phone.get_by_role("button", name="Details & reacties").first.bounding_box()["height"]
     assert h >= 44, h

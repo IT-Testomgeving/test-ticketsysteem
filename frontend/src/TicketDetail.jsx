@@ -247,7 +247,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
         className="bg-slate-50 w-full max-w-2xl h-full overflow-y-auto shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 bg-[#101D35] text-white px-6 py-4 flex items-start justify-between gap-4">
+        <div className="dialog-header sticky top-0 z-10 bg-[#101D35] text-white px-4 sm:px-6 py-4 flex items-start justify-between gap-4">
           <div>
             <p className="text-sm text-slate-300">Ticket #{ticketId}</p>
             <h2 id="ticket-detail-title" className="text-base font-semibold">

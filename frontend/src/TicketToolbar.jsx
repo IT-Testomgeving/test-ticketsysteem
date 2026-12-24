@@ -10,7 +10,7 @@ function Select({ label, value, onChange, children }) {
       <label htmlFor={id} className="text-xs text-slate-500">{label}</label>
       <select
         id={id}
-        className="border rounded-md px-2.5 py-1.5 text-sm text-slate-800 bg-white min-w-36"
+        className="border rounded-md px-2.5 py-1.5 text-sm text-slate-800 bg-white w-full sm:w-auto sm:min-w-36"
         value={value}
         onChange={e => onChange(e.target.value)}
       >
@@ -39,7 +39,7 @@ export default function TicketToolbar({
   const count = activeFilterCount(lockView ? { ...filters, view: 'alle' } : filters)
 
   return (
-    <div className="flex flex-wrap items-end gap-3 mb-5">
+    <div className="ticket-toolbar grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-end sm:gap-3 mb-5">
       {user && !lockView && (
         <Select label="Weergave" value={filters.view} onChange={v => set('view', v)}>
           {VIEWS
@@ -93,7 +93,7 @@ export default function TicketToolbar({
         <button
           type="button"
           onClick={() => onFilters({ ...EMPTY_FILTERS, view: lockView ? filters.view : 'alle' })}
-          className="text-sm text-blue-700 underline pb-2 cursor-pointer"
+          className="col-span-2 sm:col-span-1 text-left text-sm text-blue-700 underline pb-2 cursor-pointer"
         >
           Filters wissen ({count})
         </button>
@@ -103,7 +103,7 @@ export default function TicketToolbar({
         type="button"
         onClick={onExport}
         disabled={!exportCount}
-        className="ml-auto border rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
+        className="col-span-2 sm:col-span-1 sm:ml-auto border rounded-md px-3 py-1.5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
         title="Exporteert de tickets die je nu ziet, met filters"
       >
         Exporteren ({exportCount})
