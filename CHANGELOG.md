@@ -3,6 +3,14 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.34.0 – 24 december 2026
+
+Kennisbank-suggesties bij een nieuw ticket.
+
+- Tijdens het typen van de titel en omschrijving van een nieuw ticket stelt de app artikelen uit de kennisbank voor die erop lijken (op titel, tags, tekst en categorie).
+- Een artikel opent in een nieuw tabblad, zodat je half ingevulde ticket blijft staan.
+- Nieuwe snelkoppeling `#artikel-<nummer>` opent een kennisbankartikel direct.
+
 ## 1.33.0 – 24 december 2026
 
 Labels op tickets.
