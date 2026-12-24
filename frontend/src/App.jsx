@@ -97,7 +97,8 @@ export default function App({ user = null, onSignOut }) {
   const [openTicketId, setOpenTicketIdRaw] = useState(null)
   // Elke keer openen krijgt een nummer, zodat een sluit-animatie van eerder een opnieuw geopend ticket niet sluit.
   const [openSeq, setOpenSeq] = useState(0)
-  const setOpenTicketId = useCallback(id => { setOpenSeq(n => n + 1); setOpenTicketIdRaw(id) }, [])
+  const openSeqRef = useRef(0)
+  const setOpenTicketId = useCallback(id => { openSeqRef.current += 1; setOpenSeq(openSeqRef.current); setOpenTicketIdRaw(id) }, [])
   const [categories, setCategories] = useState([])
   const [clients, setClients] = useState([])
   const [assets, setAssets] = useState([])
@@ -1741,7 +1742,7 @@ export default function App({ user = null, onSignOut }) {
           user={user}
           users={users}
           openSeq={openSeq}
-          onClose={(id, seq) => { if (seq === undefined || seq === openSeq) setOpenTicketIdRaw(current => (id === undefined || current === id ? null : current)) }}
+          onClose={(id, seq) => { if (seq === undefined || seq === openSeqRef.current) setOpenTicketIdRaw(current => (id === undefined || current === id ? null : current)) }}
           onChanged={() => { loadTickets(); loadClients() }}
         />
       )}
