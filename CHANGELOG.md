@@ -3,6 +3,14 @@
 Nieuwe versie uitbrengen: voeg bovenaan een sectie `## 1.x.y – datum` toe en voeg die samen in
 `main`. GitHub maakt dan zelf de tag `v1.x.y` en de release (zie .github/workflows/release.yml).
 
+## 1.39.0 – 24 december 2026
+
+iPhone: geen waas meer aan de bovenkant.
+
+- De bovenrand van Safari en van de geïnstalleerde app heeft nu dezelfde kleur als de witte bovenbalk (in donkere modus de donkere kleur). Eerder was die rand donkerblauw, wat op de iPhone een waas gaf boven de witte balk.
+- De statusbalk van de geïnstalleerde app (klok, batterij) heeft nu donkere tekst op een effen achtergrond en valt niet meer over de app heen.
+- Let op: de statusbalk van de geïnstalleerde app verandert pas als je de app opnieuw op je beginscherm zet.
+
 ## 1.38.0 – 24 december 2026
 
 Op elke telefoon de juiste grootte.

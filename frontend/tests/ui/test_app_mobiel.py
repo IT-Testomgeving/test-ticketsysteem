@@ -35,6 +35,12 @@ with server() as base:
     assert menu.is_visible() and menu.bounding_box()["y"] >= 0, menu.bounding_box()
     assert menu.bounding_box()["height"] >= 44
     phone.screenshot(path=SHOTS + "mobiel_dicht.png")
+    # Bovenrand (iPhone/Safari) heeft dezelfde kleur als de bovenbalk: geen waas
+    tc = lambda: phone.evaluate("() => document.querySelector('meta[name=theme-color]').content")
+    hb = lambda: phone.evaluate("() => getComputedStyle(document.querySelector('header')).backgroundColor")
+    to_rgb = lambda h: "rgb(%d, %d, %d)" % tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+    assert to_rgb(tc()) == hb(), (tc(), hb())
+    assert phone.evaluate("() => document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content") == "default"
     menu.click(); phone.wait_for_timeout(300)
     assert shown()
     phone.screenshot(path=SHOTS + "mobiel_menu.png")
