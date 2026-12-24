@@ -45,8 +45,9 @@ export function WorkloadSummary({ onOpen }) {
         <h3 className="text-[15px] font-semibold">Werkdruk deze week</h3>
         <button type="button" onClick={onOpen} className="text-sm text-blue-700 hover:underline cursor-pointer">Volledig overzicht</button>
       </div>
+      <div className="overflow-x-auto">
       <table className="data-table w-full text-[13px]">
-        <thead><tr><th>Collega</th><th className="text-right w-20">Open</th><th className="text-right w-20">Kritiek</th><th className="text-right w-28">SLA verlopen</th><th className="text-right w-24">Uren</th></tr></thead>
+        <thead><tr><th>Collega</th><th className="text-right sm:w-20">Open</th><th className="text-right sm:w-20">Kritiek</th><th className="text-right sm:w-28"><span className="sm:hidden">SLA</span><span className="hidden sm:inline">SLA verlopen</span></th><th className="text-right sm:w-24">Uren</th></tr></thead>
         <tbody>
           {data.people.map(p => (
             <tr key={p.id}>
@@ -62,6 +63,7 @@ export function WorkloadSummary({ onOpen }) {
           ))}
         </tbody>
       </table>
+      </div>
       {data.unassigned > 0 && <p className="text-xs text-slate-500 mt-2">{data.unassigned} open {data.unassigned === 1 ? 'ticket is' : 'tickets zijn'} aan niemand toegewezen.</p>}
     </section>
   )

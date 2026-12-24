@@ -90,7 +90,7 @@ with sync_playwright() as p:
     run(pg, "auth", ICT); pg.goto("http://app.test/"); pg.wait_for_timeout(800)
     pg.get_by_label("E-mailadres").fill("piet@ictmyday.nl"); pg.get_by_label("Wachtwoord").fill("goedwachtwoord1")
     pg.get_by_role("button", name="Inloggen").click(); pg.wait_for_timeout(1200)
-    assert pg.get_by_text("ICT-medewerker").is_visible(); assert pg.get_by_role("button", name="Gebruikers").count() == 0
+    assert pg.locator("header").get_by_text("ICT-medewerker").is_visible(); assert pg.get_by_role("button", name="Gebruikers").count() == 0
     print("3 ict ok"); pg.close()
 
     # 4. Uitnodigingslink

@@ -69,7 +69,8 @@ export default function AuditPage({ users, clients, nameOf }) {
       </div>
       {error && <p role="alert" className="text-sm text-red-700 mb-2">{error}</p>}
       {items.length ? (
-        <table className="data-table w-full text-[13px]">
+        <div className="overflow-x-auto">
+        <table className="data-table w-full text-[13px] min-w-[560px]">
           <thead><tr><th className="w-40">Wanneer</th><th className="w-36">Wie</th><th>Wat</th><th className="w-48">Klant</th></tr></thead>
           <tbody>
             {items.map(l => {
@@ -112,6 +113,7 @@ export default function AuditPage({ users, clients, nameOf }) {
             })}
           </tbody>
         </table>
+        </div>
       ) : (
         !error && <p className="text-sm text-slate-500">Nog niets vastgelegd{filters.entity || filters.actor || filters.client_id ? ' met deze filters' : ''}.</p>
       )}

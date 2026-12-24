@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import { SORTS, VIEWS, EMPTY_FILTERS, activeFilterCount } from './ticketFilters.js'
 
 const PRIORITIES = ['Kritiek', 'Hoog', 'Normaal', 'Laag']
@@ -6,7 +6,7 @@ const PRIORITIES = ['Kritiek', 'Hoog', 'Normaal', 'Laag']
 function Select({ label, value, onChange, children }) {
   const id = useId()
   return (
-    <div className="flex flex-col gap-1">
+    <div className="filter-field flex flex-col gap-1">
       <label htmlFor={id} className="text-xs text-slate-500">{label}</label>
       <select
         id={id}
@@ -37,9 +37,15 @@ export default function TicketToolbar({
 }) {
   const set = (key, value) => onFilters({ ...filters, [key]: value })
   const count = activeFilterCount(lockView ? { ...filters, view: 'alle' } : filters)
+  const [open, setOpen] = useState(false)
 
   return (
-    <div className="ticket-toolbar grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-end sm:gap-3 mb-5">
+    <div className={`ticket-toolbar ${open ? 'filters-open' : 'filters-closed'} grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-end sm:gap-3 mb-5`}>
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
+        className="filters-toggle hidden col-span-2 items-center justify-between border rounded-md px-3 py-2 text-sm font-medium cursor-pointer">
+        <span>Filters en sorteren{count ? ` (${count} actief)` : ''}</span>
+        <span aria-hidden="true">{open ? '▲' : '▼'}</span>
+      </button>
       {user && !lockView && (
         <Select label="Weergave" value={filters.view} onChange={v => set('view', v)}>
           {VIEWS

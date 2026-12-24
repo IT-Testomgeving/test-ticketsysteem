@@ -69,6 +69,9 @@ const pageTitles = {
 
 // user is null op CT 101 (geen accountsysteem; daar regelt Nginx de toegang).
 const PRIORITY_DOT = { Kritiek: 'bg-red-600', Hoog: 'bg-amber-500', Normaal: 'bg-blue-500', Laag: 'bg-slate-400' }
+// Zelfde regel als de md-variant in index.css
+const PHONE_QUERY = '(max-width: 767px), ((pointer: coarse) and (max-height: 500px))'
+
 const NAV_GROUPS = [
   { label: 'Werk', ids: ['dashboard', 'tickets', 'mijn', 'bord', 'projecten', 'nieuw'] },
   { label: 'Klanten', ids: ['klanten', 'agenda', 'inventaris', 'verloopt'] },
@@ -102,11 +105,11 @@ export default function App({ user = null, onSignOut }) {
   const [templates, setTemplates] = useState([])
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches)
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia?.(PHONE_QUERY).matches)
 
   // Telefoon of desktop bijhouden (voor het uitschuifmenu).
   useEffect(() => {
-    const mq = window.matchMedia?.('(max-width: 767px)')
+    const mq = window.matchMedia?.(PHONE_QUERY)
     if (!mq) return
     const update = () => { setIsMobile(mq.matches); if (!mq.matches) setMenuOpen(false) }
     mq.addEventListener('change', update)
@@ -970,12 +973,12 @@ export default function App({ user = null, onSignOut }) {
                         type="button"
                         aria-current={active ? 'page' : undefined}
                         onClick={() => { setPage(id); setMenuOpen(false) }}
-                        className={`relative flex items-center gap-2.5 text-left rounded-md px-3 py-2.5 md:py-1.5 text-[13px] ${
+                        className={`relative flex items-center gap-3 md:gap-2.5 text-left rounded-md px-3 py-3 md:py-1.5 text-[15px] md:text-[13px] ${
                           active ? 'bg-white/10 text-white font-medium' : 'text-slate-300 hover:bg-white/5 hover:text-white'
                         }`}
                       >
                         {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#D4DF00]" aria-hidden="true" />}
-                        <NavIcon size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+                        <NavIcon size={18} strokeWidth={1.75} className="shrink-0 md:w-4 md:h-4" aria-hidden="true" />
                         <span className="flex-1">{label}</span>
                         {id === 'mijn' && myOpenCount > 0 && (
                           <span className="text-[11px] font-semibold rounded bg-[#D4DF00] text-[#101D35] px-1.5 leading-5">{myOpenCount}</span>
@@ -988,6 +991,28 @@ export default function App({ user = null, onSignOut }) {
             )
           })}
         </nav>
+
+        {user && (
+          <div className="md:hidden mt-6 pt-4 border-t border-white/10 flex flex-col gap-1">
+            <div className="flex items-center gap-3 px-3 py-2">
+              <span className="h-9 w-9 rounded-full bg-white/15 text-white text-sm font-semibold flex items-center justify-center shrink-0" aria-hidden="true">
+                {initials(user.full_name || user.email)}
+              </span>
+              <span className="min-w-0 leading-tight">
+                <span className="block text-white font-medium truncate">{user.full_name || user.email}</span>
+                <span className="block text-xs text-slate-400">{ROLE_LABELS[user.role]}</span>
+              </span>
+            </div>
+            <button type="button" onClick={() => updateSettings({ theme: isDark(settings.theme) ? 'licht' : 'donker' })}
+              className="flex items-center gap-2.5 rounded-md px-3 py-3 text-left text-slate-300 hover:bg-white/5 cursor-pointer">
+              {isDark(settings.theme) ? <Icon.Sun size={18} aria-hidden="true" /> : <Icon.Moon size={18} aria-hidden="true" />}
+              {isDark(settings.theme) ? 'Lichte modus' : 'Donkere modus'}
+            </button>
+            <button type="button" onClick={onSignOut} className="flex items-center gap-2.5 rounded-md px-3 py-3 text-left text-slate-300 hover:bg-white/5 cursor-pointer">
+              <Icon.LogOut size={18} aria-hidden="true" /> Uitloggen
+            </button>
+          </div>
+        )}
 
         <div className="flex items-center gap-2 mt-auto pt-6 px-3 text-[11px] text-slate-400">
           <span className="h-1.5 w-1.5 rounded-full bg-[#D4DF00]" aria-hidden="true" />
@@ -1012,14 +1037,15 @@ export default function App({ user = null, onSignOut }) {
             type="button"
             onClick={() => setPaletteOpen(true)}
             title="Overal zoeken (Ctrl+K)"
-            className="flex items-center gap-2 rounded-md border border-[var(--line)] bg-slate-50 hover:bg-slate-100 px-3 h-9 text-sm text-slate-500 md:w-80 cursor-pointer"
+            aria-label="Zoeken"
+            className="flex items-center justify-center md:justify-start gap-2 rounded-md md:border border-[var(--line)] md:bg-slate-50 hover:bg-slate-100 w-11 h-11 md:w-80 md:h-9 md:px-3 shrink-0 text-sm text-slate-600 md:text-slate-500 cursor-pointer"
           >
-            <Icon.Search size={15} aria-hidden="true" />
-            <span className="hidden sm:inline">Zoeken</span>
-            <kbd className="hidden sm:inline ml-auto rounded border border-[var(--line)] bg-white px-1.5 text-[11px] text-slate-500">Ctrl K</kbd>
+            <Icon.Search size={18} aria-hidden="true" className="md:w-[15px] md:h-[15px]" />
+            <span className="hidden md:inline">Zoeken</span>
+            <kbd className="hidden md:inline ml-auto rounded border border-[var(--line)] bg-white px-1.5 text-[11px] text-slate-500">Ctrl K</kbd>
           </button>
 
-          <div className="flex items-center gap-1 md:gap-2 shrink-0">
+          <div className="flex items-center gap-0 md:gap-2 shrink-0">
             {user && (
               <span
                 className={`hidden lg:flex items-center gap-1.5 text-xs mr-2 ${live ? 'text-green-700' : 'text-slate-500'}`}
@@ -1037,7 +1063,7 @@ export default function App({ user = null, onSignOut }) {
               aria-label={isDark(settings.theme) ? 'Lichte modus' : 'Donkere modus'}
               title={isDark(settings.theme) ? 'Lichte modus' : 'Donkere modus'}
               onClick={() => updateSettings({ theme: isDark(settings.theme) ? 'licht' : 'donker' })}
-              className="rounded-md w-9 h-9 flex items-center justify-center text-slate-600 hover:bg-slate-100 cursor-pointer"
+              className="hidden md:flex rounded-md w-9 h-9 items-center justify-center text-slate-600 hover:bg-slate-100 cursor-pointer"
             >
               {isDark(settings.theme) ? <Icon.Sun size={17} aria-hidden="true" /> : <Icon.Moon size={17} aria-hidden="true" />}
             </button>
@@ -1059,11 +1085,10 @@ export default function App({ user = null, onSignOut }) {
                 type="button"
                 onClick={onSignOut}
                 title="Uitloggen"
-                className="flex items-center gap-1.5 rounded-md px-2 h-9 text-[13px] text-slate-600 hover:bg-slate-100 cursor-pointer"
+                className="hidden md:flex items-center gap-1.5 rounded-md px-2 h-9 text-[13px] text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
                 <Icon.LogOut size={16} aria-hidden="true" />
-                <span className="hidden md:inline">Uitloggen</span>
-                <span className="md:hidden sr-only">Uitloggen</span>
+                Uitloggen
               </button>
             )}
           </div>
@@ -1072,7 +1097,7 @@ export default function App({ user = null, onSignOut }) {
 
       <main className="p-3 sm:p-4 md:p-6 md:ml-56 max-w-[1600px] min-w-0">
 
-        <h2 id="dashboard" className="text-xl font-semibold mb-4">
+        <h2 id="dashboard" className="hidden md:block text-xl font-semibold mb-4">
           {isPortal && page === 'mijn' ? 'Mijn meldingen' : isPortal && page === 'nieuw' ? 'Nieuwe melding' : pageTitles[page]}
         </h2>
 
@@ -1477,9 +1502,9 @@ export default function App({ user = null, onSignOut }) {
                               aria-label={pins.includes(ticket.id) ? `Ticket ${ticket.id} losmaken` : `Ticket ${ticket.id} vastpinnen`}
                               title={pins.includes(ticket.id) ? 'Losmaken' : 'Vastpinnen op het dashboard'}
                               onClick={() => togglePin(ticket.id)}
-                              className={`ml-1.5 align-[-2px] cursor-pointer ${pins.includes(ticket.id) ? 'text-amber-500' : 'text-slate-300 hover:text-amber-500'}`}
+                              className={`inline-tap ml-0.5 p-1.5 -my-1.5 align-[-2px] cursor-pointer ${pins.includes(ticket.id) ? 'text-amber-500' : 'text-slate-300 hover:text-amber-500'}`}
                             >
-                              <Icon.Star size={13} fill={pins.includes(ticket.id) ? 'currentColor' : 'none'} aria-hidden="true" />
+                              <Icon.Star size={15} fill={pins.includes(ticket.id) ? 'currentColor' : 'none'} aria-hidden="true" />
                             </button>
                           )}
                         </td>
@@ -1561,7 +1586,7 @@ export default function App({ user = null, onSignOut }) {
                         <td className="c-act whitespace-nowrap text-right">
                           <span className="inline-flex items-center gap-0.5">
                             {user && canManage && ticket.assigned_to !== user.id && !CLOSED_STATUSES.includes(ticket.status) && (
-                              <button type="button" onClick={() => pickUp(ticket)} className="inline-flex items-center gap-1 rounded-md border px-2 py-1 font-medium hover:bg-slate-100 cursor-pointer">
+                              <button type="button" onClick={() => pickUp(ticket)} className="whitespace-nowrap inline-flex items-center gap-1 rounded-md border px-2 py-1 font-medium hover:bg-slate-100 cursor-pointer">
                                 <Icon.Hand size={14} aria-hidden="true" />Pak op
                               </button>
                             )}

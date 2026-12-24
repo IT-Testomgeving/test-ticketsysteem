@@ -136,14 +136,14 @@ function WeekChart({ weeks }) {
         {ticks.map(t => (
           <g key={t}>
             <line x1={pad.left} x2={W - pad.right} y1={y(t)} y2={y(t)} stroke="#e5e7eb" strokeWidth="1" />
-            <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="#64748b">{t}</text>
+            <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="12" fill="#64748b">{t}</text>
           </g>
         ))}
 
         {weeks.map((w, i) => {
           const show = i === last || (i % labelEvery === 0 && last - i >= labelEvery * 0.75)
           return show && (
-            <text key={i} x={x(i)} y={H - 10} textAnchor={i === last ? 'end' : 'middle'} fontSize="11" fill="#64748b">
+            <text key={i} x={x(i)} y={H - 10} textAnchor={i === last ? 'end' : 'middle'} fontSize="12" fill="#64748b">
               {i === last ? 'deze week' : weekLabel(w.start)}
             </text>
           )

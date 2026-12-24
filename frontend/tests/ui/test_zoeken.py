@@ -74,7 +74,7 @@ with server() as base:
     assert page.get_by_role("dialog", name="Sneltoetsen").count() == 0
 
     # Knop in de kop
-    page.get_by_role("button", name="Zoeken Ctrl K").click()
+    page.get_by_role("button", name="Zoeken", exact=True).click()
     d.get_by_label("Overal zoeken").fill("printer")
     page.screenshot(path=SHOTS + "zoeken.png")
     d.get_by_role("option", name="Printer doet het niet").click()
