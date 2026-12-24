@@ -98,7 +98,8 @@ export function applyAppearance(settings) {
   root.classList.toggle('compact', Boolean(settings.compact))
   root.classList.toggle('text-klein', settings.fontSize === 'klein')
   root.classList.toggle('text-groot', settings.fontSize === 'groot')
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark(settings.theme) ? '#0b1220' : '#101D35')
+  // Bovenrand van Safari/de app in dezelfde kleur als de bovenbalk (wit, of donker in donkere modus)
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark(settings.theme) ? '#121c2e' : '#ffffff')
 }
 
 export function saveSettings(settings) {
