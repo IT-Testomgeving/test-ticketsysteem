@@ -54,6 +54,7 @@ export async function requireUser(req, res, { role, staff } = {}) {
     return null
   }
 
+  req.authUser = profile // voor het auditlog
   return profile
 }
 
