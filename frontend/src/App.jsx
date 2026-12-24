@@ -18,6 +18,7 @@ import WorkloadPage, { WorkloadSummary } from './WorkloadPage.jsx'
 import AuditPage from './AuditPage.jsx'
 import { LabelChip } from './TicketLabels.jsx'
 import KbSuggestions from './KbSuggestions.jsx'
+import { AttentionList } from './ClientHealth.jsx'
 import { loadPins, savePins, loadRecent, pushRecent } from './personal.js'
 import { filterTickets, ticketsToCsv, EMPTY_FILTERS, allLabels } from './ticketFilters.js'
 import TicketToolbar from './TicketToolbar.jsx'
@@ -96,6 +97,7 @@ export default function App({ user = null, onSignOut }) {
   const [openClient, setOpenClient] = useState(null)
   const [openProjectId, setOpenProjectId] = useState(null)
   const [projects, setProjects] = useState([])
+  const [health, setHealth] = useState([])
   const [expiring, setExpiring] = useState([])
   const [templates, setTemplates] = useState([])
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -194,6 +196,22 @@ export default function App({ user = null, onSignOut }) {
       setError('Kan klanten niet ophalen.')
     }
     loadProjects()
+    loadHealth()
+  }
+
+  // Signalen verversen als je het dashboard of de klanten opent.
+  useEffect(() => {
+    if (user && user.role !== 'medewerker' && (page === 'dashboard' || page === 'klanten')) loadHealth()
+  }, [page, user])
+
+  async function loadHealth() {
+    try {
+      const response = await apiFetch('/api/clients/health')
+      if (response.ok) {
+        const data = await response.json()
+        if (Array.isArray(data)) setHealth(data)
+      }
+    } catch { /* geen signalen */ }
   }
 
   // Projectnamen voor de ticketlijst en het ticket; mislukt stil als SQL 26 nog ontbreekt.
@@ -1069,6 +1087,10 @@ export default function App({ user = null, onSignOut }) {
 
         )}
 
+        {page === 'dashboard' && user && user.role !== 'medewerker' && (
+          <AttentionList clients={clients} health={health} onOpen={id => { setOpenClient({ id, n: Date.now() }); setPage('klanten') }} />
+        )}
+
         {page === 'dashboard' && user && user.role !== 'medewerker' && <WorkloadSummary onOpen={() => setPage('werkdruk')} />}
 
         {page === 'dashboard' && user && expiring.length > 0 && (
@@ -1115,6 +1137,7 @@ export default function App({ user = null, onSignOut }) {
             assets={assets}
             onOpenAssets={id => { setAssetClient(String(id)); setPage('inventaris') }}
             clients={clients}
+            health={health}
             tickets={tickets}
             onReload={loadClients}
             onOpenTicket={setOpenTicketId}
