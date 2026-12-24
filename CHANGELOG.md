@@ -11,6 +11,7 @@ Klantgezondheid.
 - Signalen: veel meer tickets dan normaal (30 dagen tegenover de 90 dagen ervoor), open kritieke tickets, tickets over de SLA, ontevreden beoordelingen (90 dagen), geen actief contract of een contract dat binnen 30 dagen afloopt, strippenkaart negatief of bijna op, en licenties, domeinen, SSL of garantie die verlopen (zijn).
 - Op het dashboard: "Klanten die aandacht nodig hebben", risico bovenaan.
 - In de klantenlijst een stip bij klanten met aandacht of risico; op de klantpagina alle redenen.
+- Labels: toevoegen terwijl een vorig label nog wordt opgeslagen gaat niet meer verloren.
 - Werkdruktabel op het dashboard compacter.
 
 ## 1.34.0 – 24 december 2026

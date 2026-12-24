@@ -381,7 +381,7 @@ export default function TicketDetail({ ticketId, version, user, users, clients =
 
           {data && ticket && user && user.role !== 'medewerker' && (
             <section className="bg-white rounded-xl shadow px-4 py-3" aria-label="Labels">
-              <TicketLabels key={`${ticket.id}-${(ticket.labels || []).join('|')}`} ticket={ticket} allLabels={allLabels} onChanged={() => { load(); onChanged?.() }} />
+              <TicketLabels key={ticket.id} ticket={ticket} allLabels={allLabels} onChanged={() => { load(); onChanged?.() }} />
             </section>
           )}
 

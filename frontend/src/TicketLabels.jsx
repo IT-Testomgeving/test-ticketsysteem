@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { apiFetch, readError } from './auth.js'
 import { Tag, X } from './icons.js'
 
@@ -20,10 +20,18 @@ export default function TicketLabels({ ticket, allLabels = [], onChanged }) {
   const [labels, setLabels] = useState(ticket.labels || [])
   const [text, setText] = useState('')
   const [error, setError] = useState('')
+  const pending = useRef(0)
+  const serverLabels = (ticket.labels || []).join('\u0000')
+
+  // Wijzigingen van elders (verversen, collega) overnemen, maar niet midden in het opslaan.
+  useEffect(() => {
+    if (!pending.current) setLabels(serverLabels ? serverLabels.split('\u0000') : [])
+  }, [serverLabels])
 
   async function save(next) {
     const previous = labels
     setLabels(next)
+    pending.current++
     try {
       const response = await apiFetch(`/api/tickets/${ticket.id}/labels`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ labels: next })
@@ -35,6 +43,8 @@ export default function TicketLabels({ ticket, allLabels = [], onChanged }) {
     } catch (err) {
       setLabels(previous)
       setError(err.message)
+    } finally {
+      pending.current--
     }
   }
 
@@ -45,6 +55,7 @@ export default function TicketLabels({ ticket, allLabels = [], onChanged }) {
     // Bestaand label met andere hoofdletters: gebruik de bestaande schrijfwijze.
     const known = allLabels.find(l => l.toLocaleLowerCase('nl') === label.toLocaleLowerCase('nl'))
     setText('')
+    if (labels.some(l => l.toLocaleLowerCase('nl') === label.toLocaleLowerCase('nl'))) return
     save([...labels, known || label])
   }
 
